@@ -9,6 +9,11 @@ from app.graph_engine.architecture import (
     ArchitectureReport,
 )
 from app.graph_engine.traversal import GraphTraversalEngine
+from app.graph_engine.workflow import (
+    SharedFunction,
+    WorkflowAnalyzer,
+    WorkflowSummary,
+)
 
 __all__ = [
     "GraphIndex",
@@ -18,4 +23,7 @@ __all__ = [
     "ArchitectureFinding",
     "ArchitectureReport",
     "GraphTraversalEngine",
+    "SharedFunction",
+    "WorkflowAnalyzer",
+    "WorkflowSummary",
 ]
