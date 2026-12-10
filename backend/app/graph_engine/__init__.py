@@ -8,6 +8,7 @@ from app.graph_engine.architecture import (
     ArchitectureFinding,
     ArchitectureReport,
 )
+from app.graph_engine.traversal import GraphTraversalEngine
 
 __all__ = [
     "GraphIndex",
@@ -16,4 +17,5 @@ __all__ = [
     "ArchitectureAnalyzer",
     "ArchitectureFinding",
     "ArchitectureReport",
+    "GraphTraversalEngine",
 ]
