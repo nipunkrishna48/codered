@@ -1,0 +1,1698 @@
+{
+  "$defs": {
+    "Annotation": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/AnnotationAttrs"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "ANNOTATION",
+            "DECORATOR"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "ownerId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "language",
+        "source",
+        "kind",
+        "attrs"
+      ],
+      "title": "Annotation",
+      "type": "object"
+    },
+    "AnnotationAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "items": {
+            "$ref": "#/$defs/Argument"
+          },
+          "title": "Arguments",
+          "type": "array"
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        },
+        "member": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Member"
+        },
+        "name": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Name",
+          "type": "string"
+        },
+        "receiver": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Receiver"
+        }
+      },
+      "required": [
+        "name",
+        "arguments"
+      ],
+      "title": "AnnotationAttrs",
+      "type": "object"
+    },
+    "Argument": {
+      "additionalProperties": false,
+      "properties": {
+        "expression": {
+          "$ref": "#/$defs/Expression"
+        },
+        "literal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LiteralAttrs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        }
+      },
+      "required": [
+        "expression"
+      ],
+      "title": "Argument",
+      "type": "object"
+    },
+    "ArgumentAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "callSiteId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Callsiteid",
+          "type": "string"
+        },
+        "expression": {
+          "$ref": "#/$defs/Expression"
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        }
+      },
+      "required": [
+        "callSiteId",
+        "index",
+        "expression"
+      ],
+      "title": "ArgumentAttrs",
+      "type": "object"
+    },
+    "ArgumentFact": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/ArgumentAttrs"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "DATA_ARGUMENT",
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "ownerId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "language",
+        "source",
+        "kind",
+        "attrs"
+      ],
+      "title": "ArgumentFact",
+      "type": "object"
+    },
+    "AssignmentAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        },
+        "target": {
+          "$ref": "#/$defs/Expression"
+        },
+        "value": {
+          "$ref": "#/$defs/Expression"
+        }
+      },
+      "required": [
+        "target",
+        "value"
+      ],
+      "title": "AssignmentAttrs",
+      "type": "object"
+    },
+    "AssignmentFact": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/AssignmentAttrs"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "DATA_ASSIGNMENT",
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "ownerId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "language",
+        "source",
+        "kind",
+        "attrs"
+      ],
+      "title": "AssignmentFact",
+      "type": "object"
+    },
+    "CallAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "items": {
+            "$ref": "#/$defs/Argument"
+          },
+          "title": "Arguments",
+          "type": "array"
+        },
+        "arity": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arity"
+        },
+        "callee": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Callee",
+          "type": "string"
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        },
+        "member": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Member"
+        },
+        "receiver": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Receiver"
+        },
+        "scope": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Scope",
+          "type": "array"
+        },
+        "syntaxKind": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Syntaxkind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "callee",
+        "syntaxKind",
+        "scope",
+        "arguments"
+      ],
+      "title": "CallAttrs",
+      "type": "object"
+    },
+    "CallSite": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/CallAttrs"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "CALL_SITE",
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "ownerId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "language",
+        "source",
+        "kind",
+        "attrs"
+      ],
+      "title": "CallSite",
+      "type": "object"
+    },
+    "Capability": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "grammarVersion": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grammarversion"
+        },
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "name": {
+          "enum": [
+            "parsing",
+            "definitions",
+            "imports",
+            "callSites",
+            "callResolution",
+            "controlFlow",
+            "dataFlow"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "status": {
+          "enum": [
+            "supported",
+            "partial",
+            "unsupported"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "testedConstructs": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Testedconstructs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "language",
+        "name",
+        "status"
+      ],
+      "title": "Capability",
+      "type": "object"
+    },
+    "ControlAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        },
+        "root": {
+          "$ref": "#/$defs/Instruction"
+        }
+      },
+      "required": [
+        "root"
+      ],
+      "title": "ControlAttrs",
+      "type": "object"
+    },
+    "ControlFact": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/ControlAttrs"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "CONTROL_IR",
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "ownerId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "language",
+        "source",
+        "kind",
+        "attrs"
+      ],
+      "title": "ControlFact",
+      "type": "object"
+    },
+    "Diagnostic": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Attrs",
+          "type": "object"
+        },
+        "code": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Code",
+          "type": "string"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        },
+        "message": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "title": "Message",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "title": "Diagnostic",
+      "type": "object"
+    },
+    "Edge": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/EdgeAttrs"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/SourceReference"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "sourceId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "resolved",
+            "inferred",
+            "unresolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "targetId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Targetid",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "CONTAINS",
+            "IMPORTS",
+            "DEPENDS_ON",
+            "EXTENDS",
+            "IMPLEMENTS",
+            "CALLS",
+            "HANDLES",
+            "REQUESTS",
+            "FLOWS_TO",
+            "DATA_FLOWS_TO",
+            "READS",
+            "WRITES",
+            "CONFIGURES",
+            "REFERENCES"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "sourceId",
+        "targetId",
+        "type",
+        "status",
+        "evidence",
+        "attrs"
+      ],
+      "title": "Edge",
+      "type": "object"
+    },
+    "EdgeAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "candidateIds": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Candidateids",
+          "type": "array"
+        },
+        "dependencyKind": {
+          "anyOf": [
+            {
+              "enum": [
+                "internal",
+                "external",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dependencykind"
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        },
+        "resolutionReason": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolutionreason"
+        },
+        "siteIds": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Siteids",
+          "type": "array"
+        }
+      },
+      "title": "EdgeAttrs",
+      "type": "object"
+    },
+    "Expression": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        },
+        "symbolIds": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Symbolids",
+          "type": "array"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "Expression",
+      "type": "object"
+    },
+    "FileRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "lineCount": {
+          "minimum": 0,
+          "title": "Linecount",
+          "type": "integer"
+        },
+        "parseStatus": {
+          "enum": [
+            "pending",
+            "parsed",
+            "partial",
+            "failed",
+            "unsupported"
+          ],
+          "title": "Parsestatus",
+          "type": "string"
+        },
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "minimum": 0,
+          "title": "Sizebytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "language",
+        "sha256",
+        "sizeBytes",
+        "lineCount",
+        "parseStatus"
+      ],
+      "title": "FileRecord",
+      "type": "object"
+    },
+    "Group": {
+      "additionalProperties": false,
+      "properties": {
+        "instructions": {
+          "items": {
+            "$ref": "#/$defs/Instruction"
+          },
+          "title": "Instructions",
+          "type": "array"
+        },
+        "name": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "instructions"
+      ],
+      "title": "Group",
+      "type": "object"
+    },
+    "ImportAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "aliases": {
+          "patternProperties": {
+            "\\S": {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 512,
+            "minLength": 1
+          },
+          "title": "Aliases",
+          "type": "object"
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        },
+        "module": {
+          "maxLength": 1024,
+          "title": "Module",
+          "type": "string"
+        },
+        "names": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Names",
+          "type": "array"
+        },
+        "relativeLevel": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relativelevel"
+        },
+        "syntaxKind": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Syntaxkind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "module",
+        "syntaxKind",
+        "names",
+        "aliases"
+      ],
+      "title": "ImportAttrs",
+      "type": "object"
+    },
+    "ImportSite": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/ImportAttrs"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "IMPORT_SITE",
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "ownerId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "language",
+        "source",
+        "kind",
+        "attrs"
+      ],
+      "title": "ImportSite",
+      "type": "object"
+    },
+    "Instruction": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Attrs",
+          "type": "object"
+        },
+        "callSiteIds": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Callsiteids",
+          "type": "array"
+        },
+        "condition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expression"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/Group"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "SEQUENCE",
+            "STATEMENT",
+            "ASSIGN",
+            "CALL",
+            "IF",
+            "LOOP",
+            "SWITCH",
+            "RETURN",
+            "THROW",
+            "BREAK",
+            "CONTINUE",
+            "TRY",
+            "UNKNOWN"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "ownerId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        },
+        "supportStatus": {
+          "enum": [
+            "supported",
+            "partial",
+            "unsupported"
+          ],
+          "title": "Supportstatus",
+          "type": "string"
+        },
+        "variableIds": {
+          "items": {
+            "maxLength": 512,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Variableids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "ownerId",
+        "source",
+        "supportStatus"
+      ],
+      "title": "Instruction",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "LiteralAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        },
+        "literalKind": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Literalkind",
+          "type": "string"
+        },
+        "redacted": {
+          "title": "Redacted",
+          "type": "boolean"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "literalKind",
+        "redacted",
+        "value"
+      ],
+      "title": "LiteralAttrs",
+      "type": "object"
+    },
+    "LiteralFact": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/LiteralAttrs"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "LITERAL",
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "ownerId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "language",
+        "source",
+        "kind",
+        "attrs"
+      ],
+      "title": "LiteralFact",
+      "type": "object"
+    },
+    "Node": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/NodeAttrs"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language"
+        },
+        "name": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Name",
+          "type": "string"
+        },
+        "qualifiedName": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Qualifiedname",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "enum": [
+            "REPOSITORY",
+            "DIRECTORY",
+            "FILE",
+            "MODULE",
+            "PACKAGE",
+            "CLASS",
+            "INTERFACE",
+            "TYPE",
+            "FUNCTION",
+            "METHOD",
+            "PROCEDURE",
+            "FIELD",
+            "PARAMETER",
+            "VARIABLE",
+            "CONSTANT",
+            "COMPONENT",
+            "BASIC_BLOCK",
+            "API_ENDPOINT",
+            "DATABASE",
+            "TABLE",
+            "EXTERNAL_SYSTEM",
+            "EXTERNAL_SYMBOL",
+            "CONFIGURATION",
+            "SERVICE",
+            "TEST"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "name",
+        "qualifiedName",
+        "language",
+        "source",
+        "attrs"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "NodeAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "constructType": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Constructtype"
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        },
+        "placeholderKind": {
+          "anyOf": [
+            {
+              "enum": [
+                "unknown",
+                "knownExternal"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Placeholderkind"
+        },
+        "signature": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Signature"
+        }
+      },
+      "title": "NodeAttrs",
+      "type": "object"
+    },
+    "ReturnAttrs": {
+      "additionalProperties": false,
+      "properties": {
+        "expression": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expression"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Extensions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "expression"
+      ],
+      "title": "ReturnAttrs",
+      "type": "object"
+    },
+    "ReturnFact": {
+      "additionalProperties": false,
+      "properties": {
+        "attrs": {
+          "$ref": "#/$defs/ReturnAttrs"
+        },
+        "id": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "DATA_RETURN",
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Language",
+          "type": "string"
+        },
+        "ownerId": {
+          "maxLength": 512,
+          "minLength": 1,
+          "pattern": "\\S",
+          "title": "Ownerid",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceReference"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "language",
+        "source",
+        "kind",
+        "attrs"
+      ],
+      "title": "ReturnFact",
+      "type": "object"
+    },
+    "SourceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "endByte": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endbyte"
+        },
+        "endLine": {
+          "minimum": 1,
+          "title": "Endline",
+          "type": "integer"
+        },
+        "file": {
+          "minLength": 1,
+          "title": "File",
+          "type": "string"
+        },
+        "startByte": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Startbyte"
+        },
+        "startLine": {
+          "minimum": 1,
+          "title": "Startline",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file",
+        "startLine",
+        "endLine"
+      ],
+      "title": "SourceReference",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "analyzerVersion": {
+      "maxLength": 512,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Analyzerversion",
+      "type": "string"
+    },
+    "capabilities": {
+      "items": {
+        "$ref": "#/$defs/Capability"
+      },
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
+    "edges": {
+      "items": {
+        "$ref": "#/$defs/Edge"
+      },
+      "title": "Edges",
+      "type": "array"
+    },
+    "enrichmentVersion": {
+      "maxLength": 512,
+      "minLength": 1,
+      "pattern": "\\S",
+      "title": "Enrichmentversion",
+      "type": "string"
+    },
+    "facts": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "ANNOTATION": "#/$defs/Annotation",
+            "CALL_SITE": "#/$defs/CallSite",
+            "CONTROL_IR": "#/$defs/ControlFact",
+            "DATA_ARGUMENT": "#/$defs/ArgumentFact",
+            "DATA_ASSIGNMENT": "#/$defs/AssignmentFact",
+            "DATA_RETURN": "#/$defs/ReturnFact",
+            "DECORATOR": "#/$defs/Annotation",
+            "IMPORT_SITE": "#/$defs/ImportSite",
+            "LITERAL": "#/$defs/LiteralFact"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ImportSite"
+          },
+          {
+            "$ref": "#/$defs/CallSite"
+          },
+          {
+            "$ref": "#/$defs/Annotation"
+          },
+          {
+            "$ref": "#/$defs/LiteralFact"
+          },
+          {
+            "$ref": "#/$defs/ControlFact"
+          },
+          {
+            "$ref": "#/$defs/AssignmentFact"
+          },
+          {
+            "$ref": "#/$defs/ArgumentFact"
+          },
+          {
+            "$ref": "#/$defs/ReturnFact"
+          }
+        ]
+      },
+      "title": "Facts",
+      "type": "array"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/FileRecord"
+      },
+      "title": "Files",
+      "type": "array"
+    },
+    "languages": {
+      "items": {
+        "maxLength": 512,
+        "minLength": 1,
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Languages",
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "2.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "snapshotId": {
+      "pattern": "^graph:[0-9a-f]{64}$",
+      "title": "Snapshotid",
+      "type": "string"
+    },
+    "sourceSnapshotId": {
+      "pattern": "^source:[0-9a-f]{64}$",
+      "title": "Sourcesnapshotid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "analyzerVersion",
+    "languages",
+    "files",
+    "nodes",
+    "edges",
+    "facts",
+    "capabilities",
+    "diagnostics",
+    "snapshotId",
+    "sourceSnapshotId",
+    "enrichmentVersion"
+  ],
+  "title": "GraphSnapshot",
+  "type": "object"
+}
