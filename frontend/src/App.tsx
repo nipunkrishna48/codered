@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { BackendConnectionProvider } from "./api/BackendConnectionProvider";
 import { api } from "./api/client";
 import { DashboardShell } from "./components/DashboardShell";
 import { LandingPage } from "./components/LandingPage";
@@ -30,7 +31,7 @@ export function App() {
   };
 
   return (
-    <>
+    <BackendConnectionProvider>
       {demoError && (
         <div className="fixed bottom-4 right-4 z-50 max-w-md p-3.5 rounded-xl bg-rose-950/90 border border-rose-500/40 text-xs text-rose-200 shadow-2xl flex items-center justify-between gap-3">
           <span>{demoError}</span>
@@ -70,7 +71,7 @@ export function App() {
           onGoUpload={() => setScreen("upload")}
         />
       )}
-    </>
+    </BackendConnectionProvider>
   );
 }
 

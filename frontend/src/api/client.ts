@@ -8,28 +8,87 @@ import type {
   ImpactReport,
   Project,
 } from "../types/api";
+import { apiRequestUrl } from "./config";
 
-const API_BASE = "https://codered-backend-w22s.onrender.com";
+export type ApiErrorKind = "http" | "network" | "timeout" | "response" | "aborted";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly kind: ApiErrorKind,
+    readonly status?: number
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+function getErrorMessage(body: unknown, fallback: string): string {
+  if (body && typeof body === "object" && "detail" in body) {
+    const detail = (body as { detail: unknown }).detail;
+    return typeof detail === "string"
+      ? detail
+      : JSON.stringify(detail) ?? String(detail);
+  }
+  if (body && typeof body === "object" && "message" in body) {
+    const message = (body as { message: unknown }).message;
+    if (typeof message === "string") return message;
+  }
+  return fallback;
+}
+
+function getHttpError(
+  status: number,
+  responseText: string,
+  fallback = `Request failed (${status})`
+): ApiError {
+  let body: unknown;
+  try {
+    body = JSON.parse(responseText);
+  } catch {
+    body = undefined;
+  }
+  return new ApiError(
+    getErrorMessage(body, fallback),
+    "http",
+    status
+  );
+}
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${url}`, init);
-  if (!res.ok) {
-    let detail = `Request failed (${res.status})`;
-    try {
-      const errBody = await res.json();
-      if (errBody?.detail) {
-        detail = typeof errBody.detail === "string" ? errBody.detail : JSON.stringify(errBody.detail);
-      }
-    } catch {
-      // ignore JSON parse failure
+  let res: Response;
+  try {
+    res = await fetch(apiRequestUrl(url), init);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new ApiError("Request was aborted.", "aborted");
     }
-    throw new Error(detail);
+    throw new ApiError("Network error while contacting the backend.", "network");
   }
-  return res.json() as Promise<T>;
+
+  if (!res.ok) {
+    let responseText = "";
+    try {
+      responseText = await res.text();
+    } catch {
+      // Retain the HTTP status when an error response body cannot be read.
+    }
+    throw getHttpError(res.status, responseText);
+  }
+
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new ApiError(
+      "Backend returned an invalid JSON response.",
+      "response",
+      res.status
+    );
+  }
 }
 
 export const api = {
-  health: () => requestJson<{ status: string }>("/api/health"),
+  health: (init?: RequestInit) => requestJson<{ status: string }>("/api/health", init),
   listProjects: () => requestJson<Project[]>("/api/projects"),
   getProject: (id: string) => requestJson<Project>(`/api/projects/${id}`),
   createDemoProject: () =>
@@ -39,7 +98,7 @@ export const api = {
   uploadZip: (file: File, onProgress?: (pct: number) => void): Promise<Project> => {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open("POST", `${API_BASE}/api/projects/upload`);
+      xhr.open("POST", apiRequestUrl("/api/projects/upload"));
       xhr.upload.onprogress = (ev) => {
         if (ev.lengthComputable && onProgress) {
           onProgress(Math.round((ev.loaded / ev.total) * 100));
@@ -47,17 +106,33 @@ export const api = {
       };
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300) {
-          resolve(JSON.parse(xhr.responseText) as Project);
-        } else {
           try {
-            const err = JSON.parse(xhr.responseText);
-            reject(new Error(err.detail || `Upload failed (${xhr.status})`));
+            resolve(JSON.parse(xhr.responseText) as Project);
           } catch {
-            reject(new Error(`Upload failed (${xhr.status})`));
+            reject(
+              new ApiError(
+                "Backend returned an invalid JSON response.",
+                "response",
+                xhr.status
+              )
+            );
           }
+        } else {
+          reject(
+            getHttpError(
+              xhr.status,
+              xhr.responseText,
+              `Upload failed (${xhr.status})`
+            )
+          );
         }
       };
-      xhr.onerror = () => reject(new Error("Network error while uploading ZIP file."));
+      xhr.onerror = () =>
+        reject(new ApiError("Network error while uploading ZIP file.", "network"));
+      xhr.ontimeout = () =>
+        reject(new ApiError("ZIP upload timed out.", "timeout"));
+      xhr.onabort = () =>
+        reject(new ApiError("ZIP upload was aborted.", "aborted"));
       const formData = new FormData();
       formData.append("file", file);
       xhr.send(formData);

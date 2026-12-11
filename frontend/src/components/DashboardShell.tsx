@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import {
   Bot,
+  CheckCircle2,
+  CircleAlert,
   Code2,
   FolderUp,
   GitBranch,
@@ -12,10 +14,12 @@ import {
   Settings,
   ShieldAlert,
   UserCircle2,
+  WifiOff,
   Workflow,
   Zap,
 } from "lucide-react";
 import { api } from "../api/client";
+import { useBackendConnection } from "../api/BackendConnectionProvider";
 import type {
   AnalysisSummary,
   ExecutionFlowResponse,
@@ -67,6 +71,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   onGoUpload,
 }) => {
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+  const connectionStatus = useBackendConnection();
   const [globalSearch, setGlobalSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -196,6 +201,29 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
+            <span
+              role="status"
+              aria-live="polite"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border ${
+                connectionStatus === "connected"
+                  ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
+                  : connectionStatus === "connecting"
+                    ? "bg-amber-500/10 text-amber-300 border-amber-500/25"
+                    : "bg-rose-500/10 text-rose-300 border-rose-500/25"
+              }`}
+            >
+              {connectionStatus === "connected" ? (
+                <CheckCircle2 className="w-3 h-3" />
+              ) : connectionStatus === "connecting" ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : connectionStatus === "disconnected" ? (
+                <WifiOff className="w-3 h-3" />
+              ) : (
+                <CircleAlert className="w-3 h-3" />
+              )}
+              {connectionStatus.charAt(0).toUpperCase() + connectionStatus.slice(1)}
+            </span>
+
             <div className="relative hidden sm:block">
               <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input

@@ -49,13 +49,18 @@ export const UploadPage: React.FC<UploadPageProps> = ({
   const [stageDetail, setStageDetail] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [recentProjects, setRecentProjects] = useState<Project[]>([]);
+  const [recentProjectsError, setRecentProjectsError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     api
       .listProjects()
       .then((list) => setRecentProjects(list.filter((p) => p.status === "completed").slice(0, 6)))
-      .catch(() => {});
+      .catch((err) =>
+        setRecentProjectsError(
+          err instanceof Error ? err.message : "Failed to load recent repositories."
+        )
+      );
   }, []);
 
   const handleFilePick = useCallback((file: File | undefined | null) => {
@@ -347,36 +352,42 @@ export const UploadPage: React.FC<UploadPageProps> = ({
         </div>
 
         {/* Previously Analysed Repositories */}
-        {recentProjects.length > 0 && (
+        {(recentProjects.length > 0 || recentProjectsError) && (
           <div className="mt-10">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-3">
               <Clock className="w-3.5 h-3.5" />
               <span>Recent Analysed Repositories</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {recentProjects.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => onProjectReady(p)}
-                  className="text-left p-4 rounded-xl bg-[#0d0e14] border border-white/[0.07] hover:border-violet-500/40 transition-all group"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <FolderGit2 className="w-4 h-4 text-violet-400 shrink-0" />
-                      <span className="text-xs font-medium text-zinc-100 truncate group-hover:text-white">
-                        {p.name}
+            {recentProjectsError ? (
+              <div role="alert" className="text-xs text-rose-300">
+                Unable to load recent repositories: {recentProjectsError}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {recentProjects.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => onProjectReady(p)}
+                    className="text-left p-4 rounded-xl bg-[#0d0e14] border border-white/[0.07] hover:border-violet-500/40 transition-all group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FolderGit2 className="w-4 h-4 text-violet-400 shrink-0" />
+                        <span className="text-xs font-medium text-zinc-100 truncate group-hover:text-white">
+                          {p.name}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/[0.05] text-zinc-400">
+                        {p.source_type}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/[0.05] text-zinc-400">
-                      {p.source_type}
-                    </span>
-                  </div>
-                  <div className="mt-2 text-[11px] font-mono text-zinc-500">
-                    ID: {p.id}
-                  </div>
-                </button>
-              ))}
-            </div>
+                    <div className="mt-2 text-[11px] font-mono text-zinc-500">
+                      ID: {p.id}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </main>
