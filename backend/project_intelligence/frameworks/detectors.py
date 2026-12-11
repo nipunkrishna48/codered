@@ -1,6 +1,5 @@
 ﻿from pathlib import Path
 from .base import FrameworkAdapter, FrameworkMatch
-from ..services.workspace_guard import read_safe_text
 
 
 class PythonWebAdapter(FrameworkAdapter):
@@ -11,7 +10,7 @@ class PythonWebAdapter(FrameworkAdapter):
         evidence: list[str] = []
         for item in manifests:
             if item.get("kind") == "pyproject.toml":
-                text = read_safe_text(workspace_root, item["file"]).lower()
+                text = self.read_text(workspace_root, item["file"]).lower()
                 for pkg in ("fastapi", "flask", "django", "uvicorn"):
                     if pkg in text:
                         evidence.append(f"{item['file']}: {pkg}")
@@ -33,7 +32,7 @@ class NodeFrontendAdapter(FrameworkAdapter):
         evidence: list[str] = []
         for item in manifests:
             if item.get("kind") == "package.json":
-                text = read_safe_text(workspace_root, item["file"]).lower()
+                text = self.read_text(workspace_root, item["file"]).lower()
                 for pkg in ("react", "vite", "next", "vue"):
                     if f'"{pkg}"' in text:
                         evidence.append(f"{item['file']}: {pkg}")

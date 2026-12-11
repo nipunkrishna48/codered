@@ -6,7 +6,7 @@ import os
 import re
 import stat
 from collections import Counter
-from collections.abc import Generator, Iterator
+from collections.abc import Generator, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -86,6 +86,11 @@ class _Stop(Exception):
     """Budget reached; unwind all open directory descriptors."""
 
 
+def excluded_name(name: str) -> bool:
+    folded = name.casefold()
+    return folded in _PRUNE or bool(_SECRET.fullmatch(folded))
+
+
 @contextmanager
 def _approved_root(root: Path) -> Iterator[int]:
     if os.name != "posix" or not hasattr(os, "O_NOFOLLOW") or os.scandir not in os.supports_fd:
@@ -135,8 +140,11 @@ def _check_binary(data: bytes) -> None:
 class RepositoryScan:
     """Consume ``files`` once inside scan_repository's context; stats are cumulative."""
 
-    def __init__(self, root_fd: int, options: AnalysisOptions):
+    def __init__(self, root_fd: int, options: AnalysisOptions, supplemental_types: Mapping[str, str],
+                 only_path: str | None):
         self.options = options
+        self._supplemental_types = supplemental_types
+        self._only_path = only_path
         self.stats = ScanStats()
         self.diagnostics: list[Diagnostic] = []
         self._device = os.fstat(root_fd).st_dev
@@ -199,6 +207,10 @@ class RepositoryScan:
                 prefix = self._read(fd, min(size, self.options.inspection_bytes))
                 _check_binary(prefix)
                 label = detect_language(path, prefix, at_eof=len(prefix) == size)
+                if not label.language:
+                    language = self._supplemental_types.get(name) or self._supplemental_types.get(Path(name).suffix.lower())
+                    if language:
+                        label = Detection(language, "inventory_only", "filename", "detected")
                 if not label.language:
                     raise _Skip("UNKNOWN_LANGUAGE")
                 if allowed and label.language not in allowed:
@@ -265,8 +277,7 @@ class RepositoryScan:
             except ValueError:
                 self._note("INVALID_PATH", None)
                 continue
-            folded = name.casefold()
-            if folded in _PRUNE or _SECRET.fullmatch(folded):
+            if excluded_name(name):
                 self._note("EXCLUDED", path)
                 continue
             # Repository patterns do not apply to the control files that define
@@ -311,6 +322,8 @@ class RepositoryScan:
 
         for name in sorted(entries, key=sort_key):
             path = base + name
+            if self._only_path and self._only_path != path and not self._only_path.startswith(path + "/"):
+                continue
             st = entries[name]
             directory = stat.S_ISDIR(st.st_mode)
             try:
@@ -348,10 +361,12 @@ class RepositoryScan:
 
 
 @contextmanager
-def scan_repository(root: Path, options: AnalysisOptions = AnalysisOptions()) -> Iterator[RepositoryScan]:
+def scan_repository(root: Path, options: AnalysisOptions = AnalysisOptions(), *,
+                    supplemental_types: Mapping[str, str] | None = None,
+                    only_path: str | None = None) -> Iterator[RepositoryScan]:
     """Open an approved root or raise; close all descriptors even on early exit."""
     with _approved_root(root) as fd:
-        scan = RepositoryScan(fd, options)
+        scan = RepositoryScan(fd, options, supplemental_types or {}, relative_path(only_path) if only_path else None)
         try:
             yield scan
         finally:

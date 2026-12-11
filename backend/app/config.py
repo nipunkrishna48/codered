@@ -2,12 +2,9 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.environ.get("CODERED_DATA_DIR", BASE_DIR / "data")).absolute()
 REPOS_DIR = DATA_DIR / "repos"
 DB_PATH = DATA_DIR / "codebase_intel.db"
-
-DATA_DIR.mkdir(parents=True, exist_ok=True)
-REPOS_DIR.mkdir(parents=True, exist_ok=True)
 
 MAX_UPLOAD_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB ZIP limit
 MAX_EXTRACTED_SIZE_BYTES = 120 * 1024 * 1024  # 120 MB extracted limit

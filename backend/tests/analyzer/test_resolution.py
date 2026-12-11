@@ -175,6 +175,66 @@ def test_cross_file_evidence(result):
         validate_artifact(b)
 
 
+def original_sources():
+    return {path.relative_to(ROOT).as_posix(): path.read_bytes()
+            for path in ROOT.rglob("*") if path.is_file()}
+
+
+@pytest.mark.parametrize("edge_type,source_name,target_name", [
+    ("CALLS", "boot", "Screen"),
+    ("EXTENDS", "Derived", "Shape"),
+])
+def test_redirected_relationship_requires_producer_context(result, edge_type, source_name, target_name):
+    bundle = result.bundle.model_copy(deep=True)
+    nodes = {node.id: node for node in bundle.nodes}
+    edge = next(item for item in bundle.edges if item.type == edge_type
+                and nodes[item.sourceId].name == source_name)
+    target = next(node for node in bundle.nodes if node.name == target_name)
+    assert target.id != edge.targetId
+    edge.targetId = target.id
+    edge.id = edge_id(edge.sourceId, edge.targetId, edge.type, edge.status)
+    sources = original_sources()
+
+    # Structural and original-byte validation cannot replay binding intent.
+    validate_artifact(bundle, sources)
+    with pytest.raises(ValueError, match="producer decision"):
+        validate_artifact(bundle, sources, decisions=result.decisions)
+
+
+def test_unrelated_supporting_site_is_rejected(result):
+    bundle = result.bundle.model_copy(deep=True)
+    nodes = {node.id: node for node in bundle.nodes}
+    edge = next(item for item in bundle.edges if item.type == "CALLS"
+                and nodes[item.targetId].name == "finish"
+                and item.attrs.extensions.get("supportingSiteIds"))
+    unrelated = next(fact for fact in bundle.facts if fact.kind == "IMPORT_SITE"
+                     and fact.source.file == "pkg/main.py" and fact.attrs.module == "lib")
+    edge.attrs.extensions["supportingSiteIds"] = sorted(
+        [*edge.attrs.extensions["supportingSiteIds"], unrelated.id])
+    edge.evidence.append(unrelated.source)
+
+    with pytest.raises(ValueError, match="supporting site does not bind"):
+        validate_artifact(bundle, original_sources())
+    with pytest.raises(ValueError, match="supporting site does not bind"):
+        validate_artifact(bundle, original_sources(), decisions=result.decisions)
+
+
+def test_site_attribute_tamper_requires_producer_context(result):
+    bundle = result.bundle.model_copy(deep=True)
+    site = next(fact for fact in bundle.facts if fact.kind == "CALL_SITE"
+                and fact.attrs.callee == "exported")
+    site.attrs.callee = "other"
+    sources = original_sources()
+
+    validate_artifact(bundle, sources)
+    with pytest.raises(ValueError, match="site fact differs"):
+        validate_artifact(bundle, sources, decisions=result.decisions)
+
+
+def test_legitimate_aliases_and_reexports_pass_producer_context(result):
+    validate_artifact(result.bundle, original_sources(), decisions=result.decisions)
+
+
 def test_hints_are_optional_and_canonical(result):
     assert ResolutionHints(python_roots=tuple(reversed(HINTS.python_roots))) == ResolutionHints(python_roots=HINTS.python_roots)
     plain = analyze_repository_indexed(ROOT)

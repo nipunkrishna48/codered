@@ -96,25 +96,25 @@ def _resolve_import_target(
 
 
 def _build_file_tree(parsed_files: List[ParsedFile]) -> List[Dict[str, Any]]:
+    return build_file_tree([
+        FileTreeNode(name=Path(pf.rel_path).name, path=pf.rel_path, type="file",
+                     language=pf.language, size=pf.size, lines=pf.lines_of_code,
+                     symbol_count=len(pf.symbols))
+        for pf in parsed_files
+    ])
+
+
+def build_file_tree(files: List[FileTreeNode]) -> List[Dict[str, Any]]:
     root: Dict[str, Any] = {"name": "", "path": "", "type": "directory", "children_map": {}}
 
-    for pf in sorted(parsed_files, key=lambda f: f.rel_path):
-        parts = pf.rel_path.split("/")
+    for file in sorted(files, key=lambda f: f.path):
+        parts = file.path.split("/")
         curr = root
         for i, part in enumerate(parts):
             is_last = i == len(parts) - 1
             sub_path = "/".join(parts[: i + 1])
             if is_last:
-                curr["children_map"][part] = {
-                    "name": part,
-                    "path": pf.rel_path,
-                    "type": "file",
-                    "language": pf.language,
-                    "size": pf.size,
-                    "lines": pf.lines_of_code,
-                    "symbol_count": len(pf.symbols),
-                    "children": None,
-                }
+                curr["children_map"][part] = file.model_dump()
             else:
                 if part not in curr["children_map"]:
                     curr["children_map"][part] = {
@@ -660,7 +660,8 @@ async def analyze_repository(
     }
 
 
-def _build_execution_flows(nodes_map: Dict[str, GraphNode], edges: List[GraphEdge]) -> ExecutionFlowResponse:
+def _build_execution_flows(nodes_map: Dict[str, GraphNode], edges: List[GraphEdge],
+                           workflow_entries: Optional[List[GraphNode]] = None) -> ExecutionFlowResponse:
     outgoing_calls: Dict[str, List[GraphEdge]] = defaultdict(list)
     outgoing_imports: Dict[str, List[GraphEdge]] = defaultdict(list)
     contains_children: Dict[str, List[GraphEdge]] = defaultdict(list)
@@ -675,15 +676,18 @@ def _build_execution_flows(nodes_map: Dict[str, GraphNode], edges: List[GraphEdg
 
     # Identify candidate entry nodes
     entry_candidates: List[Tuple[GraphNode, str, str]] = []
-    for n in nodes_map.values():
-        if n.type == "function" and n.metrics.is_entry_point:
-            reason = "Route handler" if n.metadata.get("decorators") else "Main entry function"
-            entry_candidates.append((n, reason, "confirmed"))
-        elif n.type == "file" and n.metrics.is_entry_point:
-            entry_candidates.append((n, n.metadata.get("entry_reason") or "Entry file", "confirmed"))
+    if workflow_entries is None:
+        for n in nodes_map.values():
+            if n.type == "function" and n.metrics.is_entry_point:
+                reason = "Route handler" if n.metadata.get("decorators") else "Main entry function"
+                entry_candidates.append((n, reason, "confirmed"))
+            elif n.type == "file" and n.metrics.is_entry_point:
+                entry_candidates.append((n, n.metadata.get("entry_reason") or "Entry file", "confirmed"))
 
     # Fallback if no explicit entry points found: pick top out-degree functions/files
-    if not entry_candidates:
+    if workflow_entries is not None:
+        entry_candidates = [(node, "Potential entry from static call graph", "inferred") for node in workflow_entries]
+    elif not entry_candidates:
         top_fns = sorted(
             [n for n in nodes_map.values() if n.type in {"function", "file"} and n.metrics.out_degree > 0],
             key=lambda x: x.metrics.out_degree,
@@ -741,7 +745,7 @@ def _build_execution_flows(nodes_map: Dict[str, GraphNode], edges: List[GraphEdg
                         depth + 1,
                         visited | {ce.target},
                         ce.type,
-                        inferred or ce.inferred,
+                        ce.inferred if workflow_entries is not None else inferred or ce.inferred,
                     )
                 )
         return step
@@ -790,11 +794,14 @@ def compute_impact_analysis(graph_dict: Dict[str, Any], target_node_id: str) -> 
             graph_index.nodes_by_id[node_id]
             for node_id in sorted(file_contained_node_ids)
         ]
-        analysis = impact_analyzer._analyze_changed_nodes(
-            file_seed_nodes,
-            change_type="modify",
-            max_depth=5,
-        )
+        if "sha256" in target.metadata:
+            # Canonical files contain language modules and nested lexical owners.
+            analysis = impact_analyzer.analyze_file_change(target.file_path, max_depth=5)
+            file_contained_node_ids = {n.id for n in analysis.changed_nodes if n.id != target.id}
+        else:
+            analysis = impact_analyzer._analyze_changed_nodes(
+                file_seed_nodes, change_type="modify", max_depth=5,
+            )
     else:
         analysis = impact_analyzer.analyze_node_change(
             target_node_id,

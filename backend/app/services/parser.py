@@ -385,19 +385,13 @@ def parse_with_treesitter(rel_path: str, content: str, size: int, language: str)
                         is_relative=mod.startswith("."),
                     )
                 )
-                if "react" in mod.lower():
-                    pf.frameworks.add("React")
-                elif "express" in mod.lower():
-                    pf.frameworks.add("Express")
-                elif "next" in mod.lower():
-                    pf.frameworks.add("Next.js")
+                record_import_framework("JavaScript", mod, pf.frameworks)
 
         # Java imports
         elif ntype == "import_declaration":
             txt = node_text(node).replace("import", "").replace(";", "").strip()
             pf.imports.append(ParsedImport(module=txt, line=node.start_point[0] + 1))
-            if "springframework" in txt.lower():
-                pf.frameworks.add("Spring Boot")
+            record_import_framework("Java", txt, pf.frameworks)
 
         # Classes
         elif ntype in {"class_declaration", "class"}:
@@ -615,18 +609,34 @@ def parse_source_file(rel_path: str, abs_path: Path) -> Optional[ParsedFile]:
         is_config=abs_path.name in CONFIG_FILENAMES,
         parse_method="metadata_only",
     )
-    if abs_path.name == "package.json":
+    record_config_frameworks(abs_path.name, content, pf.frameworks)
+    return pf
+
+
+def record_import_framework(language: str, module: str, frameworks: Set[str]) -> None:
+    if language == "Python":
+        _detect_py_framework(module, frameworks)
+    elif language in {"JavaScript", "TypeScript"}:
+        for token, label in (("react", "React"), ("express", "Express"), ("next", "Next.js")):
+            if token in module.lower():
+                frameworks.add(label)
+                break
+    elif language == "Java" and "springframework" in module.lower():
+        frameworks.add("Spring Boot")
+
+
+def record_config_frameworks(name: str, content: str, frameworks: Set[str]) -> None:
+    if name == "package.json":
         if '"react"' in content:
-            pf.frameworks.add("React")
+            frameworks.add("React")
         if '"next"' in content:
-            pf.frameworks.add("Next.js")
+            frameworks.add("Next.js")
         if '"express"' in content:
-            pf.frameworks.add("Express")
+            frameworks.add("Express")
         if '"vite"' in content:
-            pf.frameworks.add("Vite")
-    elif abs_path.name in {"requirements.txt", "pyproject.toml"}:
+            frameworks.add("Vite")
+    elif name in {"requirements.txt", "pyproject.toml"}:
         low = content.lower()
         for fw_key, fw_label in [("fastapi", "FastAPI"), ("flask", "Flask"), ("django", "Django"), ("sqlalchemy", "SQLAlchemy"), ("networkx", "NetworkX")]:
             if fw_key in low:
-                pf.frameworks.add(fw_label)
-    return pf
+                frameworks.add(fw_label)
