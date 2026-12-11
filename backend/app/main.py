@@ -2,14 +2,16 @@ import asyncio
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Literal
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, HTTPException, Query, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import LANGUAGE_EXTENSIONS, REPOS_DIR
+from app.config import MAX_UPLOAD_SIZE_BYTES, REPOS_DIR
+from app.graph_engine import GraphIndex, GraphTraversalEngine, SymbolSearchEngine, WorkflowAnalyzer
 from app.database import (
     get_analysis_blob,
+    get_artifact,
     get_project,
     init_db,
     list_projects,
@@ -23,10 +25,13 @@ from app.models.schemas import (
     FileContentResponse,
     GitHubImportRequest,
     GraphNode,
+    GraphData,
     ImpactReport,
     ProjectResponse,
 )
-from app.services.analyzer import analyze_repository, compute_impact_analysis
+from app.services.analyzer import compute_impact_analysis
+from app.services.unified import analyze_workspace
+from app.services.workspace import approved_workspace, read_project_file
 from app.services.demo_repo import materialize_demo_repo
 from app.services.extractor import ExtractionError, download_github_repo, safe_extract_zip_bytes
 from app.services.tutor import answer_codebase_question
@@ -65,33 +70,20 @@ async def _run_analysis_pipeline(project_id: str, project_name: str, root_path: 
 
     try:
         update_project_status(project_id, "processing", _now_iso())
-        result = await analyze_repository(
-            project_id=project_id,
-            project_name=project_name,
-            root_path=root_path,
-            is_demo=is_demo,
-            progress_cb=progress_cb,
-        )
-        save_analysis(
-            project_id=project_id,
-            summary=result["summary"],
-            graph=result["graph"],
-            dependencies=result["dependencies"],
-            call_graph=result["call_graph"],
-            execution_flow=result["execution_flow"],
-            files=result["files"],
-            created_at=_now_iso(),
-        )
-        update_project_status(project_id, "completed", _now_iso())
+        await progress_cb("analyzing", 15, "Analyzing approved workspace")
+        result = await asyncio.to_thread(analyze_workspace, project_id, project_name, root_path, is_demo)
+        await progress_cb("persisting", 90, "Saving validated source and graph views")
+        await asyncio.to_thread(save_analysis, project_id=project_id, created_at=_now_iso(), **result)
         await ws_manager.broadcast(
             project_id,
             {"project_id": project_id, "stage": "completed", "progress": 100, "detail": "Analysis ready."},
         )
     except Exception as exc:
-        update_project_status(project_id, "failed", _now_iso(), str(exc))
+        message = f"Unified analysis failed ({type(exc).__name__})."
+        update_project_status(project_id, "failed", _now_iso(), message)
         await ws_manager.broadcast(
             project_id,
-            {"project_id": project_id, "stage": "failed", "progress": 0, "detail": str(exc)},
+            {"project_id": project_id, "stage": "failed", "progress": 0, "detail": message},
         )
         raise
 
@@ -116,7 +108,7 @@ def get_single_project(project_id: str) -> Dict[str, Any]:
 
 @app.post("/api/projects/demo", response_model=ProjectResponse)
 async def create_and_analyze_demo() -> Dict[str, Any]:
-    project_id = f"demo-{uuid.uuid4().hex[:8]}"
+    project_id = f"demo-{uuid.uuid4().hex}"
     project_name = "FinPulse Payment & Ledger (Demo)"
     root_path = REPOS_DIR / project_id
     now = _now_iso()
@@ -136,7 +128,11 @@ async def create_and_analyze_demo() -> Dict[str, Any]:
         }
     )
 
-    materialize_demo_repo(root_path)
+    try:
+        materialize_demo_repo(root_path)
+    except OSError:
+        update_project_status(project_id, "failed", _now_iso(), "Could not acquire demo workspace.")
+        raise HTTPException(500, "Could not acquire demo workspace.")
     await _run_analysis_pipeline(project_id, project_name, root_path, is_demo=True)
     proj = get_project(project_id)
     assert proj is not None
@@ -148,8 +144,10 @@ async def upload_zip_project(file: UploadFile = File(...)) -> Dict[str, Any]:
     if not file.filename or not file.filename.lower().endswith(".zip"):
         raise HTTPException(status_code=400, detail="Please upload a valid .zip repository archive.")
 
-    raw_bytes = await file.read()
-    project_id = f"zip-{uuid.uuid4().hex[:10]}"
+    raw_bytes = await file.read(MAX_UPLOAD_SIZE_BYTES + 1)
+    if len(raw_bytes) > MAX_UPLOAD_SIZE_BYTES:
+        raise HTTPException(status_code=413, detail="ZIP exceeds upload limit.")
+    project_id = f"zip-{uuid.uuid4().hex}"
     project_name = Path(file.filename).stem or "uploaded-repository"
     root_path = REPOS_DIR / project_id
     now = _now_iso()
@@ -183,7 +181,7 @@ async def upload_zip_project(file: UploadFile = File(...)) -> Dict[str, Any]:
 
 @app.post("/api/projects/github", response_model=ProjectResponse)
 async def import_github_project(payload: GitHubImportRequest) -> Dict[str, Any]:
-    project_id = f"gh-{uuid.uuid4().hex[:10]}"
+    project_id = f"gh-{uuid.uuid4().hex}"
     root_path = REPOS_DIR / project_id
     now = _now_iso()
 
@@ -234,14 +232,71 @@ def _require_analysis(project_id: str) -> Dict[str, Any]:
     if not proj:
         raise HTTPException(status_code=404, detail="Project not found.")
     blob = get_analysis_blob(project_id)
-    if not blob:
+    if not blob or proj["status"] != "completed":
         raise HTTPException(status_code=409, detail=f"Analysis not ready (status: {proj['status']}).")
     return blob
 
 
 @app.get("/api/projects/{project_id}/analysis")
 def get_project_analysis(project_id: str) -> Dict[str, Any]:
-    return _require_analysis(project_id)["summary"]
+    summary = _require_analysis(project_id)["summary"]
+    return {"engine": "legacy", **summary}
+
+
+def _artifact(project_id: str, *, intelligence=False):
+    project = get_project(project_id)
+    if not project:
+        raise HTTPException(404, "Project not found.")
+    if project["status"] != "completed":
+        raise HTTPException(409, "Analysis not ready.")
+    try:
+        value = get_artifact(project_id, intelligence=intelligence)
+    except ValueError:
+        raise HTTPException(500, "Stored analysis artifact failed integrity validation.")
+    if value is None:
+        raise HTTPException(404, "Legacy project has no unified artifact.")
+    return value
+
+
+@app.get("/api/projects/{project_id}/analysis-bundle")
+def get_source_bundle(project_id: str):
+    return Response(_artifact(project_id), media_type="application/json")
+
+
+@app.get("/api/projects/{project_id}/intelligence")
+def get_intelligence(project_id: str):
+    return _artifact(project_id, intelligence=True)
+
+
+def _confirmed_index(project_id: str):
+    graph = GraphData.model_validate(_require_analysis(project_id)["graph"])
+    return GraphIndex(GraphData(nodes=graph.nodes, edges=[e for e in graph.edges if not e.inferred]))
+
+
+@app.get("/api/projects/{project_id}/traversal")
+def traverse(project_id: str, node_id: str, direction: Literal["upstream", "downstream"] = "downstream",
+             relationship: Literal["CALLS", "IMPORTS", "DEPENDS_ON", "INHERITS", "CONTAINS"] = "CALLS",
+             depth: int = Query(default=5, ge=0, le=16)):
+    index = _confirmed_index(project_id)
+    if not index.get_node(node_id):
+        raise HTTPException(404, "Unknown projected node")
+    engine = GraphTraversalEngine(index)
+    walk = engine.upstream if direction == "upstream" else engine.downstream
+    return walk(node_id, depth, [relationship])
+
+
+@app.get("/api/projects/{project_id}/search")
+def search_symbols(project_id: str, q: str = Query(min_length=1, max_length=256)):
+    return SymbolSearchEngine(_confirmed_index(project_id)).search(q)
+
+
+@app.get("/api/projects/{project_id}/workflow")
+def workflow(project_id: str, node_id: str, depth: int = Query(default=4, ge=0, le=16)):
+    index = _confirmed_index(project_id)
+    start = index.get_node(node_id)
+    if not start or start.type not in {"function", "method"}:
+        raise HTTPException(404, "Unknown projected function or method")
+    return WorkflowAnalyzer(index).get_workflow_summary(node_id, max_depth=depth)
 
 
 @app.get("/api/projects/{project_id}/graph")
@@ -276,17 +331,14 @@ def get_project_file_content(project_id: str, path: str = Query(..., min_length=
         raise HTTPException(status_code=404, detail="Project not found.")
     blob = _require_analysis(project_id)
 
-    root = Path(proj["root_path"]).resolve()
-    target = (root / path).resolve()
-    if not str(target).startswith(str(root)):
-        raise HTTPException(status_code=403, detail="Access outside repository root is forbidden.")
-    if not target.exists() or not target.is_file():
-        raise HTTPException(status_code=404, detail=f"File '{path}' not found.")
-
     try:
-        content = target.read_text(encoding="utf-8", errors="ignore")
-    except OSError as exc:
-        raise HTTPException(status_code=500, detail=f"Unable to read file: {exc}")
+        root = approved_workspace(project_id, Path(proj["root_path"]))
+        content, lang = read_project_file(root, path, blob["graph"]["nodes"],
+                                          unified=blob["summary"].get("engine") == "unified-i1")
+    except OSError:
+        raise HTTPException(404, "File unavailable in the approved workspace.")
+    except ValueError:
+        raise HTTPException(409, "File no longer matches the analysis.")
 
     norm_path = path.replace("\\", "/")
     symbols = [
@@ -294,7 +346,6 @@ def get_project_file_content(project_id: str, path: str = Query(..., min_length=
         for n in blob["graph"]["nodes"]
         if n["file_path"] == norm_path and n["type"] in {"class", "function", "method"}
     ]
-    lang = LANGUAGE_EXTENSIONS.get(target.suffix.lower(), "Plain Text")
     return FileContentResponse(
         path=norm_path,
         language=lang,

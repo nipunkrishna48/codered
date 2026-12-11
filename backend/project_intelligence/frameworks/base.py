@@ -14,6 +14,10 @@ class FrameworkAdapter:
     name: str = "base"
     category: str = "general"
 
+    def __init__(self, read_text=None):
+        from ..services.workspace_guard import read_safe_text
+        self.read_text = read_text or read_safe_text
+
     def detect(self, workspace_root: Path, manifests: list[dict]) -> FrameworkMatch | None:
         raise NotImplementedError
 

@@ -1,11 +1,14 @@
 import asyncio
 import io
+import os
+import tempfile
 import zipfile
+from pathlib import Path
 import httpx
-from app.main import app, on_startup
 
 
 async def main() -> None:
+    from app.main import app, on_startup
     print("0. starting...", flush=True)
     on_startup()
     print("1. db ready", flush=True)
@@ -74,4 +77,8 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    with tempfile.TemporaryDirectory() as directory:
+        os.environ["CODERED_DATA_DIR"] = str(Path(directory).resolve())
+        for name in ("LLM_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"):
+            os.environ.pop(name, None)
+        asyncio.run(main())

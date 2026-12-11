@@ -1,5 +1,9 @@
 # Source analyzer integration inspection
 
+**I1 update:** The inspection below is historical. The production entry points, implemented
+projection, safe manifest handoff, clean-runtime verification and consumer limitations on
+`integration/unified-backend` are documented in [Backend integration](BACKEND_INTEGRATION.md).
+
 Inspected `origin/integration/nipun-yana` at **`07250772a3b0b16be1823dc9675671ae4b56ddf9`** using `git ls-tree -r` and `git show origin/integration/nipun-yana:<path>`. Branch references below are relative to `backend/` at **that commit**. References to M0–M6 concern the source-analyzer checkout/proposals; those interfaces are not shipped on the inspected ref.
 
 ## Yana: approved workspace → manifests → detector results

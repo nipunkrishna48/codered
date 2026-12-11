@@ -34,3 +34,4 @@ def resolve(bundle, index, hints):
         bundle.diagnostics.append(Diagnostic(code="RESOLUTION_INCOMPLETE", severity="info",
                                              message="Some source relationships lack a unique static binding.",
                                              attrs={"unresolvedEdges": dict(sorted(counts.items()))}))
+    return relationships.snapshot(bundle.facts, bundle.edges)

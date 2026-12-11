@@ -1,6 +1,19 @@
-"""Semantic checks for parsed v2 records. No path from an artifact is opened."""
+"""Integrity checks for parsed v2 records. No path from an artifact is opened.
+
+There are three distinct levels:
+
+1. Structural/canonical: IDs, references, containment and record invariants.
+2. Source-backed: exact original bytes, file fingerprints and evidence ranges.
+3. Producer-context semantic: emitted relationships are compared with the
+   binding decisions made in-process by ``Relationships``. This level is only
+   available while producing the artifact; it is not serialized and cannot be
+   reconstructed by a standalone validator without deterministic replay of the
+   original inputs. Consequently structural checks alone do not prove complete
+   semantic authenticity or cryptographic authorship.
+"""
 
 from collections.abc import Iterable, Iterator, Mapping
+from hashlib import sha256
 from typing import get_args
 
 from .contracts import (
@@ -8,6 +21,7 @@ from .contracts import (
     GraphSnapshot, ImportSite, Instruction, Node, Record, SourceFact, SourceReference,
 )
 from .identity import edge_id, fact_id, file_id, graph_snapshot_id
+from .relationships import ProducerDecisions, fact_digest
 from .source import SourceBytes
 
 
@@ -56,7 +70,26 @@ def _validate_identities(artifact: AnalysisBundle | GraphSnapshot) -> None:
             raise ValueError("noncanonical fact identity")
 
 
-def _validate_edge(edge: Edge, nodes: dict[str, Node], facts: dict[str, SourceFact]) -> None:
+def _family(language: str | None) -> str | None:
+    return "ecma" if language in {"JavaScript", "TypeScript"} else language
+
+
+def _ancestors(node_id: str, parents: dict[str, str]) -> set[str]:
+    seen = set()
+    while node_id in parents and node_id not in seen:
+        seen.add(node_id)
+        node_id = parents[node_id]
+    return seen
+
+
+def _related(one: str, two: str, parents: dict[str, str]) -> bool:
+    """True when IDs are equal or share a containment ancestor/descendant path."""
+    return one == two or one in _ancestors(two, parents) or two in _ancestors(one, parents)
+
+
+def _validate_edge(edge: Edge, nodes: dict[str, Node], facts: dict[str, SourceFact], *,
+                   import_by_site: dict[str, list[Edge]] | None = None,
+                   parents: dict[str, str] | None = None) -> None:
     if edge.sourceId not in nodes or edge.targetId not in nodes:
         raise ValueError("unknown relationship endpoint")
     if edge.type == "CONTAINS" and edge.sourceId == edge.targetId:
@@ -102,6 +135,22 @@ def _validate_edge(edge: Edge, nodes: dict[str, Node], facts: dict[str, SourceFa
             raise ValueError("supporting evidence must be a site fact")
         if site.source.model_dump_json() not in evidence:
             raise ValueError("supporting site evidence mismatch")
+        source_language = nodes[edge.sourceId].language
+        if source_language is not None and _family(site.language) != _family(source_language):
+            raise ValueError("supporting site belongs to an incompatible language")
+        if import_by_site is not None:
+            # Supporting sites justify indirect import/export bindings. Each
+            # must itself be an import site whose serialized binding reaches the
+            # same declaration (or its containment ancestor) as this edge.
+            imports = import_by_site.get(site_id, ())
+            if not imports:
+                raise ValueError("supporting site has no import relationship")
+            target = nodes[edge.targetId]
+            concrete = not (target.type == "EXTERNAL_SYMBOL"
+                            and target.attrs.placeholderKind == "unknown")
+            if edge.status != "unresolved" and concrete and not any(
+                    _related(item.targetId, edge.targetId, parents or {}) for item in imports):
+                raise ValueError("supporting site does not bind this relationship target")
         supported.add(site.source.model_dump_json())
     if required_kind:
         # A cross-file target declaration may corroborate a source relationship.
@@ -164,9 +213,50 @@ def _validate_fact(fact: SourceFact, nodes: dict, facts: dict, all_ids: set,
             raise ValueError("argument does not match labeled call site")
 
 
+def _validate_decisions(artifact: AnalysisBundle | GraphSnapshot,
+                        decisions: ProducerDecisions) -> None:
+    """Compare serialized relationships with trusted in-process binding decisions."""
+    if not isinstance(artifact, AnalysisBundle):
+        raise ValueError("producer decisions apply only to analysis bundles")
+    expected = {item.id: item for item in decisions.edges}
+    actual = {edge.id: edge for edge in artifact.edges}
+    if set(expected) != set(actual):
+        raise ValueError("relationship inventory differs from producer decisions")
+    facts = {fact.id: fact for fact in artifact.facts}
+    digests = dict(decisions.facts)
+    for ident, decision in expected.items():
+        edge = actual[ident]
+        if (edge.sourceId, edge.targetId, edge.type, edge.status) != (
+                decision.sourceId, decision.targetId, decision.type, decision.status):
+            raise ValueError("relationship differs from producer decision")
+        if tuple(sorted(edge.attrs.siteIds)) != decision.siteIds:
+            raise ValueError("relationship sites differ from producer decision")
+        support = tuple(sorted(edge.attrs.extensions.get("supportingSiteIds", ())))
+        if support != decision.supportingSiteIds:
+            raise ValueError("supporting sites differ from producer decision")
+        if tuple(sorted(edge.attrs.candidateIds)) != decision.candidateIds:
+            raise ValueError("relationship candidates differ from producer decision")
+        actual_evidence = tuple(sorted(
+            (ref.file, ref.startLine, ref.endLine, ref.startByte, ref.endByte) for ref in edge.evidence))
+        if actual_evidence != tuple(sorted(decision.evidence)):
+            raise ValueError("relationship evidence differs from producer decision")
+        for site_id in {*decision.siteIds, *decision.supportingSiteIds}:
+            fact = facts.get(site_id)
+            if fact is None:
+                raise ValueError("producer site is missing from the artifact")
+            if digests.get(site_id) != fact_digest(fact):
+                raise ValueError("site fact differs from producer decision")
+
+
 def validate_artifact(artifact: AnalysisBundle | GraphSnapshot,
-                      sources: Mapping[str, bytes] | None = None) -> None:
-    """Raise ValueError on broken integrity. Pass original bytes to verify exact evidence."""
+                      sources: Mapping[str, bytes] | None = None, *,
+                      decisions: ProducerDecisions | None = None) -> None:
+    """Raise ValueError on broken integrity. Pass original bytes to verify exact evidence.
+
+    ``decisions`` is trusted producer context and enables semantic comparison.
+    Without it this function establishes only structural/evidence invariants;
+    it does not replay resolution and cannot prove relationship targets.
+    """
     files = {f.path: f for f in artifact.files}
     _unique((f.path for f in artifact.files), "file")
     languages = _unique(artifact.languages, "language")
@@ -238,9 +328,17 @@ def validate_artifact(artifact: AnalysisBundle | GraphSnapshot,
         if files[fact.source.file].language != fact.language:
             raise ValueError("fact and file languages disagree")
         _validate_fact(fact, nodes, facts, ids, source_maps if sources is not None else None)
+    import_by_site: dict[str, list[Edge]] = {}
     for edge in artifact.edges:
-        _validate_edge(edge, nodes, facts)
+        if edge.type == "IMPORTS":
+            for site_id in edge.attrs.siteIds:
+                import_by_site.setdefault(site_id, []).append(edge)
+    parents = {edge.targetId: edge.sourceId for edge in artifact.edges if edge.type == "CONTAINS"}
+    for edge in artifact.edges:
+        _validate_edge(edge, nodes, facts, import_by_site=import_by_site, parents=parents)
     _validate_identities(artifact)
+    if decisions is not None:
+        _validate_decisions(artifact, decisions)
 
     coverage = _unique(((c.language, c.file, c.name) for c in artifact.capabilities), "capability")
     for language in languages:

@@ -1,5 +1,4 @@
 from pathlib import Path
-import shutil
 
 
 DEMO_FILES = {
@@ -225,9 +224,7 @@ if __name__ == "__main__":
 
 
 def materialize_demo_repo(dest_dir: Path) -> Path:
-    if dest_dir.exists():
-        shutil.rmtree(dest_dir, ignore_errors=True)
-    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest_dir.mkdir(parents=True, exist_ok=False)
     for rel_path, content in DEMO_FILES.items():
         target = dest_dir / rel_path
         target.parent.mkdir(parents=True, exist_ok=True)

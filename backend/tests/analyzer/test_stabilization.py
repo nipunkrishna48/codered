@@ -95,5 +95,6 @@ def test_invalid_adapter_coordinates_rejected_before_source_release(tmp_path):
 def test_even_zero_detail_budget_exposes_incomplete_inventory(tmp_path):
     (tmp_path / "x.py").write_text("v=1")
     b = analyze_repository(tmp_path, AnalysisOptions(max_files=0, max_diagnostics=0))
-    assert not b.files and len(b.diagnostics) == 1
+    assert not b.files
+    assert [d.code for d in b.diagnostics] == ["DIAGNOSTICS_SUPPRESSED", "NO_SUPPORTED_SOURCES"]
     assert b.diagnostics[0].attrs == {"count": 1, "truncated": True, "diagnosticCounts": {"FILE_COUNT_LIMIT": 1}}

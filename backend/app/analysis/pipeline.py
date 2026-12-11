@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from hashlib import sha256
 from importlib.resources import files as resource_files
@@ -16,6 +17,7 @@ from .definitions import file_node
 from .options import AnalysisOptions
 from .parsers import ParserInfo, ParserRegistry
 from .query import DECLARATIONS, RECOVERED_DEFINITIONS, SITE_QUERIES, QueryEngine
+from .relationships import ProducerDecisions
 from .resolution import VERSION as RESOLUTION_VERSION, resolve
 from .scanner import ScannedFile, scan_repository
 from .symbols import SymbolIndex
@@ -50,6 +52,7 @@ class AnalysisResult:
     bundle: AnalysisBundle
     index: SymbolIndex
     inventory: ParsingInventory
+    decisions: ProducerDecisions | None = None
 
 
 def _parse_file(item: ScannedFile, parsers: ParserRegistry, adapters: AdapterRegistry,
@@ -109,12 +112,16 @@ def parse_repository(root: Path, options: AnalysisOptions = AnalysisOptions(), *
                       queries or QueryEngine(), include_file=False)
 
 
-def _inventory(root, options, parsers, adapters, queries, *, include_file):
+def _inventory(root, options, parsers, adapters, queries, *, include_file,
+               supplemental_types=None, on_supplemental=None):
     files = []
     diagnostics = []
     counts: Counter[str] = Counter()
-    with scan_repository(root, options) as scan:
+    with scan_repository(root, options, supplemental_types=supplemental_types) as scan:
         for item in scan.files:
+            if item.detection.grammar_variant == "inventory_only":
+                on_supplemental(item)
+                continue
             row, issues = _parse_file(item, parsers, adapters, queries, include_file)
             files.append(row)
             counts.update(d.code for d in issues)
@@ -167,14 +174,18 @@ def _snapshot_versions(inventory: ParsingInventory) -> dict[str, str]:
 
 def analyze_repository_indexed(root: Path, options: AnalysisOptions = AnalysisOptions(), *,
                                parsers: ParserRegistry | None = None, adapters: AdapterRegistry | None = None,
-                               queries: QueryEngine | None = None) -> AnalysisResult:
+                               queries: QueryEngine | None = None,
+                               supplemental_types: Mapping[str, str] | None = None,
+                               on_supplemental: Callable[[ScannedFile], None] | None = None) -> AnalysisResult:
     """Scan once, parse and extract per file, then assemble a validated bundle + index."""
     from .identity import source_snapshot_id
 
     parsers = parsers or ParserRegistry.core()
     adapters = adapters or AdapterRegistry.core()
-    inventory = _inventory(root, options, parsers, adapters,
-                           queries or QueryEngine(), include_file=True)
+    if supplemental_types and on_supplemental is None:
+        raise ValueError("supplemental inventory requires a consumer")
+    inventory = _inventory(root, options, parsers, adapters, queries or QueryEngine(), include_file=True,
+                           supplemental_types=supplemental_types, on_supplemental=on_supplemental)
     nodes, edges, facts = [], [], []
     for row in inventory.files:
         nodes.extend(row.local.nodes)
@@ -190,12 +201,21 @@ def analyze_repository_indexed(root: Path, options: AnalysisOptions = AnalysisOp
                        for row in inventory.files],
     }
     diagnostics = sorted(inventory.diagnostics, key=lambda d: d.model_dump_json())
+    if supplemental_types:
+        manifest["supplementalInventoryTypes"] = dict(supplemental_types)
     if inventory.suppressed_diagnostics:
         diagnostics.append(Diagnostic(code="DIAGNOSTICS_SUPPRESSED", severity="warning",
                                       message="Additional diagnostics omitted from the bounded inventory.",
                                       attrs={"count": inventory.suppressed_diagnostics,
                                              "diagnosticCounts": inventory.diagnostic_counts,
                                              "truncated": manifest["truncated"]}))
+    if not any(file.parseStatus in {"parsed", "partial"} for file in files):
+        # Request processing can succeed while source analysis has no usable
+        # input. Unsupported-language files may still be inventoried records.
+        diagnostics.append(Diagnostic(
+            code="NO_SUPPORTED_SOURCES", severity="warning",
+            message="No semantically analyzable source file was inventoried; only unsupported or supplemental files may exist.",
+        ))
     manifest["reportedDiagnostics"] = [d.model_dump(mode="json") for d in diagnostics]
     versions = _snapshot_versions(inventory)
     versions["resolution"] = RESOLUTION_VERSION
@@ -221,10 +241,11 @@ def analyze_repository_indexed(root: Path, options: AnalysisOptions = AnalysisOp
     )
     validate_artifact(bundle)
     index = SymbolIndex(nodes, edges)
+    decisions = None
     if options.resolve_relationships:
-        resolve(bundle, index, options.resolution_hints)
-        validate_artifact(bundle)
-    return AnalysisResult(bundle=bundle, index=index, inventory=inventory)
+        decisions = resolve(bundle, index, options.resolution_hints)
+        validate_artifact(bundle, decisions=decisions)
+    return AnalysisResult(bundle=bundle, index=index, inventory=inventory, decisions=decisions)
 
 
 def analyze_repository(root: Path, options: AnalysisOptions = AnalysisOptions()) -> AnalysisBundle:

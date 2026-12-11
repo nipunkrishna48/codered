@@ -9,20 +9,6 @@ from app.models.schemas import ChatResponse, Citation
 from app.services.analyzer import compute_impact_analysis
 
 
-def _read_snippet(root_path: Path, rel_path: str, line_start: int, window: int = 8) -> str:
-    target = root_path / rel_path
-    if not target.exists() or not target.is_file():
-        return ""
-    try:
-        lines = target.read_text(encoding="utf-8", errors="ignore").splitlines()
-    except OSError:
-        return ""
-    start = max(0, line_start - 2)
-    end = min(len(lines), line_start + window)
-    numbered = [f"{i + 1}: {lines[i]}" for i in range(start, end)]
-    return "\n".join(numbered)
-
-
 def _retrieve_context(
     question: str,
     root_path: Path,
@@ -95,7 +81,6 @@ def _retrieve_context(
                     file_path=n["file_path"],
                     line=n["line_start"],
                     symbol=n["label"],
-                    snippet=_read_snippet(root_path, n["file_path"], n["line_start"], window=6),
                 )
             )
 

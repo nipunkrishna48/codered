@@ -1,12 +1,21 @@
 import json
 import sqlite3
+from hashlib import sha256
 from contextlib import contextmanager
 from typing import Any, Dict, List, Optional
 
-from app.config import DB_PATH
+from app.analysis.contracts import AnalysisBundle
+from app.analysis.identity import canonical_json
+from app.config import DB_PATH, REPOS_DIR
+
+
+def _json_text(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":"))
 
 
 def init_db() -> None:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPOS_DIR.mkdir(parents=True, exist_ok=True)
     with get_connection() as conn:
         conn.execute(
             """
@@ -39,6 +48,14 @@ def init_db() -> None:
             )
             """
         )
+        conn.execute("""CREATE TABLE IF NOT EXISTS source_artifacts (
+            project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+            bundle TEXT NOT NULL, digest TEXT NOT NULL, intelligence TEXT NOT NULL,
+            intelligence_digest TEXT)""")
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(source_artifacts)")}
+        if "intelligence_digest" not in columns:
+            # Additive migration: legacy rows keep NULL and no fabricated guarantee.
+            conn.execute("ALTER TABLE source_artifacts ADD COLUMN intelligence_digest TEXT")
         conn.commit()
 
 
@@ -46,6 +63,7 @@ def init_db() -> None:
 def get_connection():
     conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
     try:
         yield conn
     finally:
@@ -112,7 +130,13 @@ def save_analysis(
     execution_flow: Dict[str, Any],
     files: Dict[str, Any],
     created_at: str,
+    bundle: Optional[AnalysisBundle] = None,
+    intelligence: Optional[Dict[str, Any]] = None,
 ) -> None:
+    if bundle is not None and (not isinstance(intelligence, dict)
+                               or intelligence.get("sourceSnapshotId") != bundle.snapshotId
+                               or summary.get("source_snapshot_id") != bundle.snapshotId):
+        raise ValueError("Source snapshot and analysis views disagree")
     with get_connection() as conn:
         conn.execute(
             """
@@ -138,7 +162,75 @@ def save_analysis(
                 created_at,
             ),
         )
+        if bundle is not None:
+            raw = canonical_json(bundle)
+            intelligence_raw = _json_text(intelligence)
+            conn.execute(
+                """INSERT OR REPLACE INTO source_artifacts
+                   (project_id, bundle, digest, intelligence, intelligence_digest)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (project_id, raw, sha256(raw.encode()).hexdigest(), intelligence_raw,
+                 sha256(intelligence_raw.encode()).hexdigest()),
+            )
+        elif conn.execute("SELECT 1 FROM source_artifacts WHERE project_id=?", (project_id,)).fetchone():
+            raise ValueError("Cannot replace unified analysis with legacy views")
+        conn.execute("UPDATE projects SET status='completed', updated_at=?, error_message=NULL WHERE id=?",
+                     (created_at, project_id))
         conn.commit()
+
+
+def _load_source_artifacts(conn, project_id: str):
+    """Verify stored artifacts and their source-snapshot agreement together."""
+    row = conn.execute(
+        "SELECT bundle,digest,intelligence,intelligence_digest FROM source_artifacts WHERE project_id=?",
+        (project_id,),
+    ).fetchone()
+    if not row:
+        return None
+    if sha256(row["bundle"].encode()).hexdigest() != row["digest"]:
+        raise ValueError("Persisted bundle checksum mismatch")
+    try:
+        bundle_data = json.loads(row["bundle"])
+    except json.JSONDecodeError as exc:
+        raise ValueError("Persisted bundle is not valid JSON") from exc
+    if not isinstance(bundle_data, dict):
+        raise ValueError("Persisted bundle is not a JSON object")
+    bundle_snapshot = bundle_data.get("snapshotId")
+    summary_row = conn.execute("SELECT summary_json FROM analyses WHERE project_id=?", (project_id,)).fetchone()
+    if summary_row:
+        try:
+            summary = json.loads(summary_row["summary_json"])
+        except json.JSONDecodeError as exc:
+            raise ValueError("Persisted summary is not valid JSON") from exc
+        if not isinstance(summary, dict):
+            raise ValueError("Persisted summary is not a JSON object")
+        summary_snapshot = summary.get("source_snapshot_id")
+        if summary_snapshot is not None and summary_snapshot != bundle_snapshot:
+            raise ValueError("Stored summary source snapshot mismatch")
+    if row["intelligence_digest"] is not None:
+        if sha256(row["intelligence"].encode()).hexdigest() != row["intelligence_digest"]:
+            raise ValueError("Persisted intelligence checksum mismatch")
+    try:
+        intelligence = json.loads(row["intelligence"])
+    except json.JSONDecodeError as exc:
+        raise ValueError("Persisted intelligence is not valid JSON") from exc
+    if not isinstance(intelligence, dict):
+        raise ValueError("Persisted intelligence is not a JSON object")
+    # New rows always carry the field; legacy rows without a digest may omit it.
+    if intelligence.get("sourceSnapshotId") != bundle_snapshot and (
+            intelligence.get("sourceSnapshotId") is not None or row["intelligence_digest"] is not None):
+        raise ValueError("Stored intelligence source snapshot mismatch")
+    return row["bundle"], intelligence
+
+
+def get_artifact(project_id: str, *, intelligence: bool = False):
+    """Load canonical data only on its dedicated routes, never into chat context."""
+    with get_connection() as conn:
+        loaded = _load_source_artifacts(conn, project_id)
+        if loaded is None:
+            return None
+        bundle, metadata = loaded
+        return metadata if intelligence else bundle
 
 
 def get_analysis_blob(project_id: str) -> Optional[Dict[str, Any]]:
