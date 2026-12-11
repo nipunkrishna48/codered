@@ -8,7 +8,11 @@ from pydantic import TypeAdapter, ValidationError
 
 from app.analysis.contracts import AnalysisBundle, Diagnostic, Fact, GraphSnapshot, LiteralAttrs, NodeAttrs
 from app.analysis.export_schema import CONTRACT_DIR
-from app.analysis.validation import validate_artifact
+from app.analysis.identity import edge_id
+from app.analysis.source import SourceBytes
+from app.analysis.validation import validate_artifact, validate_local_evidence
+
+ZERO = "0" * 64
 
 
 @pytest.fixture
@@ -81,6 +85,7 @@ def test_placeholder_semantics(data):
 def test_candidate_and_inference_reason(data):
     call = edge(data, "CALLS")
     call["status"] = "inferred"
+    call["id"] = edge_id(call["sourceId"], call["targetId"], call["type"], call["status"])
     with pytest.raises(ValueError, match="reason"):
         check(data)
     call["attrs"]["resolutionReason"] = "Candidate visible in lexical scope"
@@ -91,9 +96,73 @@ def test_candidate_and_inference_reason(data):
     check(data)
 
 
+def test_arbitrary_relationship_identity_is_rejected(data):
+    edge(data, "CALLS")["id"] = f"edge:{ZERO}"
+    with pytest.raises(ValueError, match="noncanonical relationship identity"):
+        check(data)
+
+
+def test_arbitrary_file_identity_is_rejected(data):
+    file_node = next(node for node in data["nodes"] if node["type"] == "FILE")
+    original = file_node["id"]
+    replacement = f"entity:{ZERO}"
+    file_node["id"] = replacement
+    for item in data["edges"]:
+        if item["sourceId"] == original:
+            item["sourceId"] = replacement
+        if item["targetId"] == original:
+            item["targetId"] = replacement
+        item["id"] = edge_id(item["sourceId"], item["targetId"], item["type"], item["status"])
+    with pytest.raises(ValueError, match="noncanonical file identity"):
+        check(data)
+
+
+def test_arbitrary_fact_identity_is_rejected(data):
+    fact(data, "DATA_ASSIGNMENT")["id"] = f"fact:{ZERO}"
+    with pytest.raises(ValueError, match="noncanonical fact identity"):
+        check(data)
+
+
+def test_exact_evidence_range_is_required_for_a_site(data):
+    call = edge(data, "CALLS")
+    call["evidence"][0]["startByte"] += 1
+    with pytest.raises(ValueError, match="site|evidence"):
+        check(data)
+
+
+def test_candidate_sources_never_widen_relationship_evidence(data):
+    call = edge(data, "CALLS")
+    candidate = next(node for node in data["nodes"]
+                     if node.get("source") and node["id"] not in {call["sourceId"], call["targetId"]}
+                     and node["source"] not in call["evidence"])
+    call["attrs"]["candidateIds"] = [candidate["id"]]
+    call["evidence"].append(candidate["source"])
+    with pytest.raises(ValueError, match="unrelated relationship evidence"):
+        check(data)
+
+
+def test_status_promotion_requires_identity_and_a_consistent_reason(data):
+    call = edge(data, "CALLS")
+    call["status"] = "inferred"
+    call["attrs"]["resolutionReason"] = "conditionally established declaration"
+    with pytest.raises(ValueError, match="noncanonical relationship identity"):
+        check(data)
+    call["id"] = edge_id(call["sourceId"], call["targetId"], call["type"], call["status"])
+    call["attrs"]["resolutionReason"] = None
+    with pytest.raises(ValueError, match="reason"):
+        check(data)
+    call["attrs"]["resolutionReason"] = "conditionally established declaration"
+    check(data)
+    call["status"] = "resolved"
+    call["id"] = edge_id(call["sourceId"], call["targetId"], call["type"], call["status"])
+    with pytest.raises(ValueError, match="inference reason"):
+        check(data)
+
+
 def test_recursive_calls_are_legal(data):
     call = edge(data, "CALLS")
     call["targetId"] = call["sourceId"]
+    call["id"] = edge_id(call["sourceId"], call["targetId"], call["type"], call["status"])
     check(data)
     contains = edge(data, "CONTAINS")
     contains["targetId"] = contains["sourceId"]
@@ -110,6 +179,7 @@ def test_call_sites_require_consistent_evidence(data, issue):
         call["attrs"]["siteIds"] = [fact(data, "IMPORT_SITE")["id"]]
     elif issue == "owner":
         call["sourceId"] = call["targetId"]
+        call["id"] = edge_id(call["sourceId"], call["targetId"], call["type"], call["status"])
     elif issue == "lost_evidence":
         call["evidence"].pop()
     else:
@@ -187,6 +257,15 @@ def test_typed_fact_payloads_and_annotation_literals(data):
         model.validate_python(annotation)
 
 
+def test_producer_local_validation_requires_exact_original_span():
+    source = SourceBytes("main.py", b"value = 1\n")
+    ref = source.span(0, 5)
+    validate_local_evidence(ref, source)
+    shifted = ref.model_copy(update={"endLine": 2})
+    with pytest.raises(ValueError, match="original-byte evidence"):
+        validate_local_evidence(shifted, source)
+
+
 def test_wrong_originals_and_nested_offsets(data):
     fixture_dir = Path(__file__).resolve().parents[1] / "fixtures/analyzer/contract"
     originals = {f["path"]: (fixture_dir / f["path"]).read_bytes() for f in data["files"]}
@@ -216,11 +295,36 @@ def test_graph_fingerprint_is_checked():
     data["enrichmentVersion"] += "-changed"
     with pytest.raises(ValueError, match="fingerprint"):
         validate_artifact(GraphSnapshot.model_validate(data))
+    data = json.loads((CONTRACT_DIR / "sample-graph.json").read_bytes())
+    data["snapshotId"] = f"graph:{ZERO}"
+    with pytest.raises(ValueError, match="fingerprint"):
+        validate_artifact(GraphSnapshot.model_validate(data))
 
 
 def test_diagnostics_reject_multiline_text():
     with pytest.raises(ValidationError):
         Diagnostic(code="syntax", severity="warning", message="first\nraw source")
+
+
+def test_containment_cycle_is_rejected(data):
+    file_node = next(n for n in data["nodes"] if n["type"] == "FILE")
+    fn_node = next(n for n in data["nodes"] if n["type"] == "FUNCTION")
+    ref = file_node["source"]
+    data["edges"] = [e for e in data["edges"]
+                     if not (e["type"] == "CONTAINS" and {e["sourceId"], e["targetId"]} == {file_node["id"], fn_node["id"]})]
+    for index, (src, tgt) in enumerate([(file_node["id"], fn_node["id"]), (fn_node["id"], file_node["id"])]):
+        data["edges"].append({"id": f"cycle-{index}", "sourceId": src, "targetId": tgt, "type": "CONTAINS",
+                              "status": "resolved", "evidence": [ref], "attrs": {"extensions": {}}})
+    with pytest.raises(ValueError, match="cycle"):
+        check(data)
+
+
+def test_cross_file_evidence_is_rejected(data):
+    contains = edge(data, "CONTAINS")
+    other = next(f for f in data["files"] if f["path"] != contains["evidence"][0]["file"])
+    contains["evidence"] = [{"file": other["path"], "startLine": 1, "endLine": 1}]
+    with pytest.raises(ValueError, match="evidence"):
+        check(data)
 
 
 def test_non_json_numeric_literal_is_not_coerced():

@@ -2,17 +2,16 @@
 
 from typing import Protocol, get_args
 
-from pydantic import Field
-
-from .contracts import Capability, CapabilityName, Edge, Fact, Node, Record
+from .contracts import Capability, CapabilityName
+from .definitions import LocalExtraction  # Re-exported for compatibility.
 from .parsers import ParseResult
 from .query import QueryEngine
+from .syntax import PythonSyntax
 
-
-class LocalExtraction(Record):
-    nodes: list[Node] = Field(default_factory=list)
-    edges: list[Edge] = Field(default_factory=list)
-    facts: list[Fact] = Field(default_factory=list)
+__all__ = [
+    "AdapterRegistry", "LanguageAdapter", "LocalExtraction", "ParseOnly",
+    "PythonDefinitions", "EcmaDefinitions", "JavaDefinitions",
+]
 
 
 class LanguageAdapter(Protocol):
@@ -27,6 +26,66 @@ class LanguageAdapter(Protocol):
         ...
 
 
+def _semantic(file: ParseResult, status: str, reason: str | None = None,
+              constructs: list[str] | None = None, only: str = "definitions") -> list[Capability]:
+    out = []
+    for name in get_args(CapabilityName):
+        if name == "parsing":
+            continue
+        if name == only:
+            out.append(Capability(language=file.record.language, file=file.record.path, name=name,
+                                  status=status, reason=reason,
+                                  grammarVersion=file.parser.grammar_version,
+                                  testedConstructs=sorted(constructs or [])))
+        elif name in {"imports", "callSites"} and file.record.parseStatus == "parsed":
+            out.append(Capability(language=file.record.language, file=file.record.path, name=name,
+                                  status="partial", reason="Limited to tested source syntax.",
+                                  grammarVersion=file.parser.grammar_version,
+                                  testedConstructs=sorted(_SITE_CONSTRUCTS[file.record.language][name])))
+        else:
+            out.append(Capability(language=file.record.language, file=file.record.path, name=name,
+                                  status="unsupported", reason="No extraction for this capability or parse status."))
+    return out
+
+
+_ECMA_SITES = {"imports": ["static import", "re-export", "literal require", "literal import()"],
+               "callSites": ["direct", "member", "new", "spread"]}
+_SITE_CONSTRUCTS = {
+    "Python": {"imports": ["import", "from", "relative", "alias", "wildcard"],
+               "callSites": ["direct", "member", "keyword", "starred"]},
+    "JavaScript": _ECMA_SITES, "TypeScript": _ECMA_SITES,
+    "Java": {"imports": ["explicit", "wildcard", "static"],
+             "callSites": ["direct", "member", "constructor"]},
+}
+
+
+def _with_sites(parsed, queries, local):
+    from .sites import SiteLimit, Sites
+    from .sites_python import PythonSites
+    from .sites_tree import TreeSites
+    from .syntax import issue
+
+    if parsed.record.parseStatus != "parsed":
+        return local
+    sites = Sites(parsed, local)
+    try:
+        if isinstance(parsed.payload, PythonSyntax):
+            PythonSites(parsed.payload, sites).visit(parsed.payload.tree)
+        else:
+            errors = TreeSites(parsed, sites).extract(queries)
+            if errors:
+                local.diagnostics.extend(errors)
+                return local
+        sites.literal_arguments()
+    except SiteLimit:
+        local.diagnostics.append(issue(parsed.source, "SITE_LIMIT", "Per-file site budget exceeded."))
+    except Exception:
+        local.diagnostics.append(issue(parsed.source, "SITE_FAILURE", "No reliable site output for this file."))
+    else:
+        local.facts.extend(sites.facts)
+    return local
+
+
 class ParseOnly:
     name = "parse_only"
 
@@ -39,16 +98,87 @@ class ParseOnly:
         return LocalExtraction()
 
 
+class PythonDefinitions:
+    name = "python_definitions"
+
+    def capabilities(self, parsed: ParseResult) -> list[Capability]:
+        from .extract_python import TESTED_CONSTRUCTS
+
+        if isinstance(parsed.payload, PythonSyntax):
+            return _semantic(parsed, "supported", constructs=TESTED_CONSTRUCTS)
+        return _semantic(parsed, "partial", "Recovered syntax; only undamaged declarations extracted.",
+                         ["module", "function_definition", "class_definition", "simple parameters"])
+
+    def extract(self, parsed: ParseResult, queries: QueryEngine) -> LocalExtraction:
+        from .extract_python import extract_python
+
+        return _with_sites(parsed, queries, extract_python(parsed, queries))
+
+
+class EcmaDefinitions:
+    name = "ecma_definitions"
+
+    def capabilities(self, parsed: ParseResult) -> list[Capability]:
+        from .extract_ecma import TESTED_CONSTRUCTS
+
+        reason = ("Recovered syntax; extraction limited to undamaged regions."
+                  if parsed.record.parseStatus == "partial"
+                  else "Tested constructs implemented; coverage is incomplete.")
+        ts_only = {"interface_declaration", "type_alias_declaration", "enum_declaration",
+                   "method_signature", "function_signature"}
+        constructs = [c for c in TESTED_CONSTRUCTS
+                      if parsed.record.language == "TypeScript" or c not in ts_only]
+        return _semantic(parsed, "partial", reason, constructs)
+
+    def extract(self, parsed: ParseResult, queries: QueryEngine) -> LocalExtraction:
+        from .extract_ecma import extract_ecma
+
+        return _with_sites(parsed, queries, extract_ecma(parsed, queries))
+
+
+class JavaDefinitions:
+    name = "java_definitions"
+
+    def capabilities(self, parsed: ParseResult) -> list[Capability]:
+        from .extract_java import TESTED_CONSTRUCTS
+
+        reason = ("Recovered syntax; extraction limited to undamaged regions."
+                  if parsed.record.parseStatus == "partial"
+                  else "Tested constructs implemented; coverage is incomplete.")
+        return _semantic(parsed, "partial", reason, TESTED_CONSTRUCTS)
+
+    def extract(self, parsed: ParseResult, queries: QueryEngine) -> LocalExtraction:
+        from .extract_java import extract_java
+
+        return _with_sites(parsed, queries, extract_java(parsed, queries))
+
+
 class AdapterRegistry:
     def __init__(self) -> None:
         self._adapters: dict[tuple[str, str], LanguageAdapter] = {}
         self.fallback = ParseOnly()
+
+    @classmethod
+    def core(cls) -> "AdapterRegistry":
+        registry = cls()
+        python = PythonDefinitions()
+        registry.register("python", "python_ast", python)
+        registry.register("python", "tree_sitter", python)
+        ecma = EcmaDefinitions()
+        for variant in ("javascript", "jsx", "typescript", "tsx"):
+            registry.register(variant, "tree_sitter", ecma)
+        registry.register("java", "tree_sitter", JavaDefinitions())
+        return registry
 
     def register(self, variant: str, backend: str, adapter: LanguageAdapter) -> None:
         key = variant, backend
         if key in self._adapters:
             raise ValueError("duplicate adapter registration")
         self._adapters[key] = adapter
+
+    def version(self, variant: str, backend: str | None) -> str:
+        adapter = self._adapters.get((variant, backend), self.fallback)
+        return getattr(adapter, "version", type(adapter).__qualname__)
 
     def select(self, parsed: ParseResult) -> LanguageAdapter | None:
         if parsed.payload is None or parsed.backend_used is None:

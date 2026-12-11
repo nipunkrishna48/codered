@@ -7,6 +7,7 @@ from pathspec import GitIgnoreSpec
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .languages import LANGUAGES
+from .hints import ResolutionHints
 
 
 # This character cannot occur in an M0 RepoPath. Match the entry itself in a
@@ -63,6 +64,8 @@ class AnalysisOptions(BaseModel):
     ignore_files: Literal["nested", "root", "none"] = "nested"
     exclude_patterns: Annotated[tuple[str, ...], Field(max_length=512)] = ()
     languages: tuple[str, ...] = ()  # Empty allows all canonical languages.
+    resolve_relationships: bool = True
+    resolution_hints: ResolutionHints = ResolutionHints()
 
     @field_validator("exclude_patterns")
     @classmethod

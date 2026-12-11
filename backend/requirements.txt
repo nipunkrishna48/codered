@@ -1,12 +1,15 @@
+# Analyzer runtime pins tested with CPython 3.12.10. Keep in sync with
+# requirements-dev.txt so query resources and grammar ABI match the snapshot.
 fastapi>=0.115.0
 uvicorn[standard]>=0.32.0
 python-multipart>=0.0.12
-pydantic>=2.9.0
+pydantic==2.14.4
+pathspec==1.1.1
 networkx>=3.4.0
 httpx>=0.27.0
 aiofiles>=24.1.0
-tree-sitter>=0.23.0
-tree-sitter-javascript>=0.23.0
-tree-sitter-typescript>=0.23.0
-tree-sitter-python>=0.25.0
-tree-sitter-java>=0.23.5
+tree-sitter==0.27.0
+tree-sitter-javascript==0.25.0
+tree-sitter-typescript==0.23.2
+tree-sitter-python==0.25.0
+tree-sitter-java==0.23.5

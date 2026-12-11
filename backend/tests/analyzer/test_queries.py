@@ -1,9 +1,11 @@
+from importlib.resources import files
+
 import pytest
 import tree_sitter
 
 from app.analysis import query
 from app.analysis.parsers import ParserRegistry
-from app.analysis.query import DECLARATIONS, QueryEngine, QueryResource
+from app.analysis.query import DECLARATIONS, RECOVERED_DEFINITIONS, SITE_QUERIES, QueryEngine, QueryResource
 from app.analysis.scanner import scan_repository
 
 
@@ -38,6 +40,15 @@ def test_shipped_query_grouping_outside_analyzer_cwd(tmp_path, monkeypatch, path
         definition, = match.captures["definition"]
         found[raw[name.startByte:name.endByte].decode()] = raw[definition.startByte:definition.endByte].decode()
     assert found == dict(zip(["café", "second"], decls, strict=True))
+
+
+def test_every_declared_query_resource_is_shipped_and_nonempty():
+    resources = {*DECLARATIONS.values(), RECOVERED_DEFINITIONS, *SITE_QUERIES.values()}
+    expected = {resource.filename for resource in resources}
+    root = files("app.analysis").joinpath("queries")
+    assert {entry.name for entry in root.iterdir() if entry.name.endswith(".scm")} == expected
+    for filename in sorted(expected):
+        assert root.joinpath(filename).read_bytes().strip(), filename
 
 
 def test_query_cache_and_isolated_cursors(tmp_path, monkeypatch):

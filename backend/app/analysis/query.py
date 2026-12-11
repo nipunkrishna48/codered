@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 class QueryResource:
     filename: str
     variants: tuple[str, ...]
+    max_matches: int = 256
 
     def __post_init__(self) -> None:
         if not re.fullmatch(r"[a-zA-Z0-9_-]+\.scm", self.filename):
@@ -34,6 +35,14 @@ DECLARATIONS = {
         QueryResource("java.scm", ("java",)),
     )
     for variant in resource.variants
+}
+
+RECOVERED_DEFINITIONS = QueryResource("python_definitions.scm", ("python",), 4096)
+SITE_QUERIES = {
+    variant: resource for resource in (
+        QueryResource("ecma_sites.scm", ("javascript", "jsx", "typescript", "tsx"), 16384),
+        QueryResource("java_sites.scm", ("java",), 16384),
+    ) for variant in resource.variants
 }
 
 
@@ -92,7 +101,7 @@ class QueryEngine:
         try:
             cursor = QueryCursor(query, match_limit=1024)
             matches = cursor.matches(tree.root_node)
-            if cursor.did_exceed_match_limit or len(matches) > 256:
+            if cursor.did_exceed_match_limit or len(matches) > resource.max_matches:
                 return failure("QUERY_LIMIT", "Query probe exceeded its match budget.")
             groups = tuple(CaptureMatch(index, {
                 name: tuple(parsed.source.span(n.start_byte, n.end_byte) for n in nodes)
