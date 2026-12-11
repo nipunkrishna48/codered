@@ -14,6 +14,12 @@ from app.graph_engine.workflow import (
     WorkflowAnalyzer,
     WorkflowSummary,
 )
+from app.graph_engine.change_impact import (
+    ChangeImpactAnalyzer,
+    ChangeImpactReport,
+    ImpactPath,
+    ImpactSummary,
+)
 
 __all__ = [
     "GraphIndex",
@@ -26,4 +32,8 @@ __all__ = [
     "SharedFunction",
     "WorkflowAnalyzer",
     "WorkflowSummary",
+    "ChangeImpactAnalyzer",
+    "ChangeImpactReport",
+    "ImpactPath",
+    "ImpactSummary",
 ]

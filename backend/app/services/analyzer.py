@@ -1,5 +1,5 @@
 import os
-from collections import Counter, defaultdict, deque
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Coroutine, Dict, List, Optional, Set, Tuple
@@ -7,6 +7,8 @@ from typing import Any, Callable, Coroutine, Dict, List, Optional, Set, Tuple
 import networkx as nx
 
 from app.config import EXCLUDED_DIRS, EXCLUDED_EXTENSIONS
+from app.graph_engine.change_impact import ChangeImpactAnalyzer
+from app.graph_engine.indexes import GraphIndex
 from app.models.schemas import (
     AnalysisActivityItem,
     AnalysisSummary,
@@ -765,100 +767,106 @@ def _build_execution_flows(nodes_map: Dict[str, GraphNode], edges: List[GraphEdg
 
 
 def compute_impact_analysis(graph_dict: Dict[str, Any], target_node_id: str) -> ImpactReport:
-    nodes_map: Dict[str, GraphNode] = {n["id"]: GraphNode(**n) for n in graph_dict["nodes"]}
-    if target_node_id not in nodes_map:
+    graph = GraphData(
+        nodes=[GraphNode(**node) for node in graph_dict["nodes"]],
+        edges=[GraphEdge(**edge) for edge in graph_dict["edges"]],
+    )
+    graph_index = GraphIndex(graph)
+    target = graph_index.get_node(target_node_id)
+    if target is None:
         raise ValueError(f"Node '{target_node_id}' not found in analysed graph.")
 
-    target = nodes_map[target_node_id]
-
-    # Build reverse dependency adjacency: target_id -> list of (dependent_id, edge_type, inferred)
-    rev_adj: Dict[str, List[Tuple[str, str, bool]]] = defaultdict(list)
-    for e in graph_dict["edges"]:
-        etype = e["type"]
-        if etype in {"CALLS", "IMPORTS", "DEPENDS_ON", "INHERITS"}:
-            rev_adj[e["target"]].append((e["source"], etype, bool(e.get("inferred", False))))
-        elif etype == "CONTAINS":
-            # Skip CONTAINS upward propagation from cluttering file->method unless needed
-            pass
-
-    # If target is a file, also seed traversal from symbols contained inside that file
-    seed_nodes: List[Tuple[str, List[str], bool]] = [(target_node_id, [target_node_id], False)]
+    impact_analyzer = ChangeImpactAnalyzer(graph_index)
+    file_contained_node_ids: Set[str] = set()
     if target.type == "file":
-        for e in graph_dict["edges"]:
-            if e["type"] == "CONTAINS" and e["source"] == target_node_id:
-                child_id = e["target"]
-                if child_id in nodes_map:
-                    seed_nodes.append((child_id, [target_node_id, child_id], False))
-
-    visited_best: Dict[str, Tuple[int, bool, List[str], str]] = {}
-    queue: deque = deque()
-
-    for s_id, s_path, s_inf in seed_nodes:
-        for dep_id, etype, e_inf in rev_adj.get(s_id, []):
-            if dep_id == target_node_id:
-                continue
-            path_inf = s_inf or e_inf
-            dist = 1
-            reason = f"{etype} dependency on {nodes_map[s_id].label}"
-            prev = visited_best.get(dep_id)
-            if not prev or (dist < prev[0]) or (dist == prev[0] and prev[1] and not path_inf):
-                new_path = s_path + [dep_id]
-                visited_best[dep_id] = (dist, path_inf, new_path, reason)
-                queue.append((dep_id, dist, path_inf, new_path))
-
-    while queue:
-        curr_id, dist, curr_inf, curr_path = queue.popleft()
-        if dist >= 5:
-            continue
-        for dep_id, etype, e_inf in rev_adj.get(curr_id, []):
-            if dep_id == target_node_id or dep_id in curr_path:
-                continue
-            new_dist = dist + 1
-            new_inf = curr_inf or e_inf
-            reason = f"Transitive {etype} via {nodes_map[curr_id].label}"
-            prev = visited_best.get(dep_id)
-            if not prev or (new_dist < prev[0]) or (new_dist == prev[0] and prev[1] and not new_inf):
-                new_path = curr_path + [dep_id]
-                visited_best[dep_id] = (new_dist, new_inf, new_path, reason)
-                queue.append((dep_id, new_dist, new_inf, new_path))
+        file_contained_node_ids = {
+            edge.target
+            for edge in graph_index.get_outgoing_edges(target_node_id)
+            if edge.type == "CONTAINS" and edge.target in graph_index.nodes_by_id
+        }
+        # The legacy /impact contract seeds the file and only its explicit
+        # CONTAINS children, unlike general file_path-based analysis.
+        file_seed_nodes = [target] + [
+            graph_index.nodes_by_id[node_id]
+            for node_id in sorted(file_contained_node_ids)
+        ]
+        analysis = impact_analyzer._analyze_changed_nodes(
+            file_seed_nodes,
+            change_type="modify",
+            max_depth=5,
+        )
+    else:
+        analysis = impact_analyzer.analyze_node_change(
+            target_node_id,
+            change_type="modify",
+            max_depth=5,
+        )
 
     direct_impacts: List[ImpactItem] = []
     indirect_impacts: List[ImpactItem] = []
     uncertain_impacts: List[ImpactItem] = []
     affected_files: Set[str] = set()
+    nodes_by_id = graph_index.nodes_by_id
 
-    for dep_id, (dist, is_inf, path, reason) in sorted(visited_best.items(), key=lambda x: (x[1][0], x[0])):
-        n = nodes_map[dep_id]
-        affected_files.add(n.file_path)
-        level = "uncertain" if is_inf else ("direct" if dist == 1 else "indirect")
+    for impact_path in analysis.all_affected:
+        node = impact_path.affected_node
+        affected_files.add(node.file_path)
+        path_node_ids = impact_path.path_node_ids
+        if (
+            target.type == "file"
+            and path_node_ids
+            and path_node_ids[0] in file_contained_node_ids
+        ):
+            path_node_ids = [target_node_id, *path_node_ids]
+        path_labels = [
+            nodes_by_id[node_id].label
+            for node_id in path_node_ids
+            if node_id in nodes_by_id
+        ]
+        if impact_path.distance == 1:
+            dependency_id = path_node_ids[-2]
+            dependency_label = (
+                nodes_by_id[dependency_id].label
+                if dependency_id in nodes_by_id
+                else dependency_id
+            )
+            reason = (
+                f"{impact_path.relationship_types[0]} dependency on "
+                f"{dependency_label}"
+            )
+        else:
+            previous_id = path_node_ids[-2]
+            previous_label = (
+                nodes_by_id[previous_id].label
+                if previous_id in nodes_by_id
+                else previous_id
+            )
+            relationship = impact_path.relationship_types[-1]
+            reason = f"Transitive {relationship} via {previous_label}"
+
+        impact_level = (
+            "uncertain"
+            if impact_path.inferred
+            else ("direct" if impact_path.distance == 1 else "indirect")
+        )
         item = ImpactItem(
-            node_id=n.id,
-            name=n.label,
-            type=n.type,
-            file_path=n.file_path,
-            line_start=n.line_start,
-            impact_level=level,  # type: ignore
-            distance=dist,
-            path=path,
-            path_labels=[nodes_map[p].label for p in path if p in nodes_map],
+            node_id=node.id,
+            name=node.label,
+            type=node.type,
+            file_path=node.file_path,
+            line_start=node.line_start,
+            impact_level=impact_level,  # type: ignore
+            distance=impact_path.distance,
+            path=path_node_ids,
+            path_labels=path_labels,
             reason=reason,
         )
-        if level == "direct":
+        if impact_level == "direct":
             direct_impacts.append(item)
-        elif level == "indirect":
+        elif impact_level == "indirect":
             indirect_impacts.append(item)
         else:
             uncertain_impacts.append(item)
-
-    total_affected = len(direct_impacts) + len(indirect_impacts) + len(uncertain_impacts)
-    if total_affected >= 10 or len(direct_impacts) >= 5:
-        risk = "critical"
-    elif total_affected >= 5 or len(direct_impacts) >= 3:
-        risk = "high"
-    elif total_affected >= 2:
-        risk = "medium"
-    else:
-        risk = "low"
 
     summary = (
         f"Modifying '{target.label}' ({target.file_path}:{target.line_start}) "
@@ -871,8 +879,8 @@ def compute_impact_analysis(graph_dict: Dict[str, Any], target_node_id: str) -> 
         direct_impacts=direct_impacts,
         indirect_impacts=indirect_impacts,
         uncertain_impacts=uncertain_impacts,
-        total_affected=total_affected,
+        total_affected=analysis.affected_count,
         affected_files=sorted(affected_files),
-        risk_level=risk,  # type: ignore
+        risk_level=analysis.risk_level,  # type: ignore
         summary=summary,
     )
