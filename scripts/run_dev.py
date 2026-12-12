@@ -147,8 +147,16 @@ def main() -> int:
         print("Backend healthy.")
 
         print(f"Starting frontend on http://127.0.0.1:{args.frontend_port} ...")
-        frontend = spawn(["npm", "run", "dev", "--", "--port", str(args.frontend_port),
-                          "--host", "127.0.0.1"], FRONTEND)
+        # On Windows `npm` is npm.cmd, which CreateProcess cannot run
+        # directly - it must go through cmd.exe.
+        npm_cmd = shutil.which("npm") or "npm"
+        if os.name == "nt":
+            frontend_argv = ["cmd", "/c", npm_cmd, "run", "dev", "--",
+                             "--port", str(args.frontend_port), "--host", "127.0.0.1"]
+        else:
+            frontend_argv = [npm_cmd, "run", "dev", "--",
+                             "--port", str(args.frontend_port), "--host", "127.0.0.1"]
+        frontend = spawn(frontend_argv, FRONTEND)
         url = f"http://127.0.0.1:{args.frontend_port}/codered/"
         time.sleep(3)
         if frontend.poll() is not None:
