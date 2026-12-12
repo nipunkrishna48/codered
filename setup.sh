@@ -93,6 +93,21 @@ else
 fi
 
 # --- 4. Create Ollama model ---------------------------------------------------
+step "Ensuring the Ollama server is running"
+if [ "$DRY_RUN" != "1" ]; then
+  OLLAMA_UP=0
+  curl -fsS -m 3 "http://127.0.0.1:11434/" >/dev/null 2>&1 && OLLAMA_UP=1
+  if [ "$OLLAMA_UP" != "1" ]; then
+    echo "    server not responding - starting it in the background"
+    nohup ollama serve >/dev/null 2>&1 &
+    for _ in $(seq 1 30); do
+      sleep 1
+      if curl -fsS -m 2 "http://127.0.0.1:11434/" >/dev/null 2>&1; then OLLAMA_UP=1; break; fi
+    done
+  fi
+  if [ "$OLLAMA_UP" = "1" ]; then echo "    server up"; else echo "WARNING: Ollama server not responding; 'ollama create' may fail. Start it (systemctl / ollama serve) and re-run setup." >&2; fi
+fi
+
 step "Creating Ollama model 'synthlm'"
 run ollama create synthlm -f "$ROOT/Modelfile"
 if [ "$WITH_BASE" = "1" ]; then

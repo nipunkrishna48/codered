@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -64,6 +65,43 @@ def main() -> int:
         procs.append(proc)
         return proc
 
+    def ensure_ollama() -> None:
+        """Start a local Ollama server if installed but not responding.
+
+        Non-fatal: deterministic SynthLM features work without any model.
+        """
+        url = env.get("SYNTHLM_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+        def up() -> bool:
+            try:
+                with urllib.request.urlopen(f"{url}/api/tags", timeout=2) as resp:
+                    return resp.status == 200
+            except Exception:
+                return False
+        if up():
+            return
+        exe = shutil.which("ollama")
+        if not exe:
+            print("Note: Ollama not found - model answers disabled (deterministic features still work).")
+            print("      Run setup.ps1/setup.sh to install Ollama + the SynthLM model.")
+            return
+        # A loopback URL inside Docker points at the container; only spawn a
+        # local server for plain loopback URLs (the normal dev case).
+        print(f"Ollama not responding at {url} - starting it...")
+        try:
+            kwargs: dict = {}
+            if os.name == "nt":
+                kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+            procs.append(subprocess.Popen([exe, "serve"], **kwargs))
+        except OSError as exc:
+            print(f"Note: could not start Ollama ({exc}); model answers disabled.")
+            return
+        for _ in range(30):
+            if up():
+                print("Ollama up.")
+                return
+            time.sleep(1)
+        print("Note: Ollama still not responding; model answers will fail until it is started.")
+
     def stop_all() -> None:
         for proc in procs:
             if proc.poll() is None:
@@ -81,6 +119,7 @@ def main() -> int:
                 proc.kill()
 
     try:
+        ensure_ollama()
         print(f"Starting backend on http://127.0.0.1:{args.port} ...")
         backend = spawn([str(venv_py), "-m", "uvicorn", "app.main:app",
                          "--host", "127.0.0.1", "--port", str(args.port)], BACKEND)

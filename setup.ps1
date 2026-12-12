@@ -119,6 +119,19 @@ if ($present -eq $ExpectedBytes) {
 }
 
 # --- 4. Create Ollama model --------------------------------------------------
+Step "Ensuring the Ollama server is running"
+$ollamaUp = $false
+try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:11434/" -TimeoutSec 3; $ollamaUp = $true } catch { }
+if (-not $ollamaUp -and -not $DryRun) {
+  Write-Host "    server not responding - starting it"
+  Start-Process $ollamaExe -ArgumentList "serve" -WindowStyle Hidden
+  for ($i = 0; $i -lt 30 -and -not $ollamaUp; $i++) {
+    Start-Sleep -Seconds 1
+    try { $null = Invoke-RestMethod -Uri "http://127.0.0.1:11434/" -TimeoutSec 2; $ollamaUp = $true } catch { }
+  }
+}
+if ($ollamaUp) { Write-Host "    server up" } else { Write-Warning "Ollama server still not responding; 'ollama create' may fail. Start Ollama from the Start menu and re-run setup." }
+
 Step "Creating Ollama model 'synthlm'"
 Run "ollama create synthlm -f Modelfile" {
   & $ollamaExe create synthlm -f (Join-Path $RepoRoot "Modelfile")
@@ -150,8 +163,22 @@ if (-not $SkipFrontend) {
       try { npm ci; if ($LASTEXITCODE -ne 0) { throw "npm ci failed (exit $LASTEXITCODE)" } }
       finally { Pop-Location }
     }
+  } elseif (Have winget) {
+    Run "winget install --id OpenJS.NodeJS.LTS -e" { winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements | Out-Null }
+    # winget updates PATH for new shells; locate npm under Program Files for this session.
+    $nodeDir = Join-Path ${env:ProgramFiles} "nodejs"
+    if ((Test-Path (Join-Path $nodeDir "npm.cmd")) -and -not $DryRun) { $env:PATH = "$nodeDir;$env:PATH" }
+    if (Have npm) {
+      Run "npm ci in frontend/" {
+        Push-Location (Join-Path $RepoRoot "frontend")
+        try { npm ci; if ($LASTEXITCODE -ne 0) { throw "npm ci failed (exit $LASTEXITCODE)" } }
+        finally { Pop-Location }
+      }
+    } else {
+      Write-Warning "Node installed but npm not on PATH in this session - open a new terminal, then run: cd frontend; npm ci"
+    }
   } else {
-    Write-Warning "npm not found - skipping frontend deps. Install Node.js 18+ from https://nodejs.org then run: cd frontend; npm ci"
+    Write-Warning "npm not found - skipping frontend deps. Install Node.js 20 LTS from https://nodejs.org then run: cd frontend; npm ci"
   }
 }
 
