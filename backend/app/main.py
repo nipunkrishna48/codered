@@ -1,15 +1,19 @@
 import asyncio
+import secrets
+import shutil
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Literal
 
-from fastapi import FastAPI, File, HTTPException, Query, Response, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, HTTPException, Query, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.responses import JSONResponse
 
-from app.config import MAX_UPLOAD_SIZE_BYTES, REPOS_DIR
+from app.config import API_TOKEN, CORS_ORIGINS, MAX_UPLOAD_SIZE_BYTES, REPOS_DIR
 from app.graph_engine import GraphIndex, GraphTraversalEngine, SymbolSearchEngine, WorkflowAnalyzer
 from app.database import (
+    delete_project,
     get_analysis_blob,
     get_artifact,
     get_project,
@@ -32,8 +36,17 @@ from app.services.unified import analyze_workspace
 from app.services.workspace import approved_workspace, read_project_file
 from app.services.demo_repo import materialize_demo_repo
 from app.services.extractor import ExtractionError, download_github_repo, safe_extract_zip_bytes
-from app.synthlm.router import router as synthlm_router
 from app.ws import ws_manager
+
+# SynthLM is optional at startup: a missing retrieval dependency must not take
+# down the unrelated graph/project routes. Its routes simply stay unmounted.
+SYNTHLM_AVAILABLE = True
+SYNTHLM_IMPORT_ERROR: str | None = None
+try:
+    from app.synthlm.router import router as synthlm_router
+except Exception as exc:  # pragma: no cover - exercised only on broken envs
+    SYNTHLM_AVAILABLE = False
+    SYNTHLM_IMPORT_ERROR = f"{type(exc).__name__}: {exc}"
 
 app = FastAPI(
     title="Codebase Intelligence & Visualisation Platform API",
@@ -41,15 +54,33 @@ app = FastAPI(
     description="Team Eternals — Static AST, Dependency, Call Graph, Impact & SynthLM Engine",
 )
 
+_wildcard_cors = "*" in CORS_ORIGINS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=not _wildcard_cors,
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-API-Key"],
 )
 
-app.include_router(synthlm_router)
+if SYNTHLM_AVAILABLE:
+    app.include_router(synthlm_router)
+
+
+@app.middleware("http")
+async def require_api_token(request: Request, call_next):
+    """Shared-secret gate for /api when CODERED_API_TOKEN is set (health exempt)."""
+    if not API_TOKEN:
+        return await call_next(request)
+    path = request.url.path
+    if path == "/api/health" or not path.startswith("/api"):
+        return await call_next(request)
+    supplied = request.headers.get("authorization", "")
+    token = supplied[7:].strip() if supplied.lower().startswith("bearer ") else ""
+    token = token or request.headers.get("x-api-key", "")
+    if not secrets.compare_digest(token, API_TOKEN):
+        return JSONResponse({"detail": "Unauthorized."}, status_code=401)
+    return await call_next(request)
 
 
 @app.on_event("startup")
@@ -90,7 +121,14 @@ async def _run_analysis_pipeline(project_id: str, project_name: str, root_path: 
 
 @app.get("/api/health")
 def health_check() -> Dict[str, Any]:
-    return {"status": "ok", "service": "codebase-intelligence-api", "timestamp": _now_iso()}
+    return {
+        "status": "ok",
+        "service": "codebase-intelligence-api",
+        "timestamp": _now_iso(),
+        "synthlm_available": SYNTHLM_AVAILABLE,
+        "synthlm_error": SYNTHLM_IMPORT_ERROR,
+        "auth_required": bool(API_TOKEN),
+    }
 
 
 @app.get("/api/projects", response_model=List[ProjectResponse])
@@ -104,6 +142,21 @@ def get_single_project(project_id: str) -> Dict[str, Any]:
     if not proj:
         raise HTTPException(status_code=404, detail="Project not found.")
     return proj
+
+
+@app.delete("/api/projects/{project_id}")
+async def delete_project_endpoint(project_id: str) -> Dict[str, Any]:
+    proj = get_project(project_id)
+    if not proj:
+        raise HTTPException(status_code=404, detail="Project not found.")
+    root = Path(proj.get("root_path") or "")
+    # Only ever remove a workspace that lives directly under REPOS_DIR.
+    repos_root = REPOS_DIR.resolve()
+    target = root.resolve() if str(root) else repos_root
+    await asyncio.to_thread(delete_project, project_id)
+    if target.parent == repos_root and target != repos_root:
+        await asyncio.to_thread(shutil.rmtree, target, ignore_errors=True)
+    return {"deleted": project_id}
 
 
 @app.post("/api/projects/demo", response_model=ProjectResponse)

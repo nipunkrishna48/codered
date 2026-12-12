@@ -110,6 +110,14 @@ def get_project(project_id: str) -> Optional[Dict[str, Any]]:
         return d
 
 
+def delete_project(project_id: str) -> bool:
+    """Delete the project row; analyses/source artifacts cascade via FK."""
+    with get_connection() as conn:
+        cursor = conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+        conn.commit()
+        return cursor.rowcount > 0
+
+
 def list_projects() -> List[Dict[str, Any]]:
     with get_connection() as conn:
         rows = conn.execute("SELECT * FROM projects ORDER BY updated_at DESC").fetchall()

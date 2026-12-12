@@ -1,4 +1,9 @@
-"""Read-only, descriptor-relative inventory of an approved POSIX directory."""
+"""Read-only inventory of an approved directory.
+
+POSIX uses directory descriptors with O_NOFOLLOW. Windows has no equivalent,
+so the same traversal runs Path-based with lstat/link checks at every step
+(symlinks, junctions and other reparse points are skipped, never followed).
+"""
 
 from __future__ import annotations
 
@@ -91,12 +96,48 @@ def excluded_name(name: str) -> bool:
     return folded in _PRUNE or bool(_SECRET.fullmatch(folded))
 
 
+# A directory handle is an fd on POSIX and a Path on Windows; a file handle
+# is an fd on POSIX and an open binary file object on Windows.
+_DirHandle = "int | Path"
+
+_REPARSE_POINT = 0x400  # FILE_ATTRIBUTE_REPARSE_POINT (symlinks and junctions)
+
+
+def _is_link(st: os.stat_result) -> bool:
+    if stat.S_ISLNK(st.st_mode):
+        return True
+    return bool(getattr(st, "st_file_attributes", 0) & _REPARSE_POINT)
+
+
+def _same_file(a: os.stat_result, b: os.stat_result) -> bool:
+    if a.st_mode != b.st_mode:
+        return False
+    if not stat.S_ISDIR(a.st_mode) and a.st_size != b.st_size:
+        return False
+    try:
+        return os.path.samestat(a, b)
+    except (AttributeError, NotImplementedError, ValueError):
+        return (a.st_dev, a.st_ino) == (b.st_dev, b.st_ino)
+
+
 @contextmanager
-def _approved_root(root: Path) -> Iterator[int]:
-    if os.name != "posix" or not hasattr(os, "O_NOFOLLOW") or os.scandir not in os.supports_fd:
-        raise NotImplementedError("scanner requires POSIX no-follow and directory descriptors")
+def _approved_root(root: Path) -> Iterator[int | Path]:
     if ".." in root.parts:
         raise ValueError("approved root must not contain '..'")
+    if os.name == "nt":
+        resolved = root.resolve()
+        current = Path(resolved.anchor)
+        for part in resolved.parts[1:]:
+            current = current / part
+            st = os.lstat(current)
+            if _is_link(st):
+                raise ValueError("approved root contains a symbolic link")
+            if not stat.S_ISDIR(st.st_mode):
+                raise ValueError("approved root is not a directory")
+        yield resolved
+        return
+    if not hasattr(os, "O_NOFOLLOW") or os.scandir not in os.supports_fd:
+        raise NotImplementedError("scanner requires POSIX no-follow and directory descriptors")
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     fd = os.open(root.anchor or ".", flags)
     try:
@@ -110,18 +151,39 @@ def _approved_root(root: Path) -> Iterator[int]:
 
 
 @contextmanager
-def _open_entry(parent: int, name: str, expected: os.stat_result) -> Iterator[int]:
+def _open_entry(parent, name: str, expected: os.stat_result):
     directory = stat.S_ISDIR(expected.st_mode)
+    if _is_link(expected):
+        raise _Skip("SYMLINK")
     if not directory:
         if not stat.S_ISREG(expected.st_mode):
-            raise _Skip("SYMLINK" if stat.S_ISLNK(expected.st_mode) else "SPECIAL_FILE")
+            raise _Skip("SPECIAL_FILE")
         if expected.st_nlink != 1:
             raise _Skip("HARD_LINK")
+    if isinstance(parent, Path):
+        target = parent / name
+        current = os.lstat(target)
+        if _is_link(current):
+            raise _Skip("SYMLINK")
+        if not _same_file(expected, current):
+            raise _Skip("CHANGED")
+        if directory:
+            yield target
+            return
+        handle = target.open("rb")
+        try:
+            opened = os.fstat(handle.fileno())
+            if not _same_file(expected, opened) or opened.st_nlink != 1:
+                raise _Skip("CHANGED")
+            yield handle
+        finally:
+            handle.close()
+        return
     flags = os.O_DIRECTORY if directory else os.O_NONBLOCK | os.O_NOCTTY
     fd = os.open(name, flags | os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent)
     try:
         current = os.fstat(fd)
-        if not os.path.samestat(expected, current) or current.st_mode != expected.st_mode:
+        if not _same_file(expected, current):
             raise _Skip("CHANGED")
         if not directory and (current.st_nlink != 1 or current.st_size != expected.st_size):
             raise _Skip("CHANGED")
@@ -140,16 +202,17 @@ def _check_binary(data: bytes) -> None:
 class RepositoryScan:
     """Consume ``files`` once inside scan_repository's context; stats are cumulative."""
 
-    def __init__(self, root_fd: int, options: AnalysisOptions, supplemental_types: Mapping[str, str],
+    def __init__(self, root_handle, options: AnalysisOptions, supplemental_types: Mapping[str, str],
                  only_path: str | None):
         self.options = options
         self._supplemental_types = supplemental_types
         self._only_path = only_path
         self.stats = ScanStats()
         self.diagnostics: list[Diagnostic] = []
-        self._device = os.fstat(root_fd).st_dev
+        self._device = (os.fstat(root_handle) if isinstance(root_handle, int)
+                        else os.stat(root_handle)).st_dev
         self._excludes = compile_patterns(options.exclude_patterns)
-        self.files = self._inventory(root_fd)
+        self.files = self._inventory(root_handle)
 
     def _note(self, code: str, path: str | None) -> None:
         self.stats.diagnostic_counts[code] += 1
@@ -161,13 +224,21 @@ class RepositoryScan:
             message=_MESSAGES[code], file=path,
         ))
 
-    def _read(self, fd: int, count: int) -> bytes:
+    @staticmethod
+    def _read_once(reader, count: int) -> bytes:
+        return os.read(reader, count) if isinstance(reader, int) else reader.read(count)
+
+    @staticmethod
+    def _reader_stat(reader) -> os.stat_result:
+        return os.fstat(reader if isinstance(reader, int) else reader.fileno())
+
+    def _read(self, reader, count: int) -> bytes:
         """Read exactly count bytes. Short reads are retried; premature EOF is a change."""
         if count > self.options.max_read_bytes - self.stats.read_bytes:
             raise _Skip("READ_LIMIT")
         chunks = []
         while count:
-            chunk = os.read(fd, min(count, 64 * 1024))
+            chunk = self._read_once(reader, min(count, 64 * 1024))
             if not chunk:
                 raise _Skip("CHANGED")
             self.stats.read_bytes += len(chunk)
@@ -175,12 +246,12 @@ class RepositoryScan:
             count -= len(chunk)
         return b"".join(chunks)
 
-    def _verify_eof(self, fd: int, expected: os.stat_result) -> None:
+    def _verify_eof(self, reader, expected: os.stat_result) -> None:
         if self.stats.read_bytes >= self.options.max_read_bytes:
             raise _Skip("READ_LIMIT")
-        extra = os.read(fd, 1)
+        extra = self._read_once(reader, 1)
         self.stats.read_bytes += len(extra)
-        final = os.fstat(fd)
+        final = self._reader_stat(reader)
         if (extra or final.st_size != expected.st_size or final.st_nlink != 1
                 or final.st_mtime_ns != expected.st_mtime_ns or final.st_ctime_ns != expected.st_ctime_ns):
             raise _Skip("CHANGED")
@@ -257,9 +328,9 @@ class RepositoryScan:
             raise _Skip("INVALID_IGNORE") from None
         return (*rules, (base, spec))
 
-    def _entries(self, fd: int, base: str) -> dict[str, os.stat_result]:
+    def _entries(self, handle, base: str) -> dict[str, os.stat_result]:
         names = []
-        with os.scandir(fd) as entries:
+        with os.scandir(handle) as entries:
             for entry in entries:
                 if self.stats.visited_entries >= self.options.max_entries:
                     # An unordered prefix would vary with filesystem enumeration order.
@@ -285,13 +356,24 @@ class RepositoryScan:
             if name == ".gitignore" and (not self._uses_ignore(base) or ignore_decision(self._excludes, path)):
                 continue
             try:
-                st = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                if isinstance(handle, Path):
+                    st = os.lstat(handle / name)
+                    if _is_link(st):
+                        # Windows junctions report as directories; never descend.
+                        self._note("SYMLINK", path)
+                        if name == ".gitignore":
+                            raise _Skip("INVALID_IGNORE")
+                        continue
+                else:
+                    st = os.stat(name, dir_fd=handle, follow_symlinks=False)
                 if st.st_dev != self._device:
                     self._note("MOUNT", path)
                     if name == ".gitignore":
                         raise _Skip("INVALID_IGNORE")
                 else:
                     result[name] = st
+            except _Skip:
+                raise
             except OSError:
                 self._note("IO_ERROR", path)
                 # Never scan a directory with a present but unreadable policy.

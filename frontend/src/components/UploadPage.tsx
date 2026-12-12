@@ -9,6 +9,7 @@ import {
   Loader2,
   Play,
   ShieldCheck,
+  Trash2,
 } from "lucide-react";
 import { api } from "../api/client";
 import type { Project } from "../types/api";
@@ -61,6 +62,20 @@ export const UploadPage: React.FC<UploadPageProps> = ({
       );
   }, []);
 
+  const handleDeleteProject = async (project: Project) => {
+    if (!window.confirm(`Delete "${project.name}" and its extracted workspace? This cannot be undone.`)) {
+      return;
+    }
+    try {
+      await api.deleteProject(project.id);
+      setRecentProjects((list) => list.filter((p) => p.id !== project.id));
+    } catch (err) {
+      setRecentProjectsError(
+        err instanceof Error ? err.message : "Failed to delete repository."
+      );
+    }
+  };
+
   const handleFilePick = useCallback((file: File | undefined | null) => {
     setError(null);
     if (!file) return;
@@ -89,7 +104,9 @@ export const UploadPage: React.FC<UploadPageProps> = ({
         setUploadProgress(pct);
         if (pct === 100) {
           setActiveStage("parsing");
-          setStageDetail("Parsing source files and generating NetworkX graphs...");
+          setStageDetail(
+            "Upload complete. The server is now extracting and analysing in this request — large repositories can take a minute or more."
+          );
         }
       });
       setActiveStage("completed");
@@ -388,25 +405,38 @@ export const UploadPage: React.FC<UploadPageProps> = ({
           {recentProjects.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {recentProjects.map((p) => (
-                <button
+                <div
                   key={p.id}
-                  type="button"
-                  onClick={() => onProjectReady(p)}
-                  className="cv-panel group p-4 text-left transition-colors hover:border-clavicule-violet/40"
+                  className="cv-panel group flex items-start gap-1 p-4 transition-colors hover:border-clavicule-violet/40"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <FolderGit2 className="h-4 w-4 shrink-0 text-clavicule-gold" />
-                      <span className="truncate text-xs font-medium text-clavicule-ivory transition-colors group-hover:text-clavicule-gold">
-                        {p.name}
-                      </span>
+                  <button
+                    type="button"
+                    onClick={() => onProjectReady(p)}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <FolderGit2 className="h-4 w-4 shrink-0 text-clavicule-gold" />
+                        <span className="truncate text-xs font-medium text-clavicule-ivory transition-colors group-hover:text-clavicule-gold">
+                          {p.name}
+                        </span>
+                      </div>
+                      <span className="cv-badge shrink-0 text-[8px]">{p.source_type}</span>
                     </div>
-                    <span className="cv-badge shrink-0 text-[8px]">{p.source_type}</span>
-                  </div>
-                  <div className="mt-2 truncate font-mono text-[10px] text-clavicule-subtle">
-                    {p.id}
-                  </div>
-                </button>
+                    <div className="mt-2 truncate font-mono text-[10px] text-clavicule-subtle">
+                      {p.id}
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${p.name}`}
+                    title="Delete project and workspace"
+                    onClick={() => void handleDeleteProject(p)}
+                    className="shrink-0 rounded p-1 text-clavicule-subtle transition-colors hover:text-red-400"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               ))}
             </div>
           ) : !recentProjectsError ? (

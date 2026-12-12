@@ -85,7 +85,7 @@ def synthlm_state(project_id: str) -> dict[str, Any]:
         "project_id": project_id,
         **snapshot,
         "model": service.model_status(),
-        "llm": service.llm_public(service.current_llm()),
+        "llm": service.llm_public(service.current_llm(project_id)),
     }
 
 
@@ -138,7 +138,7 @@ def synthlm_handoff(project_id: str, payload: HandoffRequest | None = None) -> d
 @router.get("/llm/models")
 def synthlm_llm_models(project_id: str) -> dict[str, Any]:
     _root(project_id)
-    cfg = service.current_llm()
+    cfg = service.current_llm(project_id)
     base = cfg.get("base_url") or "http://127.0.0.1:11434"
     return {"configured": service.llm_public(cfg),
             "ollama_models": service.ollama_tags(base)}
@@ -147,7 +147,11 @@ def synthlm_llm_models(project_id: str) -> dict[str, Any]:
 @router.post("/llm/config")
 def synthlm_llm_config(project_id: str, payload: LlmConfigRequest) -> dict[str, Any]:
     _root(project_id)
-    return service.set_llm_config(payload.kind, payload.base_url, payload.model, payload.api_key)
+    try:
+        return service.set_llm_config(payload.kind, payload.base_url, payload.model,
+                                      payload.api_key, project_id=project_id)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
 
 
 @router.post("/llm/discover")
@@ -158,6 +162,10 @@ def synthlm_llm_discover(project_id: str, payload: DiscoverRequest) -> dict[str,
     kind = payload.kind if payload.kind in ("ollama", "openai", "anthropic") else "openai"
     base = (payload.base_url or "").strip().rstrip("/") or (
         "http://127.0.0.1:11434" if kind == "ollama" else "https://api.openai.com/v1")
+    try:
+        base = service.validate_llm_url(base, kind)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
     try:
         if kind == "ollama":
             tags = service.ollama_tags(base)
@@ -183,7 +191,7 @@ def synthlm_llm_discover(project_id: str, payload: DiscoverRequest) -> dict[str,
 @router.post("/llm/disconnect")
 def synthlm_llm_disconnect(project_id: str) -> dict[str, Any]:
     _root(project_id)
-    service.LLM_STATE["config"] = {}
+    service.disconnect_llm(project_id)
     return {"ok": True}
 
 

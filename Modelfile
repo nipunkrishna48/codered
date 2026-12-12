@@ -1,0 +1,22 @@
+FROM ./models/synthlm-q8_0.gguf
+
+# SynthLM tuned weights (QLoRA merged, GGUF q8_0) — same sampling parameters
+# as the eval-measured configuration. Create with:
+#   ollama create synthlm -f Modelfile
+# Model file: https://huggingface.co/spectrX/synthlm (public, no account needed)
+
+PARAMETER temperature 0.1
+PARAMETER top_p 0.85
+PARAMETER top_k 20
+PARAMETER num_ctx 8192
+PARAMETER num_predict 400
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"
+
+TEMPLATE """{{ if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+{{ .Response }}<|im_end|>
+"""

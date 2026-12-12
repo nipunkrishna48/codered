@@ -9,14 +9,19 @@ model only for the remainder) so behaviour does not drift from the tested app.
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
+import socket
 import threading
 import time
 from pathlib import Path
 from typing import Any, Iterator
+from urllib.parse import urlparse
 
 import httpx
+
+from app.config import ALLOW_PRIVATE_LLM_URLS
 
 from .guard import precheck, resolve_target, retrieval_question
 from .handoff import build_handoff
@@ -115,7 +120,53 @@ class Analyst:
 
 _REGISTRY: dict[str, Analyst] = {}
 _REGISTRY_LOCK = threading.Lock()
-LLM_STATE: dict[str, dict] = {"config": {}}
+# Per-project LLM configs live under "projects"; "config" is the legacy
+# process-global slot kept for direct callers/tests that pass no project.
+LLM_STATE: dict[str, Any] = {"config": {}, "projects": {}}
+
+
+def validate_llm_url(url: str, kind: str = "openai") -> str:
+    """Reject provider URLs that would turn the backend into an SSRF proxy.
+
+    Non-loopback endpoints must use https and resolve (best-effort at config
+    time; DNS answers can change afterwards, so this is a config-time gate,
+    not a pinned-resolution guarantee) to public addresses only. Loopback is
+    allowed for a local Ollama, or anywhere when CODERED_ALLOW_PRIVATE_LLM_URLS=1.
+    """
+    parsed = urlparse(url or "")
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        raise ValueError("LLM provider URL must be an http(s) URL with a host.")
+    if parsed.username or parsed.password:
+        raise ValueError("LLM provider URL must not embed credentials; use the API key field.")
+    host = parsed.hostname.lower()
+    try:
+        literal_ip = ipaddress.ip_address(host)
+    except ValueError:
+        literal_ip = None
+    loopback_host = host == "localhost" or (literal_ip is not None and literal_ip.is_loopback)
+    allow_private = (
+        ALLOW_PRIVATE_LLM_URLS
+        or (kind == "ollama" and (loopback_host or host == "host.docker.internal"))
+    )
+    if parsed.scheme == "http" and not loopback_host and not ALLOW_PRIVATE_LLM_URLS:
+        raise ValueError("LLM provider URL must use https (plain http is only allowed for loopback Ollama).")
+    ips: list[ipaddress.IPv4Address | ipaddress.IPv6Address] = []
+    if literal_ip is not None:
+        ips = [literal_ip]
+    else:
+        try:
+            ips = [ipaddress.ip_address(info[4][0])
+                   for info in socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)]
+        except (OSError, UnicodeError):
+            ips = []  # Unresolvable here; the reachability ping reports it.
+    for ip in ips:
+        if (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast
+                or ip.is_reserved or ip.is_unspecified) and not allow_private:
+            raise ValueError(
+                f"LLM provider URL resolves to a non-public address ({ip}); blocked to "
+                "prevent SSRF. Set CODERED_ALLOW_PRIVATE_LLM_URLS=1 only on a trusted host."
+            )
+    return (url or "").strip().rstrip("/")
 
 
 def get_analyst(project_id: str, root: str) -> Analyst:
@@ -506,21 +557,39 @@ def llm_ping(cfg: dict) -> tuple[bool, str]:
         return False, f"cannot reach {cfg['base_url']}: {exc}"
 
 
-def set_llm_config(kind: str, base_url: str, model: str, api_key: str) -> dict:
+def set_llm_config(kind: str, base_url: str, model: str, api_key: str,
+                   project_id: str | None = None) -> dict:
     kind = kind if kind in ("ollama", "openai", "subagent", "anthropic") else "ollama"
     defaults = {"ollama": "http://127.0.0.1:11434", "openai": "https://api.openai.com/v1",
                 "anthropic": "https://api.anthropic.com", "subagent": ""}
     base = (base_url or "").strip().rstrip("/") or defaults[kind]
     if kind == "ollama":
         base = ollama_base(base)
-    LLM_STATE["config"] = {"kind": kind, "base_url": base,
-                           "model": (model or "").strip(), "api_key": (api_key or "").strip()}
-    ok, detail = llm_ping(LLM_STATE["config"])
-    return {"configured": llm_public(LLM_STATE["config"]), "reachable": ok, "detail": detail}
+    elif kind != "subagent":
+        base = validate_llm_url(base, kind)
+    cfg = {"kind": kind, "base_url": base,
+           "model": (model or "").strip(), "api_key": (api_key or "").strip()}
+    if project_id:
+        LLM_STATE.setdefault("projects", {})[project_id] = cfg
+    else:
+        LLM_STATE["config"] = cfg
+    ok, detail = llm_ping(cfg)
+    return {"configured": llm_public(cfg), "reachable": ok, "detail": detail}
 
 
-def current_llm() -> dict:
+def current_llm(project_id: str | None = None) -> dict:
+    if project_id:
+        projects = LLM_STATE.get("projects") or {}
+        if project_id in projects:
+            return projects[project_id]
     return LLM_STATE.get("config") or {}
+
+
+def disconnect_llm(project_id: str | None = None) -> None:
+    if project_id:
+        (LLM_STATE.get("projects") or {}).pop(project_id, None)
+    else:
+        LLM_STATE["config"] = {}
 
 
 def call_big_llm(cfg: dict, messages: list[dict]) -> dict:
@@ -583,7 +652,7 @@ def drive(project_id: str, root: str, question: str, budget: int = 1500) -> Iter
     analyst = get_analyst(project_id, root)
     index = analyst.load()
     cmds = compact_commands(analyst.runbook)
-    cfg = current_llm()
+    cfg = current_llm(project_id)
     yield {"type": "connected", "model": cfg.get("model"), "kind": cfg.get("kind"),
            "repo_tokens": index["stats"].get("index_tokens")}
     if not cfg.get("model"):

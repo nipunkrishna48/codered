@@ -72,9 +72,20 @@ function getHttpError(
   );
 }
 
+// Optional shared-secret token for backends started with CODERED_API_TOKEN.
+// Empty in normal local/demo use, where the backend gate is disabled.
+const API_TOKEN = ((import.meta.env.VITE_API_TOKEN as string | undefined) ?? "").trim();
+
+function withAuthHeaders(init?: RequestInit): RequestInit {
+  if (!API_TOKEN) return init ?? {};
+  const headers = new Headers(init?.headers);
+  headers.set("Authorization", `Bearer ${API_TOKEN}`);
+  return { ...init, headers };
+}
+
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {  let res: Response;
   try {
-    res = await fetch(apiRequestUrl(url), init);
+    res = await fetch(apiRequestUrl(url), withAuthHeaders(init));
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
       throw new ApiError("Request was aborted.", "aborted");
@@ -112,12 +123,12 @@ async function streamNdjson(
 ): Promise<void> {
   let res: Response;
   try {
-    res = await fetch(apiRequestUrl(url), {
+    res = await fetch(apiRequestUrl(url), withAuthHeaders({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       signal,
-    });
+    }));
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
       throw new ApiError("Request was aborted.", "aborted");
@@ -180,6 +191,11 @@ async function streamNdjson(
 export const api = {
   health: (init?: RequestInit) => requestJson<{ status: string }>("/api/health", init),
   listProjects: () => requestJson<Project[]>("/api/projects"),
+
+  deleteProject: (projectId: string) =>
+    requestJson<{ deleted: string }>(`/api/projects/${encodeURIComponent(projectId)}`, {
+      method: "DELETE",
+    }),
   getProject: (id: string) => requestJson<Project>(`/api/projects/${id}`),
   createDemoProject: () =>
     requestJson<Project>("/api/projects/demo", {
@@ -188,7 +204,11 @@ export const api = {
   uploadZip: (file: File, onProgress?: (pct: number) => void): Promise<Project> => {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
+      // Bounded: analysis runs inside this one request, so allow generous
+      // time for large repos but fail instead of hanging forever.
+      xhr.timeout = 600_000;
       xhr.open("POST", apiRequestUrl("/api/projects/upload"));
+      if (API_TOKEN) xhr.setRequestHeader("Authorization", `Bearer ${API_TOKEN}`);
       xhr.upload.onprogress = (ev) => {
         if (ev.lengthComputable && onProgress) {
           onProgress(Math.round((ev.loaded / ev.total) * 100));

@@ -75,12 +75,15 @@ def safe_extract_zip_bytes(zip_bytes: bytes, dest_dir: Path) -> None:
 
 def parse_github_repo_slug(url_or_slug: str) -> Tuple[str, str]:
     cleaned = url_or_slug.strip().rstrip("/")
-    cleaned = re.sub(r"\.git$", "", cleaned)
+    cleaned = re.sub(r"(?:\.git)?$", "", cleaned)
+    cleaned = re.sub(r"^git@github\.com:", "", cleaned)
 
-    match = re.match(r"^(?:https?://github\.com/)?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)(?:/.*)?$", cleaned)
+    match = re.match(r"^(?:https?://github\.com/)?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$", cleaned)
     if not match or any(s in {".", ".."} for s in match.groups()):
         raise ExtractionError(
-            "Invalid GitHub repository URL. Expected format: https://github.com/owner/repo or owner/repo"
+            "Invalid GitHub repository URL. Expected https://github.com/owner/repo (or owner/repo); "
+            "page paths such as /tree/<branch> are not repositories — paste the repo URL and "
+            "use the branch field instead."
         )
     return match.group(1), match.group(2)
 

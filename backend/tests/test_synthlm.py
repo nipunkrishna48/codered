@@ -427,7 +427,7 @@ def test_analyst_package_does_not_import_other_engines():
 
 def test_llm_config_hides_the_key_and_reports_offline(tmp_path, monkeypatch):
     monkeypatch.setattr(service, "llm_ping", lambda cfg: (False, "unreachable in test"))
-    got = service.set_llm_config("openai", "http://127.0.0.1:1", "gpt-test", "sk-secret")
+    got = service.set_llm_config("openai", "https://api.openai.com/v1", "gpt-test", "sk-secret")
 
     assert got["reachable"] is False
     assert got["configured"]["key_set"] is True
@@ -617,19 +617,28 @@ def test_llm_endpoints_stay_offline_safe(api, monkeypatch):
             models = (await client.get("/api/projects/proj-synthlm/synthlm/llm/models")).json()
             assert models["ollama_models"][0]["name"] == "synthlm:latest"
 
+            # SSRF gate: a non-Ollama provider may not point at loopback/http.
+            blocked = await client.post("/api/projects/proj-synthlm/synthlm/llm/config",
+                                        json={"kind": "openai", "base_url": "http://127.0.0.1:1",
+                                              "model": "gpt-test", "api_key": "sk-live"})
+            assert blocked.status_code == 400
+            assert "sk-live" not in blocked.text
+
             cfg = (await client.post("/api/projects/proj-synthlm/synthlm/llm/config",
-                                     json={"kind": "openai", "base_url": "http://127.0.0.1:1",
+                                     json={"kind": "openai", "base_url": "https://api.openai.com/v1",
                                            "model": "gpt-test", "api_key": "sk-live"})).json()
             assert cfg["reachable"] is False
             assert "sk-live" not in json.dumps(cfg)
+            assert service.current_llm("proj-synthlm")["model"] == "gpt-test"
 
-            discover = (await client.post("/api/projects/proj-synthlm/synthlm/llm/discover",
-                                          json={"kind": "openai",
-                                                "base_url": "http://127.0.0.1:1"})).json()
-            assert discover["ok"] is False and discover["detail"]
+            discover = await client.post("/api/projects/proj-synthlm/synthlm/llm/discover",
+                                         json={"kind": "openai",
+                                               "base_url": "http://127.0.0.1:1"})
+            assert discover.status_code == 400
 
             gone = (await client.post("/api/projects/proj-synthlm/synthlm/llm/disconnect")).json()
             assert gone["ok"] is True
+            assert service.current_llm("proj-synthlm") == {}
             assert service.current_llm() == {}
 
     asyncio.run(run())

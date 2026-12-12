@@ -11,7 +11,7 @@ Backend must run from `backend/` (imports are absolute `app.*`):
 ```bash
 cd backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
 ```bash
@@ -32,7 +32,7 @@ README's `.\.venv\Scripts\uvicorn` path is Windows-only — use the POSIX form a
   `frontend/src/api/client.ts` is hardcoded to the deployed Render backend
   (`https://codered-backend-w22s.onrender.com`); there is no env override. The
   `/api` + `/ws` proxy in `vite.config.ts` is dead code until you change
-  `API_BASE` (e.g. `""` to use the proxy, or `http://127.0.0.1:8000`).
+  `API_BASE` (e.g. `""` to use the proxy, or `http://127.0.0.1:8001`).
 - **`base: "/codered/"` in `vite.config.ts` is load-bearing** for GitHub Pages
   subpath deploys. Don't "fix" it to `/`.
 - **Analysis is synchronous.** `POST /api/projects/{demo,upload,github}` await

@@ -11,6 +11,27 @@ MAX_EXTRACTED_SIZE_BYTES = 120 * 1024 * 1024  # 120 MB extracted limit
 MAX_FILE_COUNT = 2500
 MAX_FILE_READ_BYTES = 512 * 1024  # 512 KB per source file for parsing/viewing
 
+# --- Access control (opt-in for trusted local use) ---------------------------
+# Empty token = auth disabled (local development). Set CODERED_API_TOKEN to
+# require `Authorization: Bearer <token>` (or X-API-Key) on every /api route
+# except /api/health. This is a single shared secret for the demo deployment,
+# not per-user accounts.
+API_TOKEN = os.environ.get("CODERED_API_TOKEN", "").strip()
+
+# Explicit browser origins allowed by CORS. Comma-separated env override.
+# Wildcard "*" is never combined with credentials (see main.py).
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CODERED_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",")
+    if origin.strip()
+]
+
+# User-supplied LLM provider URLs must resolve to public addresses. Local
+# Ollama on loopback/private networks is a deliberate developer opt-in.
+ALLOW_PRIVATE_LLM_URLS = os.environ.get("CODERED_ALLOW_PRIVATE_LLM_URLS", "") == "1"
+
 EXCLUDED_DIRS = {
     ".git",
     ".svn",

@@ -10,6 +10,8 @@ frontend/tsconfig.tsbuildinfo
 .env
 .env.*
 !.env.example
+models/
+*.gguf
 
 # macOS metadata
 .DS_Store
