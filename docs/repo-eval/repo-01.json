@@ -1,0 +1,70 @@
+{
+ "n": 1,
+ "repo": "meyfa/CobolCraft",
+ "blurb": "COBOL game server",
+ "url": "https://github.com/meyfa/CobolCraft",
+ "project_id": "gh-71e6e5399ae4404d9f01b2739f53f275",
+ "import_seconds": 5.6,
+ "analysis": {
+  "files": 276,
+  "functions": 0,
+  "languages": [
+   "COBOL",
+   "YAML",
+   "Markdown",
+   "Configuration",
+   "C++",
+   "JSON"
+  ]
+ },
+ "index_seconds": 3.9,
+ "synthlm_stats": {
+  "files": 271,
+  "symbols": 1692,
+  "calls": 0,
+  "index_tokens": 159462
+ },
+ "runbook_commands": [],
+ "indexed_files_sample": [
+  "README.md",
+  "Updating.md",
+  "codegen/codegen.cob",
+  "codegen/_copybooks/DD-CODEGEN-DIR-LIST.cpy",
+  "codegen/_copybooks/DD-CODEGEN-JSON.cpy",
+  "codegen/_copybooks/DD-CODEGEN-TEMPLATE.cpy",
+  "codegen/common/data.cob",
+  "codegen/common/optimizer.cob"
+ ],
+ "battery": {
+  "run": {
+   "score": 20,
+   "mode": "model",
+   "grounded": true,
+   "answer_head": "NOT_IN_CONTEXT"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `src/main.cob` file, specifically the `PROGRAM-ID. Main.` statement at line 1. This program is the main entry point of the project, where the server is initialized and started.\n\n### Key parts\n\n- "
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "### What it is\nThe project is a COBOL-based server for a Minecraft-like game. It uses SQLite for database management and includes a code generator to generate additional source code from JSON data.\n\n### Key parts\n- **Server Logic**: The core logic is primarily contained in `src/server.cob`, which op"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `src/main.cob`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `Main`"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the pro"
+  }
+ },
+ "repo_score": 80.0
+}

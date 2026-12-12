@@ -1,0 +1,63 @@
+{
+ "n": 17,
+ "repo": "SwiftyJSON/SwiftyJSON",
+ "blurb": "Swift JSON library",
+ "url": "https://github.com/SwiftyJSON/SwiftyJSON",
+ "project_id": "gh-2d391befbb0049919c134b34312db5c9",
+ "import_seconds": 1.4,
+ "analysis": {
+  "files": 33,
+  "functions": 0,
+  "languages": [
+   "Swift",
+   "JSON",
+   "YAML",
+   "Markdown"
+  ]
+ },
+ "index_seconds": 0.6,
+ "synthlm_stats": {
+  "files": 3,
+  "symbols": 0,
+  "calls": 0,
+  "index_tokens": 8115
+ },
+ "runbook_commands": [],
+ "indexed_files_sample": [
+  "CHANGELOG.md",
+  "README.md",
+  "Source/SwiftyJSON/SwiftyJSON.h"
+ ],
+ "battery": {
+  "run": {
+   "score": 20,
+   "mode": "model",
+   "grounded": true,
+   "answer_head": "NOT_IN_CONTEXT"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `README.md` file, which serves as the high-level overview of the project. It provides a brief description of SwiftyJSON, its features, and how to integrate it into a Swift project. The `CHANGELOG"
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "## What it is\nThe project appears to be a repository that handles JSON data merging operations. It includes a `README.md` file that provides documentation on how to merge JSON objects.\n\n## Key parts\n- **README.md**: Contains detailed documentation on JSON merging operations, including examples and s"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `README.md`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: \n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: \n   ```bash\n   cd <repository_name>\n   ```\n\n3. **Install Dependencies**: \n   ```bash\n   pip install -r requirements.txt\n   ```\n\n4"
+  }
+ },
+ "repo_score": 80.0
+}

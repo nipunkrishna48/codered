@@ -67,7 +67,8 @@ class Imports:
                 self.reexports[site.source.file].append(site)
             if site.language == "Python":
                 self.python_sites[site.ownerId].append(site)
-        strategies = {"Python": self.python, "JavaScript": self.ecma, "TypeScript": self.ecma, "Java": self.java}
+        strategies = {"Python": self.python, "JavaScript": self.ecma, "TypeScript": self.ecma,
+                      "Java": self.java, "COBOL": self.cobol}
         for site in sites:
             if site.language in strategies:
                 strategies[site.language](site)
@@ -326,6 +327,22 @@ class Imports:
             if a.syntaxKind != "reexport":
                 self.bind(site, local, choice, type_only)
             self.emit(site, choice if module.ids else self.external(site, module), original)
+
+    def cobol(self, site):
+        """COPY copybooks resolve by case-insensitive file stem (COBOL names are
+        case-insensitive); same-directory candidates win."""
+        module = site.attrs.module.upper()
+        for ext in (".CPY", ".COB", ".CBL"):
+            if module.endswith(ext):
+                module = module[: -len(ext)]
+                break
+        directory = posixpath.dirname(site.source.file)
+        pool = [n for n in self.files.values()
+                if n.language == "COBOL"
+                and PurePosixPath(n.source.file).stem.upper() == module]
+        same_dir = [n for n in pool if posixpath.dirname(n.source.file) == directory]
+        choice = candidates(same_dir or pool)
+        self.emit(site, choice)
 
     def java_types(self, qualified):
         return [n for n in self.index.by_qualified_name(qualified) if n.language == "Java" and n.type in TYPES]

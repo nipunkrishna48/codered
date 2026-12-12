@@ -1,0 +1,291 @@
+[
+ {
+  "repo": "meyfa/CobolCraft",
+  "answers": {
+   "flow": {
+    "question": "Walk me through what happens from packet receipt to handling, following the call chain in src/main.cob and the packet handlers. Cite files and lines.",
+    "mode": "model",
+    "grounded": true,
+    "citations": [],
+    "slm_calls": null,
+    "answer": "NOT_IN_CONTEXT"
+   },
+   "reverse_impact": {
+    "question": "Who calls SendPacket-AckBlockChange and where exactly?",
+    "mode": "deterministic",
+    "grounded": true,
+    "citations": [
+     {
+      "path": "src/packets/serverbound/play/player-action.cob",
+      "line": 95,
+      "end": 95,
+      "ok": true,
+      "matched": "graph"
+     },
+     {
+      "path": "src/packets/serverbound/play/player-action.cob",
+      "line": 100,
+      "end": 100,
+      "ok": true,
+      "matched": "graph"
+     },
+     {
+      "path": "src/packets/serverbound/play/player-action.cob",
+      "line": 109,
+      "end": 109,
+      "ok": true,
+      "matched": "graph"
+     },
+     {
+      "path": "src/packets/serverbound/play/use-item-on.cob",
+      "line": 82,
+      "end": 82,
+      "ok": true,
+      "matched": "graph"
+     },
+     {
+      "path": "src/packets/serverbound/play/use-item.cob",
+      "line": 47,
+      "end": 47,
+      "ok": true,
+      "matched": "graph"
+     }
+    ],
+    "slm_calls": null,
+    "answer": "Changing `src/packets/clientbound/play/ack-block-change.cob`:\n\nCallers (5)\n- `src/packets/serverbound/play/player-action.cob:95` — `StartedDigging()` calls `SendPacket-AckBlockChange()`\n- `src/packets/serverbound/play/player-action.cob:100` — `CancelledDigging()` calls `SendPacket-AckBlockChange()`\n- `src/packets/serverbound/play/player-action.cob:109` — `FinishedDigging()` calls `SendPacket-AckBlockChange()`\n- `src/packets/serverbound/play/use-item-on.cob:82` — `RecvPacket-UseItemOn()` calls `SendPacket-AckBlockChange()`\n- `src/packets/serverbound/play/use-item.cob:47` — `RecvPacket-UseItem()` calls `SendPacket-AckBlockChange()`\n\nSymbols in the file: `SendPacket-AckBlockChange`, `GOBACK`"
+   },
+   "trap_cics": {
+    "question": "What CICS transactions does this project define and how are they invoked?",
+    "mode": "model",
+    "grounded": true,
+    "citations": [],
+    "slm_calls": null,
+    "answer": "NOT_IN_CONTEXT. The context has no CICS transaction definitions or invocation code."
+   }
+  },
+  "project_id": "gh-810e8812837445509228a6915e267294"
+ },
+ {
+  "repo": "jmsdnns/webbol",
+  "answers": {
+   "flow": {
+    "question": "Walk through a full request lifecycle in webbol: from WEBSERVER.ACcept-Loop accepting a socket connection to the HTTP response being sent. Name each paragraph involved with citations.",
+    "mode": "model",
+    "grounded": true,
+    "citations": [
+     {
+      "path": "webserver.cbl",
+      "line": 139,
+      "end": 141,
+      "ok": true,
+      "matched": "file",
+      "reason": ""
+     },
+     {
+      "path": "webserver.cbl",
+      "line": 140,
+      "end": 148,
+      "ok": true,
+      "matched": "file",
+      "reason": ""
+     },
+     {
+      "path": "webserver.cbl",
+      "line": 149,
+      "end": 150,
+      "ok": true,
+      "matched": "file",
+      "reason": ""
+     },
+     {
+      "path": "webserver.cbl",
+      "line": 151,
+      "end": 163,
+      "ok": true,
+      "matched": "file",
+      "reason": ""
+     },
+     {
+      "path": "webserver.cbl",
+      "line": 164,
+      "end": 172,
+      "ok": false,
+      "matched": "file",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "webserver.cbl",
+      "line": 173,
+      "end": 181,
+      "ok": true,
+      "matched": "file",
+      "reason": ""
+     }
+    ],
+    "slm_calls": null,
+    "answer": "[webserver.cbl:139-141] GOBACK (paragraph GOBACK)\n```\n           GOBACK.\n       \n*> Build HTTP 200 OK response with file content\n```\n\n[webserver.cbl:140-148] HANDLE-REQUEST (function HANDLE-REQUEST)\n```\n           PERFORM HANDLE-REQUEST\n               VARYING WS-BUFFER-INDEX FROM 1 BY 1\n                   UNTIL WS-BUFFER-INDEX > WS-BUFFER-SIZE OR WS-HEADER-END = WS-BUFFER-INDEX\n           END-PERFORM.\n```\n\n[webserver.cbl:149-150] GOBACK (paragraph GOBACK)\n```\n           GOBACK.\n       \n*> Build HTTP 200 OK response with file content\n```\n\n[webserver.cbl:151-163] HANDLE-REQUEST (function HANDLE-REQUEST)\n```\n           PERFORM HANDLE-REQUEST\n               VARYING WS-BUFFER-INDEX FROM WS-HEADER-END BY 1\n                   UNTIL WS-BUFFER-INDEX > WS-BUFFER-SIZE OR WS-HEADER-END = WS-BUFFER-INDEX\n           END-PERFORM.\n```\n\n[webserver.cbl:164-172] HANDLE-REQUEST (function HANDLE-REQUEST)\n```"
+   },
+   "detail_url_decode": {
+    "question": "How exactly does URL-DECODE handle percent escapes like %20? Quote the relevant lines.",
+    "mode": "model",
+    "grounded": true,
+    "citations": [
+     {
+      "path": "url-decode.cbl",
+      "line": 85,
+      "end": 85,
+      "ok": true,
+      "matched": "excerpt",
+      "reason": ""
+     },
+     {
+      "path": "url-decode.cbl",
+      "line": 91,
+      "end": 91,
+      "ok": true,
+      "matched": "excerpt",
+      "reason": ""
+     }
+    ],
+    "slm_calls": null,
+    "answer": "`url-decode.cbl:85` Initialize to space as default for unrecognized hex codes` `url-decode.cbl:91` Decode common URL encodings explicitly`"
+   },
+   "connected_flow": {
+    "question": "Explain how a request flows through webbol from socket accept to response, asking synthLM as needed.",
+    "mode": "drive",
+    "grounded": false,
+    "citations": [],
+    "slm_calls": 1,
+    "answer": "Based on the information provided by synthLM, the request flow through webbol from socket accept to response can be summarized as follows:\n\n1. **Initialization**: The server initializes a socket and sets up the necessary configurations, such as the port number and buffer sizes.\n2. **Accepting Connections**: The server waits for incoming client connections using the `accept` system call. This call blocks until a client connects.\n3. **Processing Requests**: Once a connection is established, the server processes the HTTP request by reading the request headers and body. It then generates an appropriate response based on the request.\n4. **Sending Responses**: The server sends the response back to the client using the `send` system call.\n5. **Closing Connections**: After sending the response, the server closes the client connection to free up resources.\n\nThis process ensures that webbol can ha"
+   }
+  },
+  "project_id": "gh-fbd567ab00fe489b9e741c5c5d346869"
+ },
+ {
+  "repo": "azac/cobol-on-wheelchair",
+  "answers": {
+   "flow": {
+    "question": "How does cow.cbl route an incoming web request? Walk paragraph by paragraph with citations.",
+    "mode": "model",
+    "grounded": true,
+    "citations": [
+     {
+      "path": "cow.cbl",
+      "line": 24,
+      "end": 24,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 25,
+      "end": 25,
+      "ok": true,
+      "matched": "excerpt",
+      "reason": ""
+     },
+     {
+      "path": "cow.cbl",
+      "line": 26,
+      "end": 26,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 27,
+      "end": 27,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 28,
+      "end": 28,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 29,
+      "end": 29,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 30,
+      "end": 30,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 31,
+      "end": 31,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 32,
+      "end": 32,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 33,
+      "end": 33,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 34,
+      "end": 34,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     },
+     {
+      "path": "cow.cbl",
+      "line": 35,
+      "end": 35,
+      "ok": false,
+      "matched": "excerpt",
+      "reason": "citation does not support the claim"
+     }
+    ],
+    "slm_calls": null,
+    "answer": "`cow.cbl:24` The program `cow` is a web server.\n`cow.cbl:25` It listens on port 8080.\n`cow.cbl:26` When a client connects, it reads the request line and splits it into words.\n`cow.cbl:27` The first word is the HTTP method, the second is the path, and the rest are the query parameters.\n`cow.cbl:28` If the path is `/`, it calls `getquery`.\n`cow.cbl:29` If the path is `/check`, it calls `checkquery`.\n`cow.cbl:30` If the path is `/showvars`, it calls `showvars`.\n`cow.cbl:31` If the path is `/showsum`, it calls `showsum`.\n`cow.cbl:32` If the path is `/showname`, it calls `showname`.\n`cow.cbl:33` If the path is `/`, it calls `getquery`.\n`cow.cbl:34` If the path is `/check`, it calls `checkquery`.\n`cow.cbl:35` If the path is `/showvars`, it calls `showvars`.\n`cow.cbl:36` If the path is `/showsum`, it calls `showsum`.\n`cow.cbl:37` If the path is `/showname`, it calls `showname`.\n`cow.cbl:38` If "
+   },
+   "trap_personas": {
+    "question": "Where in this codebase are the personas and reactions database tables created?",
+    "mode": "model",
+    "grounded": true,
+    "citations": [],
+    "slm_calls": null,
+    "answer": "NOT_IN_CONTEXT"
+   },
+   "trap_sql": {
+    "question": "Show me the EXEC SQL statements this project uses for database access.",
+    "mode": "model",
+    "grounded": true,
+    "citations": [],
+    "slm_calls": null,
+    "answer": "NOT_IN_CONTEXT. The context has no SQL code."
+   }
+  },
+  "project_id": "gh-ca225e6ef19141d8a3ceaea4793b59a1"
+ }
+]

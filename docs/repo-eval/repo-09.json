@@ -1,0 +1,70 @@
+{
+ "n": 9,
+ "repo": "gorilla/mux",
+ "blurb": "Go router",
+ "url": "https://github.com/gorilla/mux",
+ "project_id": "gh-40a275cbc94244b89e49f514116cdc04",
+ "import_seconds": 1.2,
+ "analysis": {
+  "files": 23,
+  "functions": 0,
+  "languages": [
+   "Go",
+   "YAML",
+   "Markdown",
+   "Configuration"
+  ]
+ },
+ "index_seconds": 0.4,
+ "synthlm_stats": {
+  "files": 18,
+  "symbols": 250,
+  "calls": 0,
+  "index_tokens": 46232
+ },
+ "runbook_commands": [
+  "go build ./..."
+ ],
+ "indexed_files_sample": [
+  "README.md",
+  "bench_test.go",
+  "doc.go",
+  "example_authentication_middleware_test.go",
+  "example_cors_method_middleware_test.go",
+  "example_route_test.go",
+  "example_route_vars_test.go",
+  "middleware.go"
+ ],
+ "battery": {
+  "run": {
+   "score": 100,
+   "mode": "deterministic",
+   "grounded": true,
+   "answer_head": "Commands detected from this repository's manifests:\n\n- Build: `go build ./...`  |  go.mod present"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "# Handoff â€” gh-40a275cbc94244b89e49f514116cdc04\nGenerated 2026-12-12 12:30 by synthLM (read-only).\n\n## Snapshot\n- Path: `/app/data/repos/gh-40a275cbc94244b89e49f514116cdc04`\n- Files indexed: 18 Â· symbols: 250 Â· call edges: 0 Â· lines: 8357\n- Languages: go (17), markdown (1)\n- Indexed at: 2026-12"
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "### What it is\nThe project appears to be a web application framework written in Go, utilizing the Gorilla Mux router and middleware for handling HTTP requests. The core logic is primarily contained within the `route.go` and `middleware.go` files.\n\n### Key parts\n- **route.go**: Contains the `Route` s"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `README.md`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the project is clon"
+  }
+ },
+ "repo_score": 93.3
+}

@@ -1,0 +1,6 @@
+# Byte-sensitive artifacts. The analyzer tests compare these files byte-for-byte
+# (schema export drift, artifact fingerprints, sample/handoff round-trips), so a
+# Windows checkout with core.autocrlf=true must not rewrite them to CRLF.
+contracts/** text eol=lf
+docs/examples/** text eol=lf
+backend/tests/fixtures/** text eol=lf

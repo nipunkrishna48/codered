@@ -72,10 +72,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="cv-card space-y-3 p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <Lock className="w-4 h-4 text-cyan-400" />
-            AI Tutor Mode
+            SynthLM Analyst
           </div>
           <p className="text-xs text-zinc-400 leading-relaxed">
-            Supports configurable <span className="font-mono text-zinc-200">OPENAI_API_KEY</span> / <span className="font-mono text-zinc-200">GEMINI_API_KEY</span> environment variables, with automatic deterministic AST & Graph Retrieval fallback when no external key is present.
+            Repository questions are answered in the <span className="font-mono text-zinc-200">SynthLM</span> tab by the local SLM with verified citations. Bring your own larger model there for Connected mode; provider keys stay in backend memory only.
           </p>
         </div>
       </div>

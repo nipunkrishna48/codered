@@ -1,0 +1,70 @@
+{
+ "n": 10,
+ "repo": "spf13/cobra",
+ "blurb": "Go CLI framework",
+ "url": "https://github.com/spf13/cobra",
+ "project_id": "gh-bdade1769c0141ad90a0a3a6f268c5ef",
+ "import_seconds": 1.4,
+ "analysis": {
+  "files": 59,
+  "functions": 0,
+  "languages": [
+   "Go",
+   "Markdown",
+   "YAML",
+   "Configuration"
+  ]
+ },
+ "index_seconds": 0.9,
+ "synthlm_stats": {
+  "files": 53,
+  "symbols": 607,
+  "calls": 0,
+  "index_tokens": 113667
+ },
+ "runbook_commands": [
+  "go build ./..."
+ ],
+ "indexed_files_sample": [
+  "CONDUCT.md",
+  "CONTRIBUTING.md",
+  "README.md",
+  "SECURITY.md",
+  "active_help.go",
+  "active_help_test.go",
+  "args.go",
+  "args_test.go"
+ ],
+ "battery": {
+  "run": {
+   "score": 100,
+   "mode": "deterministic",
+   "grounded": true,
+   "answer_head": "Commands detected from this repository's manifests:\n\n- Build: `go build ./...`  |  go.mod present"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `main.go` file located at `site/content/user_guide.md:1`. The `main.go` file serves as the starting point for the application, where the `rootCmd.Execute()` function is called. This function init"
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "## Core Logic Files\n\n### `command.go`\n- **Function `ContainsGroup`:** This function checks if a command belongs to a specific group. It iterates over the `commandgroups` slice and returns `true` if the group ID matches any group in the slice. This is crucial for organizing and managing commands with"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `cobra_test.go`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `assertNoErr`, `TestAddTemplateFunctions`, `TestLevenshteinDistance`, `TestStringInSlice`, `TestRpad`, `TestDeadcodeElimination`, `main`"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the repository was "
+  }
+ },
+ "repo_score": 93.3
+}

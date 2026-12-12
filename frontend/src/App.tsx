@@ -9,10 +9,32 @@ import type { Project } from "./types/api";
 type Screen = "landing" | "upload" | "dashboard";
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>("landing");
+  const [screenHistory, setScreenHistory] = useState<Screen[]>(["landing"]);
+  const [screenIndex, setScreenIndex] = useState(0);
+  const screen = screenHistory[screenIndex];
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [isLoadingDemo, setIsLoadingDemo] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
+
+  const goToScreen = (next: Screen) => {
+    if (screen === next) return;
+    setScreenHistory((history) => [
+      ...history.slice(0, screenIndex + 1),
+      next,
+    ]);
+    setScreenIndex((index) => index + 1);
+  };
+
+  const goBackScreen = () => {
+    setScreenIndex((index) => Math.max(0, index - 1));
+  };
+
+  const previousScreenLabel =
+    screenIndex > 0
+      ? screenHistory[screenIndex - 1] === "upload"
+        ? "Import repository"
+        : "Landing page"
+      : undefined;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -24,7 +46,7 @@ export function App() {
     try {
       const proj = await api.createDemoProject();
       setActiveProject(proj);
-      setScreen("dashboard");
+      goToScreen("dashboard");
     } catch (err) {
       setDemoError(
         err instanceof Error ? err.message : "Unable to connect to analysis backend."
@@ -52,7 +74,7 @@ export function App() {
 
       {screen === "landing" && (
         <LandingPage
-          onExploreClick={() => setScreen("upload")}
+          onExploreClick={() => goToScreen("upload")}
           onTryDemo={handleTryDemo}
           isLoadingDemo={isLoadingDemo}
         />
@@ -60,10 +82,10 @@ export function App() {
 
       {screen === "upload" && (
         <UploadPage
-          onBack={() => setScreen("landing")}
+          onBack={goBackScreen}
           onProjectReady={(proj) => {
             setActiveProject(proj);
-            setScreen("dashboard");
+            goToScreen("dashboard");
           }}
           onTryDemo={handleTryDemo}
           isLoadingDemo={isLoadingDemo}
@@ -73,8 +95,10 @@ export function App() {
       {screen === "dashboard" && activeProject && (
         <DashboardShell
           project={activeProject}
-          onGoHome={() => setScreen("landing")}
-          onGoUpload={() => setScreen("upload")}
+          onGoHome={() => goToScreen("landing")}
+          onGoUpload={() => goToScreen("upload")}
+          onGoBack={goBackScreen}
+          previousScreenLabel={previousScreenLabel}
         />
       )}
     </BackendConnectionProvider>

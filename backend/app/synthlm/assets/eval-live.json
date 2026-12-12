@@ -1,0 +1,753 @@
+{
+  "summary": {
+    "n": 47,
+    "path_acc_live": 0.979,
+    "refusal_acc_live": null,
+    "cmd_acc_live": null,
+    "invented": 1,
+    "seconds": 31.6
+  },
+  "results": [
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `reset` do?",
+      "repo": "RootreX",
+      "evidence": [
+        "README.md",
+        "engine/scanner.py",
+        "engine/scanner.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `Persona` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/models.py",
+        "vault/templates/persona-system.md",
+        "backend/src/crowdpod/llm/json_utils.py"
+      ]
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What breaks if I change `backend/src/crowdpod/crowd.py`?",
+      "repo": "crowdpod",
+      "evidence": [
+        "backend/src/crowdpod/crowd.py",
+        "backend/src/crowdpod/mcp_server.py",
+        "backend/src/crowdpod/mcp_server.py",
+        "backend/src/crowdpod/__init__.py"
+      ]
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/tests/test_security_and_claude.py` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/tests/test_security_and_claude.py",
+        "backend/tests/test_security_and_claude.py",
+        "README.md"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `to_grid` responsible for?",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "README.md",
+        "lbhm/terrain.py",
+        "lbhm/api.py",
+        "lbhm/api.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `decrypt_initial` responsible for?",
+      "repo": "RootreX",
+      "evidence": [
+        "README.md",
+        "engine/quic.py",
+        "engine/quic.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `iou_matrix` in scripts/evaluate.py.",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "scripts/evaluate.py",
+        "scripts/evaluate.py",
+        "tests/test_evaluate.py",
+        "design-kit/ink-peach-hud/scripts/tab-bar.js"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `_restore_record` responsible for?",
+      "repo": "RootreX",
+      "evidence": [
+        "README.md",
+        "engine/jammer.py",
+        "engine/jammer.py",
+        "SECURITY.md"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `plural` do?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/aggregate.py",
+        "backend/src/crowdpod/aggregate.py",
+        "backend/src/crowdpod/architect.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `_money` do?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/describe.py",
+        "backend/src/crowdpod/describe.py",
+        "backend/src/crowdpod/llm/mock.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `stop` responsible for?",
+      "repo": "RootreX",
+      "evidence": [
+        "README.md",
+        "engine/ap.py",
+        "engine/jammer.py",
+        "engine/observer.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `get_results` in backend/src/crowdpod/mcp_server.py.",
+      "repo": "crowdpod",
+      "evidence": [
+        "backend/src/crowdpod/mcp_server.py",
+        "backend/src/crowdpod/mcp_server.py",
+        "backend/src/crowdpod/audit.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `is_response_format_unsupported` in backend/src/crowdpod/llm/openai_compat.py.",
+      "repo": "crowdpod",
+      "evidence": [
+        "backend/src/crowdpod/llm/openai_compat.py",
+        "backend/src/crowdpod/llm/openai_compat.py",
+        "backend/tests/test_custom_llm.py",
+        "backend/tests/test_audience.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `inr` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/models.py",
+        "backend/src/crowdpod/llm/json_utils.py",
+        "backend/src/crowdpod/llm/json_utils.py"
+      ]
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What breaks if I change `design-kit/ink-peach-hud/scripts/tab-bar.js`?",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "design-kit/ink-peach-hud/scripts/tab-bar.js",
+        "web/design-kit/ink-peach-hud/scripts/tab-bar.js",
+        "design-kit/ink-peach-hud/SYSTEM.md",
+        "web/design-kit/ink-peach-hud/SYSTEM.md"
+      ]
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What breaks if I change `design-kit/ink-peach-hud/scripts/motion-recipes.js`?",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "design-kit/ink-peach-hud/scripts/motion-recipes.js",
+        "web/design-kit/ink-peach-hud/scripts/motion-recipes.js",
+        "design-kit/ink-peach-hud/scripts/motion-recipes.js",
+        "web/design-kit/ink-peach-hud/scripts/motion-recipes.js"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `bake_heights` in scripts/make_flyover.py.",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "scripts/make_flyover.py",
+        "scripts/make_flyover.py",
+        "scripts/make_splits.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `read_polygons` do?",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "README.md",
+        "scripts/evaluate.py",
+        "scripts/evaluate.py",
+        "tests/test_evaluate.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `_device_for` in engine/observer.py.",
+      "repo": "RootreX",
+      "evidence": [
+        "engine/observer.py",
+        "engine/observer.py",
+        "tests/test_observer.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `_persona_card` do?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/pipeline.py",
+        "backend/src/crowdpod/pipeline.py"
+      ]
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/tests/test_audience.py` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/tests/test_audience.py",
+        "backend/tests/test_audience.py",
+        "README.md"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `Persona` in backend/src/crowdpod/models.py.",
+      "repo": "crowdpod",
+      "evidence": [
+        "backend/src/crowdpod/models.py",
+        "backend/src/crowdpod/models.py",
+        "backend/src/crowdpod/mcp_server.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `parse_json_object` do?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/llm/json_utils.py",
+        "backend/tests/test_crowd.py",
+        "backend/src/crowdpod/llm/json_utils.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `top_phrases` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/aggregate.py",
+        "backend/src/crowdpod/llm/json_utils.py",
+        "backend/src/crowdpod/llm/json_utils.py"
+      ]
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/src/crowdpod/pipeline.py` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/pipeline.py",
+        "backend/src/crowdpod/pipeline.py",
+        "backend/src/crowdpod/api.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `goal_words` in backend/src/crowdpod/llm/mock.py.",
+      "repo": "crowdpod",
+      "evidence": [
+        "backend/src/crowdpod/llm/mock.py",
+        "backend/src/crowdpod/llm/mock.py",
+        "backend/tests/test_crowd.py"
+      ]
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What breaks if I change `starforge-deck/_patch_v5.py`?",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "starforge-deck/_patch_v5.py",
+        "starforge-deck/_render.ps1",
+        "starforge-deck/_render_v2.ps1",
+        "starforge-deck/_render_v3.ps1"
+      ]
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What breaks if I change `engine/main.py`?",
+      "repo": "RootreX",
+      "evidence": [
+        "engine/main.py",
+        "engine/main.py",
+        "tools/make_icon.py"
+      ]
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What breaks if I change `blender/rover_landing/render_full.py`?",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "blender/rover_landing/render_full.py",
+        "blender/rover_landing/render_full.py",
+        "blender/rover_landing/CREDITS.md",
+        "blender/rover_landing/verify_renders.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `read_slope_on_grid` do?",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "README.md",
+        "lbhm/terrain.py",
+        "lbhm/terrain.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `stage` in scripts/evaluate.py.",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "scripts/evaluate.py",
+        "scripts/evaluate.py",
+        "design-kit/ink-peach-hud/scripts/tab-bar.js",
+        "web/design-kit/ink-peach-hud/scripts/tab-bar.js"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `IdeaBrief` in backend/src/crowdpod/models.py.",
+      "repo": "crowdpod",
+      "evidence": [
+        "backend/src/crowdpod/models.py",
+        "frontend/lib/api.ts",
+        "backend/tests/conftest.py",
+        "backend/src/crowdpod/models.py"
+      ]
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/tests/test_auth.py` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/tests/test_auth.py",
+        "README.md",
+        "backend/tests/test_auth.py"
+      ]
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": true,
+      "question": "What is `engine/__init__.py` responsible for?",
+      "repo": "RootreX",
+      "evidence": [
+        "README.md",
+        "engine/ap.py",
+        "engine/api.py",
+        "engine/jammer.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `detections` responsible for?",
+      "repo": "lunar-boulder-hazard-mapper",
+      "evidence": [
+        "README.md",
+        "lbhm/service.py",
+        "lbhm/api.py",
+        "lbhm/api.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `AnthropicProvider` do?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/llm/anthropic_provider.py",
+        "backend/src/crowdpod/llm/anthropic_provider.py",
+        "frontend/components/app/SettingsPage.tsx"
+      ]
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/src/crowdpod/aggregate.py` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/aggregate.py",
+        "backend/src/crowdpod/api.py",
+        "backend/src/crowdpod/aggregate.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `set_blocked` do?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/auth.py",
+        "backend/src/crowdpod/auth.py",
+        "backend/src/crowdpod/api.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `_web_url` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/models.py",
+        "backend/src/crowdpod/llm/json_utils.py",
+        "backend/src/crowdpod/llm/json_utils.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `list_models` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/api.py",
+        "backend/src/crowdpod/llm/anthropic_provider.py",
+        "backend/src/crowdpod/llm/openai_compat.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `redact` do?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/runtime.py",
+        "backend/src/crowdpod/runtime.py",
+        "backend/src/crowdpod/api.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `Limiter` do?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/auth.py",
+        "backend/src/crowdpod/api.py",
+        "backend/src/crowdpod/auth.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `local_only` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/api.py",
+        "backend/src/crowdpod/llm/json_utils.py",
+        "backend/src/crowdpod/llm/json_utils.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `pick_quotes` in backend/src/crowdpod/architect.py.",
+      "repo": "crowdpod",
+      "evidence": [
+        "backend/src/crowdpod/architect.py",
+        "backend/src/crowdpod/architect.py",
+        "vault/templates/architect.md",
+        "backend/src/crowdpod/mcp_server.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `card` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/models.py",
+        "backend/src/crowdpod/llm/json_utils.py",
+        "backend/src/crowdpod/llm/json_utils.py"
+      ]
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What breaks if I change `engine/observer.py`?",
+      "repo": "RootreX",
+      "evidence": [
+        "engine/observer.py",
+        "engine/observer.py",
+        "engine/quic.py"
+      ]
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `Audit` responsible for?",
+      "repo": "crowdpod",
+      "evidence": [
+        "README.md",
+        "backend/src/crowdpod/audit.py",
+        "backend/src/crowdpod/api.py",
+        "backend/src/crowdpod/audit.py"
+      ]
+    }
+  ]
+}

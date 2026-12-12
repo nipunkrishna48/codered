@@ -576,19 +576,213 @@ export interface ImpactReport {
   summary: string;
 }
 
-export interface Citation {
-  file_path: string;
+// ---------------------------------------------------------------------------
+// SynthLM (vendored local SLM analyst). Mirrors backend/app/synthlm/router.py.
+// ---------------------------------------------------------------------------
+
+export interface SynthLmCitation {
+  path: string;
   line: number;
-  symbol?: string | null;
-  snippet?: string | null;
+  end?: number;
+  ok: boolean;
+  matched?: string;
+  reason?: string;
+  cmd?: string;
 }
 
-export interface ChatResponse {
-  answer: string;
-  mode: "llm" | "local_fallback";
-  model_label: string;
-  citations: Citation[];
-  facts: string[];
-  inferences: string[];
-  related_node_ids: string[];
+export interface SynthLmEvidence {
+  id?: string;
+  path: string;
+  start: number;
+  end: number;
+  kind?: string;
+  name?: string;
+  score?: number;
 }
+
+export interface SynthLmStats {
+  files: number;
+  chunks: number;
+  symbols: number;
+  calls: number;
+  loc: number;
+  languages: Record<string, number>;
+  skipped?: Record<string, number>;
+  index_tokens: number;
+}
+
+export interface SynthLmCommand {
+  label: string;
+  cmd: string;
+  why?: string;
+  cwd?: string;
+  confidence?: string;
+  evidence?: string;
+}
+
+export interface SynthLmRunbook {
+  commands: SynthLmCommand[];
+}
+
+export interface SynthLmModelStatus {
+  online: boolean;
+  models: string[];
+  model_present: boolean;
+  default_model?: string;
+  model?: string;
+}
+
+export interface SynthLmPublicConfig {
+  kind: string;
+  base_url: string;
+  model: string;
+  key_set: boolean;
+}
+
+export interface SynthLmIndexState {
+  project_id: string;
+  indexed: boolean;
+  root: string;
+  stats: SynthLmStats | null;
+  build_ms: number | null;
+  built_at: string | null;
+  commands: SynthLmRunbook | null;
+  model: SynthLmModelStatus;
+  llm?: SynthLmPublicConfig | null;
+}
+
+export interface SynthLmTreeFile {
+  rel: string;
+  loc: number;
+  symbols: number;
+  lang: string;
+}
+
+export interface SynthLmTree {
+  root: string;
+  files: SynthLmTreeFile[];
+  stats: SynthLmStats;
+  notes: Record<string, string>;
+}
+
+export interface SynthLmReport {
+  before?: Record<string, number | string | null> | null;
+  after?: Record<string, number | string | null> | null;
+  before_kinds?: Record<string, Record<string, number | string | null>>;
+  after_kinds?: Record<string, Record<string, number | string | null>>;
+  unseen?: Record<string, unknown> | null;
+  live?: Record<string, unknown> | null;
+  training: Record<string, unknown>;
+  model: SynthLmModelStatus;
+}
+
+export interface SynthLmHandoff {
+  markdown: string;
+  tokens: number;
+  saved_vs_repo?: number;
+  [key: string]: unknown;
+}
+
+export interface SynthLmCheck {
+  citations: SynthLmCitation[];
+  grounded: boolean;
+  ok_count: number;
+  total: number;
+}
+
+export interface SynthLmLlmModels {
+  configured: SynthLmPublicConfig | null;
+  ollama_models: Array<{ name: string; size_gb: number }>;
+}
+
+export interface SynthLmLlmConfigResult {
+  configured: SynthLmPublicConfig | null;
+  reachable: boolean;
+  detail: string;
+}
+
+export interface SynthLmDiscoverResult {
+  ok: boolean;
+  models: string[];
+  detail: string;
+}
+
+export interface SynthLmSelftestRow {
+  question: string;
+  intent?: string | null;
+  sent_tokens?: number | null;
+  grounded: boolean;
+  mode?: string | null;
+  citations: number;
+  ms: number;
+  first_line: string;
+  error?: string | null;
+}
+
+export interface SynthLmSelftest {
+  rows: SynthLmSelftestRow[];
+  grounded: number;
+  total: number;
+  total_sent: number;
+  repo_tokens: number | null;
+  seconds: number;
+}
+
+export type SynthLmMode = "direct" | "connected";
+
+export interface SynthLmChatRequest {
+  question: string;
+  budget?: number;
+  briefing?: boolean;
+  history?: Array<{ role: "user" | "assistant"; content: string }>;
+}
+
+/** One NDJSON event from chat / connected mode. Fields are optional because
+ *  each event type carries a different subset; `type` is the discriminator. */
+export interface SynthLmStreamEvent {
+  type:
+    | "meta"
+    | "token"
+    | "repairing"
+    | "replace"
+    | "briefing"
+    | "done"
+    | "error"
+    | "connected"
+    | "ask"
+    | "slm"
+    | "packet"
+    | "think"
+    | "final"
+    | "step"
+    | "brief";
+  text?: string;
+  answer?: string;
+  message?: string;
+  stage?: string;
+  question?: string;
+  intent?: string | null;
+  mode?: string;
+  grounded?: boolean;
+  citations?: SynthLmCitation[];
+  evidence?: SynthLmEvidence[];
+  sent_tokens?: number;
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  repo_tokens?: number;
+  ratio?: number | null;
+  context_tokens?: number;
+  map_tokens?: number;
+  briefing?: boolean;
+  model?: string | null;
+  kind?: string | null;
+  tokens?: number;
+  saved_vs_repo?: number;
+  skipped?: boolean;
+  slm_calls?: number;
+  name?: string;
+  system?: string;
+  prompt?: string;
+}
+
+export type SynthLmLlmKind = "ollama" | "openai" | "anthropic" | "subagent";

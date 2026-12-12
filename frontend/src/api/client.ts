@@ -1,7 +1,6 @@
 import type {
   AnalysisBundle,
   AnalysisSummary,
-  ChatResponse,
   ExecutionFlowResponse,
   FileContentResponse,
   FileTreeNode,
@@ -10,6 +9,18 @@ import type {
   Project,
   ProjectIntelligenceResponse,
   SearchResult,
+  SynthLmCheck,
+  SynthLmChatRequest,
+  SynthLmDiscoverResult,
+  SynthLmHandoff,
+  SynthLmIndexState,
+  SynthLmLlmConfigResult,
+  SynthLmLlmKind,
+  SynthLmLlmModels,
+  SynthLmReport,
+  SynthLmSelftest,
+  SynthLmStreamEvent,
+  SynthLmTree,
   TraversalOptions,
   TraversalResponse,
   WorkflowSummary,
@@ -61,8 +72,7 @@ function getHttpError(
   );
 }
 
-async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  let res: Response;
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {  let res: Response;
   try {
     res = await fetch(apiRequestUrl(url), init);
   } catch (error) {
@@ -90,6 +100,80 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
       "response",
       res.status
     );
+  }
+}
+
+/** Read an NDJSON response line by line so answer tokens render as they arrive. */
+async function streamNdjson(
+  url: string,
+  body: unknown,
+  onEvent: (event: SynthLmStreamEvent) => void,
+  signal?: AbortSignal
+): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(apiRequestUrl(url), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new ApiError("Request was aborted.", "aborted");
+    }
+    throw new ApiError("Network error while contacting the backend.", "network");
+  }
+
+  if (!res.ok) {
+    let responseText = "";
+    try {
+      responseText = await res.text();
+    } catch {
+      // Keep the HTTP status even when the error body cannot be read.
+    }
+    throw getHttpError(res.status, responseText);
+  }
+
+  const emit = (line: string) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    try {
+      onEvent(JSON.parse(trimmed) as SynthLmStreamEvent);
+    } catch {
+      throw new ApiError("SynthLM stream returned a malformed event.", "response");
+    }
+  };
+
+  if (!res.body) {
+    emit(await res.text());
+    return;
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let index = buffer.indexOf("\n");
+      while (index >= 0) {
+        emit(buffer.slice(0, index));
+        buffer = buffer.slice(index + 1);
+        index = buffer.indexOf("\n");
+      }
+    }
+    buffer += decoder.decode();
+    emit(buffer);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new ApiError("Request was aborted.", "aborted");
+    }
+    throw error;
+  } finally {
+    reader.releaseLock();
   }
 }
 
@@ -195,15 +279,109 @@ export const api = {
     requestJson<ImpactReport>(
       `/api/projects/${id}/impact?node_id=${encodeURIComponent(nodeId)}`
     ),
-  chat: (
-    id: string,
-    question: string,
-    history: Array<{ role: "user" | "assistant"; content: string }>,
-    focusNodeId?: string
-  ) =>
-    requestJson<ChatResponse>(`/api/projects/${id}/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, history, focus_node_id: focusNodeId || null }),
-    }),
+  synthlm: {
+    state: (id: string) =>
+      requestJson<SynthLmIndexState>(`/api/projects/${id}/synthlm/state`),
+    index: (id: string, rebuild = false) =>
+      requestJson<SynthLmIndexState>(`/api/projects/${id}/synthlm/index`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rebuild }),
+      }),
+    chat: (
+      id: string,
+      payload: SynthLmChatRequest,
+      onEvent: (event: SynthLmStreamEvent) => void,
+      signal?: AbortSignal
+    ) => streamNdjson(`/api/projects/${id}/synthlm/chat`, payload, onEvent, signal),
+    connected: (
+      id: string,
+      payload: SynthLmChatRequest,
+      onEvent: (event: SynthLmStreamEvent) => void,
+      signal?: AbortSignal
+    ) => streamNdjson(`/api/projects/${id}/synthlm/drive`, payload, onEvent, signal),
+    snippet: (id: string, path: string, start = 1, end?: number) => {
+      const query = new URLSearchParams({ path, start: String(start) });
+      if (end !== undefined) query.set("end", String(end));
+      return requestJson<{
+        path: string;
+        start: number;
+        end: number;
+        text: string;
+        total_lines: number;
+      }>(`/api/projects/${id}/synthlm/snippet?${query.toString()}`);
+    },
+    handoff: (
+      id: string,
+      payload: {
+        question?: string;
+        answer?: string;
+        citations?: unknown[];
+        stats?: Record<string, unknown>;
+      }
+    ) =>
+      requestJson<SynthLmHandoff>(`/api/projects/${id}/synthlm/handoff`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }),
+    check: (id: string, answer: string) =>
+      requestJson<SynthLmCheck>(`/api/projects/${id}/synthlm/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answer }),
+      }),
+    tree: (id: string) =>
+      requestJson<SynthLmTree>(`/api/projects/${id}/synthlm/tree`),
+    annotate: (id: string) =>
+      requestJson<{ notes: Record<string, string>; cached: boolean }>(
+        `/api/projects/${id}/synthlm/tree/annotate`,
+        { method: "POST" }
+      ),
+    last: (id: string) =>
+      requestJson<{
+        question: string | null;
+        answer: string | null;
+        citations: SynthLmStreamEvent["citations"] | null;
+        grounded: boolean | null;
+        prompt_tokens: number | null;
+        evidence: string[] | null;
+      }>(`/api/projects/${id}/synthlm/last`),
+    report: (id: string) =>
+      requestJson<SynthLmReport>(`/api/projects/${id}/synthlm/report`),
+    selftest: (id: string) =>
+      requestJson<SynthLmSelftest>(`/api/projects/${id}/synthlm/selftest`, {
+        method: "POST",
+      }),
+    llmModels: (id: string) =>
+      requestJson<SynthLmLlmModels>(`/api/projects/${id}/synthlm/llm/models`),
+    llmConfig: (
+      id: string,
+      payload: { kind: SynthLmLlmKind; base_url: string; model: string; api_key: string }
+    ) =>
+      requestJson<SynthLmLlmConfigResult>(
+        `/api/projects/${id}/synthlm/llm/config`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      ),
+    llmDiscover: (
+      id: string,
+      payload: { kind: SynthLmLlmKind; base_url: string; api_key: string }
+    ) =>
+      requestJson<SynthLmDiscoverResult>(
+        `/api/projects/${id}/synthlm/llm/discover`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      ),
+    llmDisconnect: (id: string) =>
+      requestJson<{ ok: boolean }>(`/api/projects/${id}/synthlm/llm/disconnect`, {
+        method: "POST",
+      }),
+  },
 };

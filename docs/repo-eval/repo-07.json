@@ -1,0 +1,80 @@
+{
+ "n": 7,
+ "repo": "axios/axios",
+ "blurb": "JS HTTP client",
+ "url": "https://github.com/axios/axios",
+ "project_id": "gh-d76ce0489dea415193a8a8067435c03b",
+ "import_seconds": 14.5,
+ "analysis": {
+  "files": 491,
+  "functions": 526,
+  "languages": [
+   "JavaScript",
+   "Markdown",
+   "TypeScript",
+   "JSON",
+   "YAML",
+   "HTML",
+   "CSS"
+  ]
+ },
+ "index_seconds": 7.7,
+ "synthlm_stats": {
+  "files": 451,
+  "symbols": 1262,
+  "calls": 19754,
+  "index_tokens": 517004
+ },
+ "runbook_commands": [
+  "npm install",
+  "npm run start",
+  "npm run build",
+  "npm run test",
+  "npm run lint",
+  "",
+  "npm install",
+  "node index.js"
+ ],
+ "indexed_files_sample": [
+  "AGENTS.md",
+  "CHANGELOG.md",
+  "CODE_OF_CONDUCT.md",
+  "COLLABORATOR_GUIDE.md",
+  "CONTRIBUTING.md",
+  "CONTRIBUTORS.md",
+  "ECOSYSTEM.md",
+  "MIGRATION_GUIDE.md"
+ ],
+ "battery": {
+  "run": {
+   "score": 100,
+   "mode": "deterministic",
+   "grounded": true,
+   "answer_head": "Commands detected from this repository's manifests:\n\n[repository root]\n- Install (node): `npm install`  |  npm detected from package-lock.json\n- Run locally: `npm run start`  |  scripts.start = \"node ./sandbox/server.js\"\n- Build: `npm run build`  |  scripts.build = \"gulp clear && cross-env NODE_ENV="
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `lib/core/InterceptorManager.js` file, specifically the `use` function. This function is the primary method for adding interceptors to the Axios instance, allowing developers to modify requests a"
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "### What it is\nThe core logic of this project is primarily contained within the `lib/core` directory. This directory houses modules that are essential for the core functionality of axios, such as managing requests, interceptors, and handling configuration.\n\n### Key parts\nThe core logic is divided in"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `README.md`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+  },
+  "connected_run": {
+   "score": 90,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: Clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the repository was cloned:"
+  }
+ },
+ "repo_score": 98.3
+}

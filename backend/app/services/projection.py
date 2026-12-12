@@ -62,8 +62,14 @@ def project_graph(bundle: AnalysisBundle, supplemental: list[FileRecord]):
         if src == dst:
             continue
         pairs = [(file_id(src), file_id(dst))]
-        # Only files with explicit, unique language modules have module membership.
-        if len(modules[src]) == len(modules[dst]) == 1:
+        # Only files with explicit, unique language modules have module membership,
+        # unless the import edge already names its owning module (multi-program
+        # files such as COBOL: the COPY owner's module pairs with the target's
+        # single module directly).
+        src_owner = nodes.get(source)
+        if src_owner is not None and src_owner.type == "module" and len(modules[dst]) == 1:
+            pairs.append((source, modules[dst][0]))
+        elif len(modules[src]) == len(modules[dst]) == 1:
             pairs.append((modules[src][0], modules[dst][0]))
         for parent, child in pairs:
             key = f"view:depends:{parent}:{child}"

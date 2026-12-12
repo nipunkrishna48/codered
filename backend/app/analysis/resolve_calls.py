@@ -8,6 +8,7 @@ from .resolve_imports import ECMA, TYPES
 
 
 _PATH = re.compile(r"(?:[^\W\d]|[$_])[\w$]*(?:\.(?:[^\W\d]|[$_])[\w$]*)*$")
+_COBOL_WORD = re.compile(r"[A-Za-z][A-Za-z0-9_-]*$")
 _PRIMITIVES = {"byte", "short", "int", "long", "float", "double", "boolean", "char"}
 
 
@@ -276,8 +277,25 @@ class Calls:
         owner = self.index.get(site.ownerId)
         if a.extensions.get("bindingUncertain"):
             return Choice(reason="Name may be rebound or shadowed by unmodeled syntax.")
-        if not _PATH.fullmatch(a.callee):
+        if not _PATH.fullmatch(a.callee) and not (
+                site.language == "COBOL" and _COBOL_WORD.fullmatch(a.callee)):
             return Choice(reason="Computed or dynamic callee.")
+        if site.language == "COBOL":
+            # PERFORM resolves lexically within the program; CALL of a whole
+            # program resolves to that program's MODULE declaration, and a
+            # paragraph PERFORMed from another program resolves when the
+            # declaration name is unique across COBOL files.
+            choice = self.lexical(owner, site.source, a.callee)
+            if choice.ids:
+                return self.callable(site, choice)
+            decls = [n for n in self.index.find(name=a.callee)
+                     if n.language == "COBOL" and n.type in {"FUNCTION", "MODULE"}]
+            funcs = [n for n in decls if n.type == "FUNCTION"]
+            if funcs:
+                return self.callable(site, candidates(funcs))
+            if decls:
+                return candidates(decls)
+            return Choice(reason="No COBOL declaration with that name.")
         classes = [n for n in [owner, *self.index.ancestors_of(owner.id)] if n.type == "CLASS"]
         cls = classes[0] if classes else None
         if site.language == "Java" and a.syntaxKind == "constructor":

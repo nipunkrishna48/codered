@@ -1,0 +1,214 @@
+[17:57:56] loop start: 17 repos (+4 backups)
+[17:57:56] --- repo 1: meyfa/CobolCraft (COBOL game server) ---
+[17:58:02] imported gh-71e6e5399ae4404d9f01b2739f53f275 in 5.6s
+[17:58:02] analysis: {'files': 276, 'functions': 0, 'languages': ['COBOL', 'YAML', 'Markdown', 'Configuration', 'C++', 'JSON']}
+[17:58:06] synthlm index: {'files': 271, 'symbols': 1692, 'calls': 0, 'index_tokens': 159462} cmds=[]
+[17:58:11] run score=20 mode=model
+[17:58:14] entry_point score=100
+[17:58:18] core_logic score=100
+[17:58:18] impact score=100 mode=deterministic
+[17:58:19] refusal score=100
+[17:58:24] connected_run score=60 slm_calls=1
+[17:58:24] repo 1 SCORE=80.0
+[17:58:24] deleted workspace for gh-71e6e5399ae4404d9f01b2739f53f275
+[17:58:24] --- repo 2: jmsdnns/webbol (COBOL web server) ---
+[17:58:26] imported gh-6f21c35a0b924788bd2a69f67b7348b9 in 1.4s
+[17:58:26] analysis: {'files': 12, 'functions': 0, 'languages': ['COBOL', 'Markdown', 'HTML']}
+[17:58:27] synthlm index: {'files': 12, 'symbols': 19, 'calls': 0, 'index_tokens': 5582} cmds=[]
+[17:58:27] run score=20 mode=model
+[17:58:29] entry_point score=100
+[17:58:33] core_logic score=100
+[17:58:33] impact score=100 mode=deterministic
+[17:58:33] refusal score=100
+[17:58:37] connected_run score=60 slm_calls=1
+[17:58:37] repo 2 SCORE=80.0
+[17:58:37] deleted workspace for gh-6f21c35a0b924788bd2a69f67b7348b9
+[17:58:37] --- repo 3: azac/cobol-on-wheelchair (COBOL web framework) ---
+[17:58:39] imported gh-96473e3bbcc3418bb689aa1fbdfae97e in 0.9s
+[17:58:39] analysis: {'files': 10, 'functions': 0, 'languages': ['COBOL', 'Markdown', 'Configuration', 'Shell']}
+[17:58:39] synthlm index: {'files': 9, 'symbols': 29, 'calls': 0, 'index_tokens': 7640} cmds=[]
+[17:58:40] run score=20 mode=model
+[17:58:43] entry_point score=100
+[17:58:46] core_logic score=100
+[17:58:46] impact score=100 mode=deterministic
+[17:58:46] refusal score=100
+[17:58:50] connected_run score=60 slm_calls=1
+[17:58:50] repo 3 SCORE=80.0
+[17:58:50] deleted workspace for gh-96473e3bbcc3418bb689aa1fbdfae97e
+[17:58:50] --- repo 4: pallets/click (Python CLI framework) ---
+[17:59:04] imported gh-d9222ffbbd4e4d44a1ee487ca7e8a9ef in 13.8s
+[17:59:04] analysis: {'files': 156, 'functions': 1465, 'languages': ['Python', 'Markdown', 'TOML', 'YAML', 'JSON', 'Shell']}
+[17:59:07] synthlm index: {'files': 126, 'symbols': 2107, 'calls': 7291, 'index_tokens': 333284} cmds=['pip install -e .', 'pytest -q', 'pip install -e .']
+[17:59:08] run score=100 mode=deterministic
+[17:59:11] entry_point score=100
+[17:59:13] core_logic score=90
+[17:59:13] impact score=100 mode=deterministic
+[17:59:14] refusal score=100
+[17:59:20] connected_run score=90 slm_calls=1
+[17:59:20] repo 4 SCORE=96.7
+[17:59:20] deleted workspace for gh-d9222ffbbd4e4d44a1ee487ca7e8a9ef
+[17:59:20] --- repo 5: psf/requests (Python HTTP client) ---
+[17:59:22] ERROR repo 5: HTTPError: HTTP Error 400: Bad Request
+[17:59:22] --- repo 6: encode/httpx (Python HTTP client (modern)) ---
+[17:59:32] imported gh-d4efd162ddda4c1c98804024687f7953 in 8.8s
+[17:59:32] analysis: {'files': 100, 'functions': 712, 'languages': ['Python', 'Markdown', 'YAML', 'CSS', 'HTML', 'TOML', 'Configuration', 'JSON']}
+[17:59:34] synthlm index: {'files': 84, 'symbols': 1241, 'calls': 4188, 'index_tokens': 228998} cmds=['pip install -e .', 'pytest -q']
+[17:59:34] run score=100 mode=deterministic
+[17:59:37] entry_point score=100
+[17:59:40] core_logic score=100
+[17:59:41] impact score=100 mode=deterministic
+[17:59:41] refusal score=100
+[17:59:44] connected_run score=60 slm_calls=1
+[17:59:44] repo 6 SCORE=93.3
+[17:59:44] deleted workspace for gh-d4efd162ddda4c1c98804024687f7953
+[17:59:44] --- repo 7: axios/axios (JS HTTP client) ---
+[17:59:59] imported gh-d76ce0489dea415193a8a8067435c03b in 14.5s
+[17:59:59] analysis: {'files': 491, 'functions': 526, 'languages': ['JavaScript', 'Markdown', 'TypeScript', 'JSON', 'YAML', 'HTML', 'CSS']}
+[18:00:07] synthlm index: {'files': 451, 'symbols': 1262, 'calls': 19754, 'index_tokens': 517004} cmds=['npm install', 'npm run start', 'npm run build']
+[18:00:10] run score=100 mode=deterministic
+[18:00:14] entry_point score=100
+[18:00:19] core_logic score=100
+[18:00:20] impact score=100 mode=deterministic
+[18:00:22] refusal score=100
+[18:00:27] connected_run score=90 slm_calls=1
+[18:00:27] repo 7 SCORE=98.3
+[18:00:27] deleted workspace for gh-d76ce0489dea415193a8a8067435c03b
+[18:00:27] --- repo 8: expressjs/express (JS web framework) ---
+[18:00:33] imported gh-99b4b0995eba4d26bdb210b3962da891 in 5.1s
+[18:00:33] analysis: {'files': 166, 'functions': 121, 'languages': ['JavaScript', 'HTML', 'YAML', 'Markdown', 'CSS', 'JSON']}
+[18:00:37] synthlm index: {'files': 154, 'symbols': 129, 'calls': 11832, 'index_tokens': 52765} cmds=['npm install', 'node index.js', 'npm run test']
+[18:00:37] run score=100 mode=deterministic
+[18:00:40] entry_point score=100
+[18:00:43] core_logic score=100
+[18:00:43] impact score=100 mode=deterministic
+[18:00:44] refusal score=100
+[18:00:48] connected_run score=90 slm_calls=1
+[18:00:48] repo 8 SCORE=98.3
+[18:00:48] deleted workspace for gh-99b4b0995eba4d26bdb210b3962da891
+[18:00:48] --- repo 9: gorilla/mux (Go router) ---
+[18:00:50] imported gh-40a275cbc94244b89e49f514116cdc04 in 1.2s
+[18:00:50] analysis: {'files': 23, 'functions': 0, 'languages': ['Go', 'YAML', 'Markdown', 'Configuration']}
+[18:00:50] synthlm index: {'files': 18, 'symbols': 250, 'calls': 0, 'index_tokens': 46232} cmds=['go build ./...']
+[18:00:50] run score=100 mode=deterministic
+[18:00:56] entry_point score=100
+[18:00:58] core_logic score=100
+[18:00:58] impact score=100 mode=deterministic
+[18:00:58] refusal score=100
+[18:01:01] connected_run score=60 slm_calls=1
+[18:01:01] repo 9 SCORE=93.3
+[18:01:01] deleted workspace for gh-40a275cbc94244b89e49f514116cdc04
+[18:01:01] --- repo 10: spf13/cobra (Go CLI framework) ---
+[18:01:03] imported gh-bdade1769c0141ad90a0a3a6f268c5ef in 1.4s
+[18:01:03] analysis: {'files': 59, 'functions': 0, 'languages': ['Go', 'Markdown', 'YAML', 'Configuration']}
+[18:01:04] synthlm index: {'files': 53, 'symbols': 607, 'calls': 0, 'index_tokens': 113667} cmds=['go build ./...']
+[18:01:04] run score=100 mode=deterministic
+[18:01:07] entry_point score=100
+[18:01:12] core_logic score=100
+[18:01:12] impact score=100 mode=deterministic
+[18:01:12] refusal score=100
+[18:01:16] connected_run score=60 slm_calls=1
+[18:01:16] repo 10 SCORE=93.3
+[18:01:16] deleted workspace for gh-bdade1769c0141ad90a0a3a6f268c5ef
+[18:01:16] --- repo 11: antirez/linenoise (C tiny line-editing library) ---
+[18:01:17] imported gh-5d0f9665e0fe4d22ab4c123ba971c10b in 0.7s
+[18:01:17] analysis: {'files': 3, 'functions': 0, 'languages': ['C']}
+[18:01:18] synthlm index: {'files': 4, 'symbols': 0, 'calls': 0, 'index_tokens': 2222} cmds=[]
+[18:01:18] run score=20 mode=model
+[18:01:21] entry_point score=100
+[18:01:24] core_logic score=100
+[18:01:24] impact score=100 mode=deterministic
+[18:01:24] refusal score=100
+[18:01:28] connected_run score=60 slm_calls=1
+[18:01:28] repo 11 SCORE=80.0
+[18:01:28] deleted workspace for gh-5d0f9665e0fe4d22ab4c123ba971c10b
+[18:01:28] --- repo 12: jarro2783/cxxopts (C++ header-only options parser) ---
+[18:01:31] imported gh-848197df87b447f185da9246573a3de9 in 1.1s
+[18:01:31] analysis: {'files': 11, 'functions': 1, 'languages': ['C++', 'Markdown', 'Python']}
+[18:01:31] synthlm index: {'files': 11, 'symbols': 1, 'calls': 7, 'index_tokens': 7028} cmds=[]
+[18:01:32] run score=20 mode=model
+[18:01:34] entry_point score=100
+[18:01:40] core_logic score=100
+[18:01:40] impact score=100 mode=deterministic
+[18:01:40] refusal score=100
+[18:01:43] connected_run score=60 slm_calls=1
+[18:01:43] repo 12 SCORE=80.0
+[18:01:43] deleted workspace for gh-848197df87b447f185da9246573a3de9
+[18:01:43] --- repo 13: google/gson (Java JSON library) ---
+[18:02:19] imported gh-6da33ae4793d47878085305c08a3750f in 35.7s
+[18:02:20] analysis: {'files': 304, 'functions': 0, 'languages': ['Java', 'Markdown', 'YAML', 'XML', 'JSON']}
+[18:02:28] synthlm index: {'files': 284, 'symbols': 5626, 'calls': 0, 'index_tokens': 1061078} cmds=['mvn -q -DskipTests package', 'mvn -q -DskipTests package', 'mvn -q -DskipTests package']
+[18:02:30] run score=100 mode=deterministic
+[18:02:35] entry_point score=100
+[18:02:39] core_logic score=100
+[18:02:41] impact score=100 mode=deterministic
+[18:02:42] refusal score=100
+[18:02:48] connected_run score=60 slm_calls=1
+[18:02:48] repo 13 SCORE=93.3
+[18:02:48] deleted workspace for gh-6da33ae4793d47878085305c08a3750f
+[18:02:48] --- repo 14: serde-rs/json (Rust JSON library) ---
+[18:02:51] imported gh-d88c4b7bfc544262bd1d45aeee43555e in 1.8s
+[18:02:51] analysis: {'files': 79, 'functions': 0, 'languages': ['Rust', 'TOML', 'Markdown', 'YAML']}
+[18:02:52] synthlm index: {'files': 75, 'symbols': 1406, 'calls': 0, 'index_tokens': 223292} cmds=[]
+[18:02:53] run score=20 mode=model
+[18:02:56] entry_point score=100
+[18:02:59] core_logic score=100
+[18:03:00] impact score=100 mode=deterministic
+[18:03:00] refusal score=100
+[18:03:04] connected_run score=60 slm_calls=1
+[18:03:04] repo 14 SCORE=80.0
+[18:03:04] deleted workspace for gh-d88c4b7bfc544262bd1d45aeee43555e
+[18:03:04] --- repo 15: json5/json5 (JS JSON5 parser) ---
+[18:03:05] imported gh-079e39266ccb41bca3de843899ba0d17 in 0.9s
+[18:03:05] analysis: {'files': 0, 'functions': 0, 'languages': []}
+[18:03:06] synthlm index: {'files': 20, 'symbols': 66, 'calls': 1131, 'index_tokens': 23445} cmds=['npm install', 'node index.js', 'npm run test']
+[18:03:06] run score=100 mode=deterministic
+[18:03:12] entry_point score=100
+[18:03:19] core_logic score=100
+[18:03:19] impact score=100 mode=deterministic
+[18:03:19] refusal score=100
+[18:03:22] connected_run score=90 slm_calls=1
+[18:03:22] repo 15 SCORE=98.3
+[18:03:22] deleted workspace for gh-079e39266ccb41bca3de843899ba0d17
+[18:03:22] --- repo 16: rupa/z (shell directory jumper) ---
+[18:03:23] imported gh-80388f7848f0456c950a2d0acc07356f in 0.6s
+[18:03:23] analysis: {'files': 1, 'functions': 0, 'languages': ['Shell']}
+[18:03:23] synthlm index: {'files': 1, 'symbols': 0, 'calls': 0, 'index_tokens': 539} cmds=[]
+[18:03:24] run score=20 mode=model
+[18:03:24] entry_point score=70
+[18:03:24] core_logic score=70
+[18:03:24] impact score=30 mode=model
+[18:03:24] refusal score=100
+[18:03:27] connected_run score=60 slm_calls=1
+[18:03:27] repo 16 SCORE=58.3
+[18:03:27] deleted workspace for gh-80388f7848f0456c950a2d0acc07356f
+[18:03:27] --- repo 17: SwiftyJSON/SwiftyJSON (Swift JSON library) ---
+[18:03:29] imported gh-2d391befbb0049919c134b34312db5c9 in 1.4s
+[18:03:29] analysis: {'files': 33, 'functions': 0, 'languages': ['Swift', 'JSON', 'YAML', 'Markdown']}
+[18:03:30] synthlm index: {'files': 3, 'symbols': 0, 'calls': 0, 'index_tokens': 8115} cmds=[]
+[18:03:30] run score=20 mode=model
+[18:03:33] entry_point score=100
+[18:03:36] core_logic score=100
+[18:03:36] impact score=100 mode=deterministic
+[18:03:37] refusal score=100
+[18:03:40] connected_run score=60 slm_calls=1
+[18:03:40] repo 17 SCORE=80.0
+[18:03:40] deleted workspace for gh-2d391befbb0049919c134b34312db5c9
+[18:03:40] loop complete
+[18:46:58] cobol-retest meyfa/CobolCraft -> gh-c9939c3e8a314a9ab3d9783bb50ff408
+[18:46:59] engines: {"summary": {"files": 276, "functions": 1158, "classes": 0, "methods": 0, "dependencies": 725, "calls": 89, "entry_points": 39, "languages": ["COBOL", "YAML", "Markdown", "Configuration", "C++", "JSON"], "frameworks": [], "status": "partial"}, "graph": {"nodes": 2151, "edges": 4257, "node_types": {"
+[18:47:26] meyfa/CobolCraft retest SCORE=98.3 run=100 entry_point=100 core_logic=100 impact=100 paragraph_impact=70 refusal=100 connected_run=90
+[18:47:27] cobol-retest jmsdnns/webbol -> gh-3e43885cbfc94006bd68a6acc5f14a93
+[18:47:27] engines: {"summary": {"files": 12, "functions": 21, "classes": 0, "methods": 0, "dependencies": 10, "calls": 8, "entry_points": 3, "languages": ["COBOL", "Markdown", "HTML"], "frameworks": [], "status": "completed"}, "graph": {"nodes": 43, "edges": 54, "node_types": {"module": 10, "function": 21, "file": 12}
+[18:47:39] jmsdnns/webbol retest SCORE=93.3 run=100 entry_point=100 core_logic=100 impact=100 paragraph_impact=100 refusal=100 connected_run=60
+[18:47:40] cobol-retest azac/cobol-on-wheelchair -> gh-c7074d17308545afae0cac6c137054e0
+[18:47:40] engines: {"summary": {"files": 10, "functions": 13, "classes": 0, "methods": 0, "dependencies": 1, "calls": 0, "entry_points": 0, "languages": ["COBOL", "Markdown", "Configuration", "Shell"], "frameworks": [], "status": "partial"}, "graph": {"nodes": 33, "edges": 25, "node_types": {"module": 10, "function": 
+[18:47:51] azac/cobol-on-wheelchair retest SCORE=93.3 run=100 entry_point=100 core_logic=100 impact=100 paragraph_impact=0 refusal=100 connected_run=60
+[19:05:32] meyfa/CobolCraft flow: grounded=True cites=[]
+[19:05:33] meyfa/CobolCraft reverse_impact: grounded=True cites=[('src/packets/serverbound/play/player-action.cob', True, None), ('src/packets/serverbound/play/player-action.cob', True, None), ('src/packets/serverbound/play/player-action.cob', True, None), ('src/packets/serverbound/play/use-item-on.cob', True, None)]
+[19:05:34] meyfa/CobolCraft trap_cics: grounded=True cites=[]
+[19:05:39] jmsdnns/webbol flow: grounded=True cites=[('webserver.cbl', True, ''), ('webserver.cbl', True, ''), ('webserver.cbl', True, ''), ('webserver.cbl', True, '')]
+[19:05:39] jmsdnns/webbol detail_url_decode: grounded=True cites=[('url-decode.cbl', True, ''), ('url-decode.cbl', True, '')]
+[19:05:50] jmsdnns/webbol connected_flow: grounded=False cites=[]
+[19:05:55] azac/cobol-on-wheelchair flow: grounded=True cites=[('cow.cbl', False, 'citation does not support the claim'), ('cow.cbl', True, ''), ('cow.cbl', False, 'citation does not support the claim'), ('cow.cbl', False, 'citation does not support the claim')]
+[19:05:55] azac/cobol-on-wheelchair trap_personas: grounded=True cites=[]
+[19:05:56] azac/cobol-on-wheelchair trap_sql: grounded=True cites=[]

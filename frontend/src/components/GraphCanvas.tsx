@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Background,
   Controls,
@@ -26,6 +26,7 @@ import {
   Folder,
   GitFork,
   Maximize2,
+  RefreshCw,
   Search,
   ShieldAlert,
   Sparkles,
@@ -98,6 +99,7 @@ type CustomNodeData = {
   highlighted: boolean;
   dimmed: boolean;
   selectedNode: boolean;
+  revealDelay: number;
 };
 
 const CustomGraphNode: React.FC<NodeProps<Node<CustomNodeData>>> = ({ data }) => {
@@ -107,7 +109,7 @@ const CustomGraphNode: React.FC<NodeProps<Node<CustomNodeData>>> = ({ data }) =>
 
   return (
     <div
-      className={`min-w-[185px] max-w-[235px] rounded-lg px-3 py-2 bg-clavicule-panel border transition-all shadow-lg ${
+      className={`cv-graph-node-reveal min-w-[185px] max-w-[235px] rounded-lg px-3 py-2 bg-clavicule-panel border transition-all shadow-lg ${
         selectedNode
           ? "border-amber-400 ring-2 ring-amber-400/30"
           : highlighted
@@ -117,6 +119,7 @@ const CustomGraphNode: React.FC<NodeProps<Node<CustomNodeData>>> = ({ data }) =>
       style={{
         borderLeftWidth: "3px",
         borderLeftColor: meta.color,
+        animationDelay: `${data.revealDelay}ms`,
       }}
     >
       <Handle type="target" position={Position.Left} className="!w-2 !h-2 !bg-zinc-500 !border-0" />
@@ -151,6 +154,48 @@ const CustomGraphNode: React.FC<NodeProps<Node<CustomNodeData>>> = ({ data }) =>
 };
 
 const nodeTypes = { codeNode: CustomGraphNode };
+
+const REVEAL_TYPE_ORDER: Record<string, number> = {
+  file: 0,
+  module: 1,
+  class: 2,
+  function: 3,
+  method: 4,
+};
+
+/** Build-up order: BFS from root files/modules outward, so the graph
+ *  materializes foundation-first (like Obsidian's graph settling in),
+ *  then edges connect after their endpoints exist. */
+function computeRevealRanks(
+  nodes: GraphNode[],
+  edges: GraphEdge[]
+): { ranks: Map<string, number>; step: number } {
+  const adjacency = new Map<string, string[]>();
+  const indegree = new Map<string, number>(nodes.map((n) => [n.id, 0]));
+  for (const e of edges) {
+    if (!indegree.has(e.source) || !indegree.has(e.target)) continue;
+    adjacency.set(e.source, [...(adjacency.get(e.source) ?? []), e.target]);
+    indegree.set(e.target, (indegree.get(e.target) ?? 0) + 1);
+  }
+  const order = (a: GraphNode, b: GraphNode) =>
+    (REVEAL_TYPE_ORDER[a.type] ?? 5) - (REVEAL_TYPE_ORDER[b.type] ?? 5);
+  const roots = nodes.filter((n) => (indegree.get(n.id) ?? 0) === 0).sort(order);
+  const ranks = new Map<string, number>();
+  const queue: string[] = roots.map((n) => n.id);
+  let rank = 0;
+  while (queue.length > 0) {
+    const id = queue.shift() as string;
+    if (ranks.has(id)) continue;
+    ranks.set(id, rank);
+    rank += 1;
+    for (const next of adjacency.get(id) ?? []) queue.push(next);
+  }
+  for (const n of [...nodes].sort(order)) {
+    if (!ranks.has(n.id)) ranks.set(n.id, rank++);
+  }
+  const step = Math.max(4, Math.min(160, Math.floor(6000 / Math.max(1, nodes.length))));
+  return { ranks, step };
+}
 
 function applyDagreLayout(
   rfNodes: Node<CustomNodeData>[],
@@ -191,7 +236,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
   onRunImpact,
   externalSearch,
 }) => {
-  const { fitView } = useReactFlow();
+  const { fitView, setViewport, getViewport } = useReactFlow();
   const [search, setSearch] = useState("");
   const [direction, setDirection] = useState<"LR" | "TB">("LR");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -293,9 +338,155 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
   }, [graphData, enabledNodeTypes, enabledEdgeTypes, search, isolateSelected, selectedId, connectedSet]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node<CustomNodeData>>([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+  const [, , onEdgesChange] = useEdgesState<Edge>([]);
+  const [allEdges, setAllEdges] = useState<Edge[]>([]);
+  const [edgeReveal, setEdgeReveal] = useState(0);
+  const [replayNonce, setReplayNonce] = useState(0);
+
+  // Edges are gated by state, not just CSS: an edge enters the graph only
+  // after its endpoints have appeared, in reveal order.
+  const graphSignature = useMemo(
+    () =>
+      filteredRaw.fNodes.map((n) => n.id).join(",") +
+      "|" +
+      filteredRaw.fEdges.map((e) => e.id).join(","),
+    [filteredRaw]
+  );
 
   useEffect(() => {
+    const total = filteredRaw.fEdges.length;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setEdgeReveal(total);
+      return;
+    }
+    setEdgeReveal(0);
+    if (!total) return;
+    const { step } = computeRevealRanks(filteredRaw.fNodes, filteredRaw.fEdges);
+    const startAfter = Math.round(filteredRaw.fNodes.length * step * 0.45);
+    const batch = Math.max(1, Math.ceil(total / 70));
+    let interval: number | undefined;
+    const timeout = window.setTimeout(() => {
+      interval = window.setInterval(() => {
+        setEdgeReveal((count) => {
+          const next = Math.min(total, count + batch);
+          if (next >= total && interval) window.clearInterval(interval);
+          return next;
+        });
+      }, 90);
+    }, startAfter);
+    return () => {
+      window.clearTimeout(timeout);
+      if (interval) window.clearInterval(interval);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graphSignature, replayNonce]);
+
+  const edges = useMemo(() => allEdges.slice(0, edgeReveal), [allEdges, edgeReveal]);
+
+  // Director camera: start zoomed in on the first boxes, then follow the
+  // reveal centroid while zooming out to the final fit. Any user grab
+  // (onMoveStart) cancels the choreography instantly.
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const nodesRef = useRef<Node<CustomNodeData>[]>([]);
+  const cameraCancelRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    nodesRef.current = nodes;
+  }, [nodes]);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let cancelled = false;
+    let raf = 0;
+    cameraCancelRef.current = () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+    // Cancel only on genuine user gestures — programmatic setViewport must
+    // not cancel the choreography (onMoveStart fires for those too).
+    const cancelOnGesture = () => cameraCancelRef.current?.();
+    wrap.addEventListener("pointerdown", cancelOnGesture);
+    wrap.addEventListener("wheel", cancelOnGesture, { passive: true });
+    let startTimer = 0;
+    let tries = 0;
+    const tryStart = () => {
+      if (cancelled) return;
+      const laid = nodesRef.current;
+      const vw = wrap.clientWidth;
+      const vh = wrap.clientHeight;
+      if ((laid.length < 2 || !vw || !vh) && tries++ < 12) {
+        startTimer = window.setTimeout(tryStart, 60);
+        return;
+      }
+      if (cancelled || laid.length < 2 || !vw || !vh) return;
+      const { ranks, step } = computeRevealRanks(filteredRaw.fNodes, filteredRaw.fEdges);
+      const centers = laid.map((n) => ({
+        x: n.position.x + 110,
+        y: n.position.y + 41,
+        rank: ranks.get(n.id) ?? 0,
+      }));
+      const maxRank = Math.max(...centers.map((c) => c.rank), 1);
+      const minX = Math.min(...centers.map((c) => c.x)) - 150;
+      const maxX = Math.max(...centers.map((c) => c.x)) + 150;
+      const minY = Math.min(...centers.map((c) => c.y)) - 120;
+      const maxY = Math.max(...centers.map((c) => c.y)) + 120;
+      const zFit = Math.max(0.12, Math.min(2, Math.min(vw / Math.max(1, maxX - minX), vh / Math.max(1, maxY - minY))));
+      const zStart = zFit >= 0.9 ? zFit * 1.3 : 1.0;
+      const keyAt = (p: number) => {
+        const subset = centers.filter((c) => c.rank <= p * maxRank);
+        const list = subset.length ? subset : centers;
+        const cx = list.reduce((s, c) => s + c.x, 0) / list.length;
+        const cy = list.reduce((s, c) => s + c.y, 0) / list.length;
+        const zoom = zStart + (zFit - zStart) * (1 - Math.pow(1 - p, 2));
+        return { p, cx, cy, zoom };
+      };
+      const cur = getViewport();
+      const curFrame = {
+        p: 0,
+        cx: (vw / 2 - cur.x) / cur.zoom,
+        cy: (vh / 2 - cur.y) / cur.zoom,
+        zoom: cur.zoom,
+      };
+      const frames = [curFrame, { ...keyAt(0), p: 0.12 }, ...[0.35, 0.7, 1].map(keyAt)];
+      const duration = Math.min(9500, Math.max(2600, laid.length * step + 1800));
+      const t0 = performance.now();
+      const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+      const tick = (now: number) => {
+        if (cancelled) return;
+        const t = Math.min(1, (now - t0) / duration);
+        let a = frames[0];
+        let b = frames[frames.length - 1];
+        for (let i = 0; i < frames.length - 1; i += 1) {
+          if (t >= frames[i].p && t <= frames[i + 1].p) {
+            a = frames[i];
+            b = frames[i + 1];
+            break;
+          }
+        }
+        const span = b.p - a.p;
+        const e = smoother(span > 0 ? (t - a.p) / span : 1);
+        const cx = a.cx + (b.cx - a.cx) * e;
+        const cy = a.cy + (b.cy - a.cy) * e;
+        const zoom = a.zoom + (b.zoom - a.zoom) * e;
+        setViewport({ x: vw / 2 - cx * zoom, y: vh / 2 - cy * zoom, zoom }, { duration: 0 });
+        if (t < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    startTimer = window.setTimeout(tryStart, 30);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      window.clearTimeout(startTimer);
+      wrap.removeEventListener("pointerdown", cancelOnGesture);
+      wrap.removeEventListener("wheel", cancelOnGesture);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graphSignature, replayNonce]);
+
+  useEffect(() => {
+    const { ranks, step } = computeRevealRanks(filteredRaw.fNodes, filteredRaw.fEdges);
     const rfNodes: Node<CustomNodeData>[] = filteredRaw.fNodes.map((n) => {
       const isSelected = n.id === selectedId;
       const isNeighbor = selectedId ? connectedSet.has(n.id) : false;
@@ -308,6 +499,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
           selectedNode: isSelected,
           highlighted: isNeighbor && !isSelected,
           dimmed: Boolean(selectedId) && !isNeighbor && !isolateSelected,
+          revealDelay: (ranks.get(n.id) ?? 0) * step,
         },
       };
     });
@@ -320,6 +512,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
         source: e.source,
         target: e.target,
         label: e.type,
+        className: "cv-graph-edge-reveal",
         animated: e.type === "CALLS" && isActive && !e.inferred,
         style: {
           stroke: color,
@@ -340,14 +533,26 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
 
     const laidOut = applyDagreLayout(rfNodes, rfEdges, direction);
     setNodes(laidOut);
-    setEdges(rfEdges);
-  }, [filteredRaw, direction, selectedId, connectedSet, isolateSelected, setNodes, setEdges]);
+    const orderedEdges = [...rfEdges].sort((a, b) => {
+      const rankOf = (e: Edge) => Math.max(ranks.get(e.source) ?? 0, ranks.get(e.target) ?? 0);
+      return rankOf(a) - rankOf(b);
+    });
+    setAllEdges(orderedEdges);
+  }, [filteredRaw, direction, selectedId, connectedSet, isolateSelected, setNodes]);
 
   const handleFit = useCallback(() => {
     setTimeout(() => fitView({ padding: 0.16, duration: 300 }), 40);
   }, [fitView]);
 
+  const firstFitRef = useRef(true);
   useEffect(() => {
+    // The director camera owns the intro and replay (it ends exactly at fit);
+    // this effect only refits on layout/mode changes. Reduced-motion users
+    // skip the camera, so they still get the initial fit.
+    if (firstFitRef.current) {
+      firstFitRef.current = false;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    }
     handleFit();
   }, [direction, mode, isolateSelected, handleFit]);
 
@@ -463,6 +668,15 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
           )}
 
           <button
+            onClick={() => setReplayNonce((n) => n + 1)}
+            className="cv-button cv-button-primary min-h-9 rounded-lg px-3 py-1.5 text-xs font-semibold"
+            title="Replay the build-up: boxes first, then connections"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Replot
+          </button>
+
+          <button
             onClick={() => setDirection((d) => (d === "LR" ? "TB" : "LR"))}
             className="cv-button cv-button-secondary min-h-9 rounded-lg px-2.5 py-1.5 text-xs font-mono"
           >
@@ -481,8 +695,9 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
 
       {/* Canvas + Inspector Split */}
       <div className="flex-1 relative flex overflow-hidden">
-        <div className="flex-1 relative">
+        <div className="flex-1 relative" ref={wrapRef}>
           <ReactFlow
+            key={replayNonce}
             nodes={nodes}
             edges={edges}
             nodeTypes={nodeTypes}
@@ -493,7 +708,6 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
               setSelectedId(null);
               setIsolateSelected(false);
             }}
-            fitView
             minZoom={0.15}
             maxZoom={2}
             proOptions={{ hideAttribution: true }}

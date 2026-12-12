@@ -111,6 +111,29 @@ class PythonAST:
         return Syntax(PythonSyntax(tree, source, offsets))
 
 
+@dataclass(frozen=True)
+class CobolSyntax:
+    source: SourceBytes
+    text: str
+
+
+class CobolRegex:
+    """Regex-subset COBOL backend (no grammar dependency).
+
+    Covers the structural subset the analyzer needs: PROGRAM-ID programs,
+    PROCEDURE DIVISION sections/paragraphs, PERFORM/CALL/GO TO targets and
+    COPY copybooks, in both free and fixed source formats. Constructs beyond
+    that subset (EXEC CICS/SQL, declaratives) are simply not extracted.
+    """
+
+    backend_version = "cobol-regex-1"
+    grammar_version = "COBOL-85 regex subset"
+    abi = None
+
+    def parse(self, source: SourceBytes) -> Syntax:
+        return Syntax(CobolSyntax(source, source.data.decode("utf-8")))
+
+
 def _tree_errors(tree: Tree, source: SourceBytes) -> tuple[Diagnostic, ...]:
     if not tree.root_node.has_error:
         return ()

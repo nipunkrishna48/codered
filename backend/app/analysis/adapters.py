@@ -56,6 +56,8 @@ _SITE_CONSTRUCTS = {
     "JavaScript": _ECMA_SITES, "TypeScript": _ECMA_SITES,
     "Java": {"imports": ["explicit", "wildcard", "static"],
              "callSites": ["direct", "member", "constructor"]},
+    "COBOL": {"imports": ["copy"],
+              "callSites": ["perform", "call", "go_to"]},
 }
 
 
@@ -153,6 +155,41 @@ class JavaDefinitions:
         return _with_sites(parsed, queries, extract_java(parsed, queries))
 
 
+class CobolDefinitions:
+    name = "cobol_definitions"
+
+    def capabilities(self, parsed: ParseResult) -> list[Capability]:
+        from .extract_cobol import TESTED_CONSTRUCTS
+
+        reason = ("Tested constructs implemented; coverage is a regex subset of COBOL-85.")
+        return _semantic(parsed, "partial", reason, TESTED_CONSTRUCTS)
+
+    def extract(self, parsed: ParseResult, queries: QueryEngine) -> LocalExtraction:
+        from .extract_cobol import extract_cobol
+        from .sites import SiteLimit, Sites
+        from .syntax import CobolSyntax, issue
+
+        if not isinstance(parsed.payload, CobolSyntax):
+            return LocalExtraction()
+        local, events = extract_cobol(parsed)
+        sites = Sites(parsed, local)
+        try:
+            for kind, owner, ref, data in events:
+                if kind == "call":
+                    extra = {"section": data["section"]} if data.get("section") else {}
+                    sites.call(owner, ref, data["callee"], None, None, data["syntax"], [], **extra)
+                else:
+                    sites.imported(owner, ref, data["module"], data["syntax"], [], {})
+        except SiteLimit:
+            local.diagnostics.append(issue(parsed.source, "SITE_LIMIT", "Per-file site budget exceeded."))
+            return local
+        except Exception:
+            local.diagnostics.append(issue(parsed.source, "SITE_FAILURE", "No reliable site output for this file."))
+            return local
+        local.facts.extend(sites.facts)
+        return local
+
+
 class AdapterRegistry:
     def __init__(self) -> None:
         self._adapters: dict[tuple[str, str], LanguageAdapter] = {}
@@ -168,6 +205,7 @@ class AdapterRegistry:
         for variant in ("javascript", "jsx", "typescript", "tsx"):
             registry.register(variant, "tree_sitter", ecma)
         registry.register("java", "tree_sitter", JavaDefinitions())
+        registry.register("cobol", "cobol_regex", CobolDefinitions())
         return registry
 
     def register(self, variant: str, backend: str, adapter: LanguageAdapter) -> None:

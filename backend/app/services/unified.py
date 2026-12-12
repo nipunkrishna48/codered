@@ -32,6 +32,12 @@ def analyze_workspace(project_id: str, project_name: str, root: Path, is_demo: b
     def collect(item):
         supplemental.append(item.record)
         name = Path(item.record.path).name
+        if item.record.language == "COBOL":
+            text = item.source.data.decode("utf-8", errors="ignore").upper()
+            if "EXEC CICS" in text:
+                framework_tags.add("CICS")
+            if "EXEC SQL" in text:
+                framework_tags.add("Embedded SQL")
         if name in MANIFEST_NAMES or name == "requirements.txt":
             text = item.source.data.decode()
             record_config_frameworks(name, text, framework_tags)

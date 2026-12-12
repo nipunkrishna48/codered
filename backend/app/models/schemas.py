@@ -174,31 +174,3 @@ class ImpactReport(BaseModel):
     affected_files: List[str]
     risk_level: Literal["low", "medium", "high", "critical"]
     summary: str
-
-
-class ChatMessageInput(BaseModel):
-    role: Literal["user", "assistant"]
-    content: str
-
-
-class ChatRequest(BaseModel):
-    question: str = Field(..., min_length=1, max_length=4000)
-    history: List[ChatMessageInput] = Field(default_factory=list)
-    focus_node_id: Optional[str] = None
-
-
-class Citation(BaseModel):
-    file_path: str
-    line: int
-    symbol: Optional[str] = None
-    snippet: Optional[str] = None
-
-
-class ChatResponse(BaseModel):
-    answer: str
-    mode: Literal["llm", "local_fallback"]
-    model_label: str
-    citations: List[Citation]
-    facts: List[str]
-    inferences: List[str]
-    related_node_ids: List[str]

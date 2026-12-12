@@ -1,0 +1,1122 @@
+[
+ {
+  "n": 1,
+  "repo": "meyfa/CobolCraft",
+  "blurb": "COBOL game server",
+  "url": "https://github.com/meyfa/CobolCraft",
+  "project_id": "gh-71e6e5399ae4404d9f01b2739f53f275",
+  "import_seconds": 5.6,
+  "analysis": {
+   "files": 276,
+   "functions": 0,
+   "languages": [
+    "COBOL",
+    "YAML",
+    "Markdown",
+    "Configuration",
+    "C++",
+    "JSON"
+   ]
+  },
+  "index_seconds": 3.9,
+  "synthlm_stats": {
+   "files": 271,
+   "symbols": 1692,
+   "calls": 0,
+   "index_tokens": 159462
+  },
+  "runbook_commands": [],
+  "indexed_files_sample": [
+   "README.md",
+   "Updating.md",
+   "codegen/codegen.cob",
+   "codegen/_copybooks/DD-CODEGEN-DIR-LIST.cpy",
+   "codegen/_copybooks/DD-CODEGEN-JSON.cpy",
+   "codegen/_copybooks/DD-CODEGEN-TEMPLATE.cpy",
+   "codegen/common/data.cob",
+   "codegen/common/optimizer.cob"
+  ],
+  "battery": {
+   "run": {
+    "score": 20,
+    "mode": "model",
+    "grounded": true,
+    "answer_head": "NOT_IN_CONTEXT"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `src/main.cob` file, specifically the `PROGRAM-ID. Main.` statement at line 1. This program is the main entry point of the project, where the server is initialized and started.\n\n### Key parts\n\n- "
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe project is a COBOL-based server for a Minecraft-like game. It uses SQLite for database management and includes a code generator to generate additional source code from JSON data.\n\n### Key parts\n- **Server Logic**: The core logic is primarily contained in `src/server.cob`, which op"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `src/main.cob`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `Main`"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the pro"
+   }
+  },
+  "repo_score": 80.0
+ },
+ {
+  "n": 2,
+  "repo": "jmsdnns/webbol",
+  "blurb": "COBOL web server",
+  "url": "https://github.com/jmsdnns/webbol",
+  "project_id": "gh-6f21c35a0b924788bd2a69f67b7348b9",
+  "import_seconds": 1.4,
+  "analysis": {
+   "files": 12,
+   "functions": 0,
+   "languages": [
+    "COBOL",
+    "Markdown",
+    "HTML"
+   ]
+  },
+  "index_seconds": 0.2,
+  "synthlm_stats": {
+   "files": 12,
+   "symbols": 19,
+   "calls": 0,
+   "index_tokens": 5582
+  },
+  "runbook_commands": [],
+  "indexed_files_sample": [
+   "README.md",
+   "config.cpy",
+   "file-ops.cbl",
+   "file-structs.cpy",
+   "http-handler.cbl",
+   "http-structs.cpy",
+   "index.html",
+   "mime-types.cbl"
+  ],
+  "battery": {
+   "run": {
+    "score": 20,
+    "mode": "model",
+    "grounded": true,
+    "answer_head": "NOT_IN_CONTEXT"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `webserver.cbl` file, which contains the `PROGRAM-ID. WEBSERVER.` statement. This file is the main program that initializes the web server and sets up the working storage section.\n\n### Key parts\n"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe project appears to be a COBOL-based web server that handles HTTP requests and processes files. It includes various modules and functions to manage file operations, MIME type detection, path validation, and HTTP request handling.\n\n### Key parts\n- **`webserver.cbl`**: The main progr"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `index.html`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, you need to clone the repository to your local machine. You can do this using the following command:\n\n   ```bash\n   git clone <repository_url>\n   ```\n\n   Replace `<repository_url>` with the actual URL o"
+   }
+  },
+  "repo_score": 80.0
+ },
+ {
+  "n": 3,
+  "repo": "azac/cobol-on-wheelchair",
+  "blurb": "COBOL web framework",
+  "url": "https://github.com/azac/cobol-on-wheelchair",
+  "project_id": "gh-96473e3bbcc3418bb689aa1fbdfae97e",
+  "import_seconds": 0.9,
+  "analysis": {
+   "files": 10,
+   "functions": 0,
+   "languages": [
+    "COBOL",
+    "Markdown",
+    "Configuration",
+    "Shell"
+   ]
+  },
+  "index_seconds": 0.4,
+  "synthlm_stats": {
+   "files": 9,
+   "symbols": 29,
+   "calls": 0,
+   "index_tokens": 7640
+  },
+  "runbook_commands": [],
+  "indexed_files_sample": [
+   "README.md",
+   "config.cbl",
+   "cow.cbl",
+   "cowtemplate.cbl",
+   "downhill.sh",
+   "controllers/index.cbl",
+   "controllers/showname.cbl",
+   "controllers/showsum.cbl"
+  ],
+  "battery": {
+   "run": {
+    "score": 20,
+    "mode": "model",
+    "grounded": true,
+    "answer_head": "NOT_IN_CONTEXT"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "## Entry Point and Functionality\n\nThe entry point of this project is the `indexweb` class, which is defined in the `controllers/index.cbl` file. This class is responsible for handling the routing and displaying the \"Hello world\" message when the project is run.\n\n### Key Parts\n\n- **Class Definition**"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "## What it is\nThe project appears to be a COBOL-based web application with a focus on handling queries and displaying variables. The core logic is primarily contained within the COBOL source files located in the `/app/data/repos/gh-96473e3bbcc3418bb689aa1fbdfae97e` directory.\n\n## Key parts\nThe key p"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `tutorial/index.md`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the cloned directory:\n   ```bash\n   cd "
+   }
+  },
+  "repo_score": 80.0
+ },
+ {
+  "n": 4,
+  "repo": "pallets/click",
+  "blurb": "Python CLI framework",
+  "url": "https://github.com/pallets/click",
+  "project_id": "gh-d9222ffbbd4e4d44a1ee487ca7e8a9ef",
+  "import_seconds": 13.8,
+  "analysis": {
+   "files": 156,
+   "functions": 1465,
+   "languages": [
+    "Python",
+    "Markdown",
+    "TOML",
+    "YAML",
+    "JSON",
+    "Shell"
+   ]
+  },
+  "index_seconds": 2.6,
+  "synthlm_stats": {
+   "files": 126,
+   "symbols": 2107,
+   "calls": 7291,
+   "index_tokens": 333284
+  },
+  "runbook_commands": [
+   "pip install -e .",
+   "pytest -q",
+   "pip install -e ."
+  ],
+  "indexed_files_sample": [
+   "CHANGES.md",
+   "README.md",
+   "docs/advanced.md",
+   "docs/api.md",
+   "docs/arguments.md",
+   "docs/changes.md",
+   "docs/click-concepts.md",
+   "docs/command-line-reference.md"
+  ],
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer_head": "Commands detected from this repository's manifests:\n\n[repository root]\n- Install (python): `pip install -e .`  |  pyproject.toml present\n- Test: `pytest -q`  |  tests directory present\n[examples/aliases/]\n- Install (python): `pip install -e .`  |  pyproject.toml present\n- Env keys: APP_DEBUG, LESS, "
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `__main__.py` file located in the package directory. This file is essential for launching the application, as it contains the main function that Click uses to execute the command line interface.\n"
+   },
+   "core_logic": {
+    "score": 90,
+    "answer_head": "### What it is\nThe project appears to be a command-line tool for image processing, likely using the `click` library for building command-line interfaces. The core logic of the project is encapsulated within the `imagepipe.py` file, which contains functions for processing images.\n\n### Key parts\n- **`"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `docs/standalone-apps-briefcase.md`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no mention of a database."
+   },
+   "connected_run": {
+    "score": 90,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository:**\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory:**\n   ```bash\n   cd <repository_name>\n   ```\n\n3. **Install Dependencies:**\n   ```bash\n   pip install -e .\n   ```\n\n4. **Set Up Environ"
+   }
+  },
+  "repo_score": 96.7
+ },
+ {
+  "n": 5,
+  "repo": "psf/requests",
+  "blurb": "Python HTTP client",
+  "url": "https://github.com/psf/requests",
+  "error": "HTTPError: HTTP Error 400: Bad Request",
+  "repo_score": 0
+ },
+ {
+  "n": 6,
+  "repo": "encode/httpx",
+  "blurb": "Python HTTP client (modern)",
+  "url": "https://github.com/encode/httpx",
+  "project_id": "gh-d4efd162ddda4c1c98804024687f7953",
+  "import_seconds": 8.8,
+  "analysis": {
+   "files": 100,
+   "functions": 712,
+   "languages": [
+    "Python",
+    "Markdown",
+    "YAML",
+    "CSS",
+    "HTML",
+    "TOML",
+    "Configuration",
+    "JSON"
+   ]
+  },
+  "index_seconds": 1.8,
+  "synthlm_stats": {
+   "files": 84,
+   "symbols": 1241,
+   "calls": 4188,
+   "index_tokens": 228998
+  },
+  "runbook_commands": [
+   "pip install -e .",
+   "pytest -q"
+  ],
+  "indexed_files_sample": [
+   "CHANGELOG.md",
+   "LICENSE.md",
+   "README.md",
+   "docs/api.md",
+   "docs/async.md",
+   "docs/code_of_conduct.md",
+   "docs/compatibility.md",
+   "docs/contributing.md"
+  ],
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer_head": "Commands detected from this repository's manifests:\n\n- Install (python): `pip install -e .`  |  pyproject.toml present\n- Test: `pytest -q`  |  tests directory present\n- Env keys: SSL_CERT_DIR, SSL_CERT_FILE"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the command line client, which is an optional dependency. The command line client is described in the `docs/index.md` file at line 52-62.\n\n### Key parts\n\nThe key parts of the command line client are:"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe project appears to be an HTTP client library, likely named `httpx`, which provides a high-level interface for making HTTP requests. It supports both synchronous and asynchronous operations and is designed to be efficient and easy to use.\n\n### Key parts\n- **HTTP Client**: The core "
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `httpx/__init__.py`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `main`"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: Clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the repository was cloned:"
+   }
+  },
+  "repo_score": 93.3
+ },
+ {
+  "n": 7,
+  "repo": "axios/axios",
+  "blurb": "JS HTTP client",
+  "url": "https://github.com/axios/axios",
+  "project_id": "gh-d76ce0489dea415193a8a8067435c03b",
+  "import_seconds": 14.5,
+  "analysis": {
+   "files": 491,
+   "functions": 526,
+   "languages": [
+    "JavaScript",
+    "Markdown",
+    "TypeScript",
+    "JSON",
+    "YAML",
+    "HTML",
+    "CSS"
+   ]
+  },
+  "index_seconds": 7.7,
+  "synthlm_stats": {
+   "files": 451,
+   "symbols": 1262,
+   "calls": 19754,
+   "index_tokens": 517004
+  },
+  "runbook_commands": [
+   "npm install",
+   "npm run start",
+   "npm run build",
+   "npm run test",
+   "npm run lint",
+   "",
+   "npm install",
+   "node index.js"
+  ],
+  "indexed_files_sample": [
+   "AGENTS.md",
+   "CHANGELOG.md",
+   "CODE_OF_CONDUCT.md",
+   "COLLABORATOR_GUIDE.md",
+   "CONTRIBUTING.md",
+   "CONTRIBUTORS.md",
+   "ECOSYSTEM.md",
+   "MIGRATION_GUIDE.md"
+  ],
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer_head": "Commands detected from this repository's manifests:\n\n[repository root]\n- Install (node): `npm install`  |  npm detected from package-lock.json\n- Run locally: `npm run start`  |  scripts.start = \"node ./sandbox/server.js\"\n- Build: `npm run build`  |  scripts.build = \"gulp clear && cross-env NODE_ENV="
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `lib/core/InterceptorManager.js` file, specifically the `use` function. This function is the primary method for adding interceptors to the Axios instance, allowing developers to modify requests a"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe core logic of this project is primarily contained within the `lib/core` directory. This directory houses modules that are essential for the core functionality of axios, such as managing requests, interceptors, and handling configuration.\n\n### Key parts\nThe core logic is divided in"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `README.md`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+   },
+   "connected_run": {
+    "score": 90,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: Clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the repository was cloned:"
+   }
+  },
+  "repo_score": 98.3
+ },
+ {
+  "n": 8,
+  "repo": "expressjs/express",
+  "blurb": "JS web framework",
+  "url": "https://github.com/expressjs/express",
+  "project_id": "gh-99b4b0995eba4d26bdb210b3962da891",
+  "import_seconds": 5.1,
+  "analysis": {
+   "files": 166,
+   "functions": 121,
+   "languages": [
+    "JavaScript",
+    "HTML",
+    "YAML",
+    "Markdown",
+    "CSS",
+    "JSON"
+   ]
+  },
+  "index_seconds": 3.6,
+  "synthlm_stats": {
+   "files": 154,
+   "symbols": 129,
+   "calls": 11832,
+   "index_tokens": 52765
+  },
+  "runbook_commands": [
+   "npm install",
+   "node index.js",
+   "npm run test",
+   "npm run lint"
+  ],
+  "indexed_files_sample": [
+   "History.md",
+   "Readme.md",
+   "index.js",
+   "examples/README.md",
+   "examples/auth/index.js",
+   "examples/content-negotiation/db.js",
+   "examples/content-negotiation/index.js",
+   "examples/content-negotiation/users.js"
+  ],
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer_head": "Commands detected from this repository's manifests:\n\n- Install (node): `npm install`  |  npm detected from package.json (no lockfile)\n- Run locally: `node index.js`  |  no dev/start script found\n- Test: `npm run test`  |  scripts.test = \"mocha --require test/support/env --reporter spec --check-leaks"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `index.js` file located in the `examples/mvc/controllers/main` directory. This file exports a function that redirects to the `/users` route.\n\n### Key parts\n\n- **File Path**: `examples/mvc/control"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe project appears to be an Express.js application, a web framework for Node.js, designed to handle various HTTP requests and responses. It includes examples and documentation for different functionalities such as authentication, content negotiation, and routing.\n\n### Key parts\nThe c"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `examples/mvc/controllers/main/index.js`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no mention of a database."
+   },
+   "connected_run": {
+    "score": 90,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: Clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the repository was cloned:"
+   }
+  },
+  "repo_score": 98.3
+ },
+ {
+  "n": 9,
+  "repo": "gorilla/mux",
+  "blurb": "Go router",
+  "url": "https://github.com/gorilla/mux",
+  "project_id": "gh-40a275cbc94244b89e49f514116cdc04",
+  "import_seconds": 1.2,
+  "analysis": {
+   "files": 23,
+   "functions": 0,
+   "languages": [
+    "Go",
+    "YAML",
+    "Markdown",
+    "Configuration"
+   ]
+  },
+  "index_seconds": 0.4,
+  "synthlm_stats": {
+   "files": 18,
+   "symbols": 250,
+   "calls": 0,
+   "index_tokens": 46232
+  },
+  "runbook_commands": [
+   "go build ./..."
+  ],
+  "indexed_files_sample": [
+   "README.md",
+   "bench_test.go",
+   "doc.go",
+   "example_authentication_middleware_test.go",
+   "example_cors_method_middleware_test.go",
+   "example_route_test.go",
+   "example_route_vars_test.go",
+   "middleware.go"
+  ],
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer_head": "Commands detected from this repository's manifests:\n\n- Build: `go build ./...`  |  go.mod present"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "# Handoff â€” gh-40a275cbc94244b89e49f514116cdc04\nGenerated 2026-12-12 12:30 by synthLM (read-only).\n\n## Snapshot\n- Path: `/app/data/repos/gh-40a275cbc94244b89e49f514116cdc04`\n- Files indexed: 18 Â· symbols: 250 Â· call edges: 0 Â· lines: 8357\n- Languages: go (17), markdown (1)\n- Indexed at: 2026-12"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe project appears to be a web application framework written in Go, utilizing the Gorilla Mux router and middleware for handling HTTP requests. The core logic is primarily contained within the `route.go` and `middleware.go` files.\n\n### Key parts\n- **route.go**: Contains the `Route` s"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `README.md`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the project is clon"
+   }
+  },
+  "repo_score": 93.3
+ },
+ {
+  "n": 10,
+  "repo": "spf13/cobra",
+  "blurb": "Go CLI framework",
+  "url": "https://github.com/spf13/cobra",
+  "project_id": "gh-bdade1769c0141ad90a0a3a6f268c5ef",
+  "import_seconds": 1.4,
+  "analysis": {
+   "files": 59,
+   "functions": 0,
+   "languages": [
+    "Go",
+    "Markdown",
+    "YAML",
+    "Configuration"
+   ]
+  },
+  "index_seconds": 0.9,
+  "synthlm_stats": {
+   "files": 53,
+   "symbols": 607,
+   "calls": 0,
+   "index_tokens": 113667
+  },
+  "runbook_commands": [
+   "go build ./..."
+  ],
+  "indexed_files_sample": [
+   "CONDUCT.md",
+   "CONTRIBUTING.md",
+   "README.md",
+   "SECURITY.md",
+   "active_help.go",
+   "active_help_test.go",
+   "args.go",
+   "args_test.go"
+  ],
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer_head": "Commands detected from this repository's manifests:\n\n- Build: `go build ./...`  |  go.mod present"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `main.go` file located at `site/content/user_guide.md:1`. The `main.go` file serves as the starting point for the application, where the `rootCmd.Execute()` function is called. This function init"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "## Core Logic Files\n\n### `command.go`\n- **Function `ContainsGroup`:** This function checks if a command belongs to a specific group. It iterates over the `commandgroups` slice and returns `true` if the group ID matches any group in the slice. This is crucial for organizing and managing commands with"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `cobra_test.go`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `assertNoErr`, `TestAddTemplateFunctions`, `TestLevenshteinDistance`, `TestStringInSlice`, `TestRpad`, `TestDeadcodeElimination`, `main`"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the repository was "
+   }
+  },
+  "repo_score": 93.3
+ },
+ {
+  "n": 11,
+  "repo": "antirez/linenoise",
+  "blurb": "C tiny line-editing library",
+  "url": "https://github.com/antirez/linenoise",
+  "project_id": "gh-5d0f9665e0fe4d22ab4c123ba971c10b",
+  "import_seconds": 0.7,
+  "analysis": {
+   "files": 3,
+   "functions": 0,
+   "languages": [
+    "C"
+   ]
+  },
+  "index_seconds": 0.2,
+  "synthlm_stats": {
+   "files": 4,
+   "symbols": 0,
+   "calls": 0,
+   "index_tokens": 2222
+  },
+  "runbook_commands": [],
+  "indexed_files_sample": [
+   "example.c",
+   "linenoise-test.c",
+   "linenoise.c",
+   "linenoise.h"
+  ],
+  "battery": {
+   "run": {
+    "score": 20,
+    "mode": "model",
+    "grounded": true,
+    "answer_head": "NOT_IN_CONTEXT"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `linenoise-test.c` file. This file implements a minimal VT100 terminal emulator that parses escape sequences, a test harness that runs `linenoise` via pipes, visual rendering so the user can watc"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe project appears to be a command-line interface (CLI) tool that utilizes the `linenoise` library for input handling. The core logic of the project is implemented in two files: `linenoise-test.c` and `example.c`.\n\n### Key parts\n- **`linenoise-test.c`**: This file contains the implem"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `example.c`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository:**\n   First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory:**\n   Change into the directory where t"
+   }
+  },
+  "repo_score": 80.0
+ },
+ {
+  "n": 12,
+  "repo": "jarro2783/cxxopts",
+  "blurb": "C++ header-only options parser",
+  "url": "https://github.com/jarro2783/cxxopts",
+  "project_id": "gh-848197df87b447f185da9246573a3de9",
+  "import_seconds": 1.1,
+  "analysis": {
+   "files": 11,
+   "functions": 1,
+   "languages": [
+    "C++",
+    "Markdown",
+    "Python"
+   ]
+  },
+  "index_seconds": 0.6,
+  "synthlm_stats": {
+   "files": 11,
+   "symbols": 1,
+   "calls": 7,
+   "index_tokens": 7028
+  },
+  "runbook_commands": [],
+  "indexed_files_sample": [
+   "CHANGELOG.md",
+   "README.md",
+   "include/cxxopts.hpp",
+   "meson/version.py",
+   "src/example.cpp",
+   "test/fuzz.cpp",
+   "test/link_a.cpp",
+   "test/link_b.cpp"
+  ],
+  "battery": {
+   "run": {
+    "score": 20,
+    "mode": "model",
+    "grounded": true,
+    "answer_head": "NOT_IN_CONTEXT"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `meson/version.py` file, specifically the `main` function located at line 26. This function is responsible for parsing the `cxxopts.hpp` header file to extract the version information and print i"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "## Snapshot\n- Path: `/app/data/repos/gh-848197df87b447f185da9246573a3de9`\n- Files indexed: 11 · symbols: 1 · call edges: 7 · lines: 6402\n- Languages: cpp (8), markdown (2), python (1)\n- Indexed at: 2026-12-12T12:31:31\n\n## Stack and commands (verified from manifests)\n- No manifest found; ask the user"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `test/main.cpp`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory of the cloned repository:"
+   }
+  },
+  "repo_score": 80.0
+ },
+ {
+  "n": 13,
+  "repo": "google/gson",
+  "blurb": "Java JSON library",
+  "url": "https://github.com/google/gson",
+  "project_id": "gh-6da33ae4793d47878085305c08a3750f",
+  "import_seconds": 35.7,
+  "analysis": {
+   "files": 304,
+   "functions": 0,
+   "languages": [
+    "Java",
+    "Markdown",
+    "YAML",
+    "XML",
+    "JSON"
+   ]
+  },
+  "index_seconds": 8.2,
+  "synthlm_stats": {
+   "files": 284,
+   "symbols": 5626,
+   "calls": 0,
+   "index_tokens": 1061078
+  },
+  "runbook_commands": [
+   "mvn -q -DskipTests package",
+   "mvn -q -DskipTests package",
+   "mvn -q -DskipTests package",
+   "mvn -q -DskipTests package",
+   "mvn -q -DskipTests package",
+   "mvn -q -DskipTests package",
+   "mvn -q -DskipTests package",
+   "mvn -q -DskipTests package"
+  ],
+  "indexed_files_sample": [
+   "CHANGELOG.md",
+   "GsonDesignDocument.md",
+   "README.md",
+   "ReleaseProcess.md",
+   "Troubleshooting.md",
+   "UserGuide.md",
+   "extras/README.md",
+   "extras/src/main/java/com/google/gson/extras/examples/rawcollections/RawCollectionsExample.java"
+  ],
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer_head": "Commands detected from this repository's manifests:\n\n[repository root]\n- Build: `mvn -q -DskipTests package`  |  Maven project\n[extras/]\n- Build: `mvn -q -DskipTests package`  |  Maven project\n[gson/]\n- Build: `mvn -q -DskipTests package`  |  Maven project\n[metrics/]\n- Build: `mvn -q -DskipTests pac"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `Gson` class located in the `com.google.gson` package. The `Gson` class is responsible for converting Java objects into their JSON representation and vice versa. It is thread-safe and can handle "
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe project appears to be a Java-based library for JSON serialization and deserialization, known as Gson. It is designed to handle various data types and provide a flexible way to convert between JSON and Java objects.\n\n### Key parts\nThe key parts of the project include:\n- **Gson**: T"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `ParseBenchmark`, `Document`, `TWEETS`, `Document`, `Api`, `newParser`, `newParser`, `newParser`, `newParser`, "
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no mention of a database."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the rep"
+   }
+  },
+  "repo_score": 93.3
+ },
+ {
+  "n": 14,
+  "repo": "serde-rs/json",
+  "blurb": "Rust JSON library",
+  "url": "https://github.com/serde-rs/json",
+  "project_id": "gh-d88c4b7bfc544262bd1d45aeee43555e",
+  "import_seconds": 1.8,
+  "analysis": {
+   "files": 79,
+   "functions": 0,
+   "languages": [
+    "Rust",
+    "TOML",
+    "Markdown",
+    "YAML"
+   ]
+  },
+  "index_seconds": 1.3,
+  "synthlm_stats": {
+   "files": 75,
+   "symbols": 1406,
+   "calls": 0,
+   "index_tokens": 223292
+  },
+  "runbook_commands": [],
+  "indexed_files_sample": [
+   "CONTRIBUTING.md",
+   "README.md",
+   "build.rs",
+   "fuzz/fuzz_targets/from_slice.rs",
+   "src/de.rs",
+   "src/error.rs",
+   "src/iter.rs",
+   "src/lib.rs"
+  ],
+  "battery": {
+   "run": {
+    "score": 20,
+    "mode": "model",
+    "grounded": true,
+    "answer_head": "NOT_IN_CONTEXT"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `README.md` file located at `path: /app/data/repos/gh-d88c4b7bfc544262bd1d45aeee43555e`. This file serves as the project's documentation and provides information about the project's purpose, depe"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe project appears to be a Rust library designed for deserialization and parsing of data. It is a no-std implementation, meaning it does not rely on the standard library (`std`).\n\n### Key parts\n- **`src/io/mod.rs`**: This file contains the core logic of the project. It provides a tin"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `tests/ui/unexpected_after_map_entry.rs`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `main`"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the pro"
+   }
+  },
+  "repo_score": 80.0
+ },
+ {
+  "n": 15,
+  "repo": "json5/json5",
+  "blurb": "JS JSON5 parser",
+  "url": "https://github.com/json5/json5",
+  "project_id": "gh-079e39266ccb41bca3de843899ba0d17",
+  "import_seconds": 0.9,
+  "analysis": {
+   "files": 0,
+   "functions": 0,
+   "languages": []
+  },
+  "index_seconds": 0.6,
+  "synthlm_stats": {
+   "files": 20,
+   "symbols": 66,
+   "calls": 1131,
+   "index_tokens": 23445
+  },
+  "runbook_commands": [
+   "npm install",
+   "node index.js",
+   "npm run test",
+   "npm run lint"
+  ],
+  "indexed_files_sample": [
+   "CHANGELOG.md",
+   "CONTRIBUTING.md",
+   "LICENSE.md",
+   "README.md",
+   "SECURITY.md",
+   "eslint.config.mjs",
+   "benchmark/run.mjs",
+   "lib/cli.js"
+  ],
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer_head": "Commands detected from this repository's manifests:\n\n- Install (node): `npm install`  |  npm detected from package-lock.json\n- Run locally: `node index.js`  |  no dev/start script found\n- Test: `npm run test`  |  scripts.test = \"node --test --experimental-test-coverage --test-coverage-include='lib/*"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `lib/cli.js` file. This file is the main script that handles command-line interactions for the JSON5 parser. It is responsible for parsing command-line arguments and invoking the appropriate func"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "### What it is\nThe project appears to be a JavaScript library for parsing and stringifying JSON5, a supersetation of JSON that allows for more flexible syntax, such as unquoted property names and trailing commas.\n\n### Key parts\nThe core logic of the project is primarily contained within the `lib/par"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `benchmark/run.mjs`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+   },
+   "connected_run": {
+    "score": 90,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using Git. You can do this by running the following command in your terminal:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Dir"
+   }
+  },
+  "repo_score": 98.3
+ },
+ {
+  "n": 16,
+  "repo": "rupa/z",
+  "blurb": "shell directory jumper",
+  "url": "https://github.com/rupa/z",
+  "project_id": "gh-80388f7848f0456c950a2d0acc07356f",
+  "import_seconds": 0.6,
+  "analysis": {
+   "files": 1,
+   "functions": 0,
+   "languages": [
+    "Shell"
+   ]
+  },
+  "index_seconds": 0.1,
+  "synthlm_stats": {
+   "files": 1,
+   "symbols": 0,
+   "calls": 0,
+   "index_tokens": 539
+  },
+  "runbook_commands": [],
+  "indexed_files_sample": [
+   "z.sh"
+  ],
+  "battery": {
+   "run": {
+    "score": 20,
+    "mode": "model",
+    "grounded": true,
+    "answer_head": "NOT_IN_CONTEXT"
+   },
+   "entry_point": {
+    "score": 70,
+    "answer_head": "NOT_IN_CONTEXT. None of `entry`, `point`, `cite` appears anywhere in this repository, so there is nothing to cite. Files that are indexed include `z.sh`. If you meant another name, ask about that file or symbol directly."
+   },
+   "core_logic": {
+    "score": 70,
+    "answer_head": "NOT_IN_CONTEXT. None of `contain`, `core`, `logic`, `each` appears anywhere in this repository, so there is nothing to cite. Files that are indexed include `z.sh`. If you meant another name, ask about that file or symbol directly."
+   },
+   "impact": {
+    "score": 30,
+    "mode": "model",
+    "answer_head": "NOT_IN_CONTEXT. The context has no entry point."
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. No indexed file matches that closely enough to cite."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the pro"
+   }
+  },
+  "repo_score": 58.3
+ },
+ {
+  "n": 17,
+  "repo": "SwiftyJSON/SwiftyJSON",
+  "blurb": "Swift JSON library",
+  "url": "https://github.com/SwiftyJSON/SwiftyJSON",
+  "project_id": "gh-2d391befbb0049919c134b34312db5c9",
+  "import_seconds": 1.4,
+  "analysis": {
+   "files": 33,
+   "functions": 0,
+   "languages": [
+    "Swift",
+    "JSON",
+    "YAML",
+    "Markdown"
+   ]
+  },
+  "index_seconds": 0.6,
+  "synthlm_stats": {
+   "files": 3,
+   "symbols": 0,
+   "calls": 0,
+   "index_tokens": 8115
+  },
+  "runbook_commands": [],
+  "indexed_files_sample": [
+   "CHANGELOG.md",
+   "README.md",
+   "Source/SwiftyJSON/SwiftyJSON.h"
+  ],
+  "battery": {
+   "run": {
+    "score": 20,
+    "mode": "model",
+    "grounded": true,
+    "answer_head": "NOT_IN_CONTEXT"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `README.md` file, which serves as the high-level overview of the project. It provides a brief description of SwiftyJSON, its features, and how to integrate it into a Swift project. The `CHANGELOG"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer_head": "## What it is\nThe project appears to be a repository that handles JSON data merging operations. It includes a `README.md` file that provides documentation on how to merge JSON objects.\n\n## Key parts\n- **README.md**: Contains detailed documentation on JSON merging operations, including examples and s"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer_head": "Changing `README.md`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "refusal": {
+    "score": 100,
+    "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: \n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: \n   ```bash\n   cd <repository_name>\n   ```\n\n3. **Install Dependencies**: \n   ```bash\n   pip install -r requirements.txt\n   ```\n\n4"
+   }
+  },
+  "repo_score": 80.0
+ }
+]

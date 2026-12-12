@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 DEMO_FILES = {
-    "README.md": """# FinPulse Payment & Ledger Service (Demo Codebase)
+    "README.md": """# FinPulse Payment & Ledger Service (Presentation Codebase)
 
 A modular payment processing, fraud screening, and double-entry ledger backend used as the live demonstration repository for the Codebase Intelligence Platform.
 

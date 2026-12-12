@@ -383,3 +383,213 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Interior glassmorphism — dashboard only (landing keeps its solid material).
+   Same clavicule palette: translucent gold/violet-tinted glass, blur, inner
+   highlight. Every interior button gets a sheen layered over its existing
+   colour so active/selected states stay distinguishable. */
+.cv-interior button {
+  background-image: linear-gradient(145deg, rgba(243, 237, 225, 0.14), rgba(243, 237, 225, 0.03) 55%, rgba(0, 0, 0, 0.16));
+  backdrop-filter: blur(12px) saturate(1.35);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.16);
+}
+
+.cv-interior .cv-card {
+  background: linear-gradient(155deg, rgba(243, 237, 225, 0.07), rgba(17, 16, 24, 0.44) 55%, rgba(25, 21, 33, 0.55));
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.09), 0 18px 48px rgba(0, 0, 0, 0.42);
+}
+
+.cv-interior .cv-panel {
+  background: linear-gradient(155deg, rgba(243, 237, 225, 0.05), rgba(17, 16, 24, 0.48));
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.08), 0 10px 30px rgba(0, 0, 0, 0.32);
+}
+
+.cv-interior .cv-button-primary {
+  background: linear-gradient(135deg, rgba(233, 180, 94, 0.88), rgba(184, 137, 74, 0.78));
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.45), 0 10px 28px rgba(184, 137, 56, 0.28);
+}
+
+.cv-interior .cv-button-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(243, 210, 143, 0.95), rgba(201, 154, 73, 0.88));
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.5), 0 14px 36px rgba(184, 137, 56, 0.38);
+}
+
+.cv-interior .cv-button-secondary {
+  border-color: rgba(233, 180, 94, 0.22);
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.09), rgba(161, 119, 255, 0.07) 60%, rgba(17, 16, 24, 0.35));
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.14), 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+.cv-interior .cv-button-secondary:hover:not(:disabled) {
+  border-color: rgba(161, 119, 255, 0.55);
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.14), rgba(161, 119, 255, 0.12) 60%, rgba(17, 16, 24, 0.45));
+}
+
+.cv-interior .cv-icon-button {
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.08), rgba(17, 16, 24, 0.38));
+  backdrop-filter: blur(12px) saturate(1.35);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.13), 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.cv-interior .cv-icon-button:hover {
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.14), rgba(233, 180, 94, 0.10) 60%, rgba(17, 16, 24, 0.5));
+}
+
+.cv-interior .cv-tabs {
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.06), rgba(17, 16, 24, 0.5));
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.1), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.cv-interior .cv-tab.is-active {
+  background: linear-gradient(145deg, rgba(233, 180, 94, 0.2), rgba(161, 119, 255, 0.1));
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.18), 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.cv-interior .cv-input {
+  background: rgba(5, 5, 6, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cv-interior .cv-badge {
+  background: rgba(233, 180, 94, 0.06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cv-interior button:focus-visible,
+.cv-interior a:focus-visible,
+.cv-interior input:focus-visible,
+.cv-interior select:focus-visible,
+.cv-interior textarea:focus-visible {
+  outline: 2px solid var(--cv-gold);
+  outline-offset: 2px;
+}
+
+/* Landing glass + shine — same palette, luminous material over the fixed owl. */
+.cv-landing .cv-button {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+
+.cv-landing .cv-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+  transform: translateX(-170%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+
+.cv-landing .cv-button:hover::after {
+  transform: translateX(170%);
+}
+
+.cv-landing .cv-button-primary {
+  background: linear-gradient(135deg, rgba(233, 180, 94, 0.9), rgba(184, 137, 74, 0.82));
+  animation: cv-glow-pulse 3.2s ease-in-out infinite alternate;
+}
+
+.cv-landing .cv-button-primary::after {
+  animation: cv-shine-sweep 3.6s ease-in-out infinite;
+}
+
+@keyframes cv-shine-sweep {
+  0%, 55% { transform: translateX(-170%); }
+  85%, 100% { transform: translateX(170%); }
+}
+
+@keyframes cv-glow-pulse {
+  from {
+    box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.5), 0 0 18px rgba(233, 180, 94, 0.3),
+      0 10px 28px rgba(184, 137, 56, 0.25);
+  }
+  to {
+    box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.55), 0 0 36px rgba(233, 180, 94, 0.5),
+      0 14px 42px rgba(184, 137, 56, 0.42);
+  }
+}
+
+.cv-landing .cv-button-secondary {
+  border-color: rgba(243, 237, 225, 0.2);
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.10), rgba(161, 119, 255, 0.08) 60%, rgba(17, 16, 24, 0.4));
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.16), 0 0 16px rgba(161, 119, 255, 0.14),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.cv-landing .cv-button-secondary:hover:not(:disabled) {
+  border-color: rgba(161, 119, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.2), 0 0 26px rgba(161, 119, 255, 0.3),
+    0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.cv-landing .cv-card {
+  background: linear-gradient(155deg, rgba(243, 237, 225, 0.065), rgba(17, 16, 24, 0.5) 55%, rgba(25, 21, 33, 0.58));
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.1), 0 24px 60px rgba(0, 0, 0, 0.45);
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+
+.cv-landing .cv-card:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.13), 0 0 32px rgba(161, 119, 255, 0.12),
+    0 30px 70px rgba(0, 0, 0, 0.5);
+}
+
+.cv-landing .cv-badge {
+  background: rgba(233, 180, 94, 0.07);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cv-landing .cv-button:focus-visible,
+.cv-landing a:focus-visible {
+  outline: 2px solid var(--cv-gold);
+  outline-offset: 2px;
+}
+
+/* Graph build-up: nodes materialize in BFS order, then edges connect. */
+@keyframes cv-node-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cv-edge-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cv-graph-node-reveal {
+  animation: cv-node-in 0.65s cubic-bezier(0.22, 0.8, 0.36, 1) backwards;
+}
+
+.cv-graph-edge-reveal {
+  animation: cv-edge-in 0.45s ease backwards;
+}
+
+/* Scroll hint entrance: slides in from off-frame top-left, then rests.
+   Backwards fill only, so JS inline opacity (scroll fade) takes over after. */
+@keyframes cv-hint-in {
+  from { opacity: 0; transform: translate(-36px, -36px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+
+.cv-scroll-hint-in {
+  animation: cv-hint-in 1.1s cubic-bezier(0.22, 0.8, 0.36, 1) 0.35s backwards;
+}

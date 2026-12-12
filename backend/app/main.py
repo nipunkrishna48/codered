@@ -20,8 +20,6 @@ from app.database import (
     upsert_project,
 )
 from app.models.schemas import (
-    ChatRequest,
-    ChatResponse,
     FileContentResponse,
     GitHubImportRequest,
     GraphNode,
@@ -34,13 +32,13 @@ from app.services.unified import analyze_workspace
 from app.services.workspace import approved_workspace, read_project_file
 from app.services.demo_repo import materialize_demo_repo
 from app.services.extractor import ExtractionError, download_github_repo, safe_extract_zip_bytes
-from app.services.tutor import answer_codebase_question
+from app.synthlm.router import router as synthlm_router
 from app.ws import ws_manager
 
 app = FastAPI(
     title="Codebase Intelligence & Visualisation Platform API",
     version="1.0.0",
-    description="Team Eternals — Static AST, Dependency, Call Graph, Impact & AI Tutor Engine",
+    description="Team Eternals — Static AST, Dependency, Call Graph, Impact & SynthLM Engine",
 )
 
 app.add_middleware(
@@ -50,6 +48,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(synthlm_router)
 
 
 @app.on_event("startup")
@@ -109,7 +109,7 @@ def get_single_project(project_id: str) -> Dict[str, Any]:
 @app.post("/api/projects/demo", response_model=ProjectResponse)
 async def create_and_analyze_demo() -> Dict[str, Any]:
     project_id = f"demo-{uuid.uuid4().hex}"
-    project_name = "FinPulse Payment & Ledger (Demo)"
+    project_name = "FinPulse Payment & Ledger (Presentation)"
     root_path = REPOS_DIR / project_id
     now = _now_iso()
 
@@ -362,22 +362,6 @@ def get_project_impact(project_id: str, node_id: str = Query(..., min_length=1))
         return compute_impact_analysis(blob["graph"], node_id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
-
-
-@app.post("/api/projects/{project_id}/chat", response_model=ChatResponse)
-async def chat_with_codebase(project_id: str, payload: ChatRequest) -> ChatResponse:
-    proj = get_project(project_id)
-    if not proj:
-        raise HTTPException(status_code=404, detail="Project not found.")
-    blob = _require_analysis(project_id)
-    history = [{"role": m.role, "content": m.content} for m in payload.history]
-    return await answer_codebase_question(
-        question=payload.question,
-        root_path=Path(proj["root_path"]),
-        analysis_blob=blob,
-        history=history,
-        focus_node_id=payload.focus_node_id,
-    )
 
 
 @app.websocket("/ws/projects/{project_id}")

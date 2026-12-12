@@ -9,7 +9,7 @@ from typing import Literal
 from .contracts import Diagnostic, FileRecord, ParseStatus, Record, SourceReference
 from .scanner import ScannedFile
 from .source import SourceBytes
-from .syntax import PythonAST, Syntax, SyntaxBackend, TreeSitter, issue
+from .syntax import CobolRegex, PythonAST, Syntax, SyntaxBackend, TreeSitter, issue
 
 
 class ParserInfo(Record, frozen=True):
@@ -59,6 +59,7 @@ class ParserRegistry:
     def core(cls) -> "ParserRegistry":
         registry = cls()
         registry.register("Python", "python", "python_ast", PythonAST, recovery="tree_sitter")
+        registry.register("COBOL", "cobol", "cobol_regex", CobolRegex)
         for language, variant, module, factory in (
             ("Python", "python", "tree_sitter_python", "language"),
             ("JavaScript", "javascript", "tree_sitter_javascript", "language"),

@@ -4,13 +4,11 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
-  FileArchive,
   FolderGit2,
   Github,
   Loader2,
   Play,
   ShieldCheck,
-  UploadCloud,
 } from "lucide-react";
 import { api } from "../api/client";
 import type { Project } from "../types/api";
@@ -126,7 +124,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({
   const stageIdx = PIPELINE_STEPS.findIndex((s) => s.key === activeStage);
 
   return (
-    <div className="cv-app relative flex min-h-screen flex-col overflow-hidden">
+    <div className="cv-app cv-landing relative flex min-h-screen flex-col overflow-hidden">
       <div aria-hidden="true" className="cv-ambient-grid pointer-events-none absolute inset-x-0 top-0 h-96 opacity-40" />
       <header className="relative z-10 border-b border-clavicule-line/70 bg-clavicule-void/85">
         <div className="mx-auto flex min-h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
@@ -148,7 +146,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({
             className="cv-button cv-button-secondary min-h-10 px-3 text-[11px] sm:px-4 sm:text-xs"
           >
             <Play className="h-3.5 w-3.5 text-clavicule-gold" />
-            <span>{isLoadingDemo ? "Opening demo..." : "Try demo project"}</span>
+            <span>{isLoadingDemo ? "Opening presentation..." : "Presentation mode"}</span>
           </button>
         </div>
       </header>
@@ -176,7 +174,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({
             }}
             className={`cv-tab inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-medium ${tab === "zip" ? "is-active" : ""}`}
           >
-            <FileArchive className="w-3.5 h-3.5" />
+            <img src={`${import.meta.env.BASE_URL}icons/icon-zip-archive.png`} alt="" aria-hidden="true" draggable={false} className="h-6 w-6 object-contain" />
             ZIP archive
           </button>
           <button
@@ -189,7 +187,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({
             }}
             className={`cv-tab inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-medium ${tab === "github" ? "is-active" : ""}`}
           >
-            <Github className="w-3.5 h-3.5" />
+            <img src={`${import.meta.env.BASE_URL}icons/icon-public-github.png`} alt="" aria-hidden="true" draggable={false} className="h-6 w-6 object-contain" />
             Public GitHub
           </button>
         </div>
@@ -232,9 +230,13 @@ export const UploadPage: React.FC<UploadPageProps> = ({
                   className="hidden"
                   onChange={(e) => handleFilePick(e.target.files?.[0])}
                 />
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-clavicule-gold/25 bg-clavicule-gold/5">
-                  <UploadCloud className="h-6 w-6 text-clavicule-gold" strokeWidth={1.6} />
-                </div>
+                <img
+                  src={`${import.meta.env.BASE_URL}icons/icon-zip-archive.png`}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="mx-auto mb-4 h-24 w-24 object-contain"
+                />
                 {selectedFile ? (
                   <div>
                     <div className="break-all text-sm font-medium text-clavicule-ivory">{selectedFile.name}</div>

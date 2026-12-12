@@ -1,0 +1,74 @@
+{
+ "n": 4,
+ "repo": "pallets/click",
+ "blurb": "Python CLI framework",
+ "url": "https://github.com/pallets/click",
+ "project_id": "gh-d9222ffbbd4e4d44a1ee487ca7e8a9ef",
+ "import_seconds": 13.8,
+ "analysis": {
+  "files": 156,
+  "functions": 1465,
+  "languages": [
+   "Python",
+   "Markdown",
+   "TOML",
+   "YAML",
+   "JSON",
+   "Shell"
+  ]
+ },
+ "index_seconds": 2.6,
+ "synthlm_stats": {
+  "files": 126,
+  "symbols": 2107,
+  "calls": 7291,
+  "index_tokens": 333284
+ },
+ "runbook_commands": [
+  "pip install -e .",
+  "pytest -q",
+  "pip install -e ."
+ ],
+ "indexed_files_sample": [
+  "CHANGES.md",
+  "README.md",
+  "docs/advanced.md",
+  "docs/api.md",
+  "docs/arguments.md",
+  "docs/changes.md",
+  "docs/click-concepts.md",
+  "docs/command-line-reference.md"
+ ],
+ "battery": {
+  "run": {
+   "score": 100,
+   "mode": "deterministic",
+   "grounded": true,
+   "answer_head": "Commands detected from this repository's manifests:\n\n[repository root]\n- Install (python): `pip install -e .`  |  pyproject.toml present\n- Test: `pytest -q`  |  tests directory present\n[examples/aliases/]\n- Install (python): `pip install -e .`  |  pyproject.toml present\n- Env keys: APP_DEBUG, LESS, "
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `__main__.py` file located in the package directory. This file is essential for launching the application, as it contains the main function that Click uses to execute the command line interface.\n"
+  },
+  "core_logic": {
+   "score": 90,
+   "answer_head": "### What it is\nThe project appears to be a command-line tool for image processing, likely using the `click` library for building command-line interfaces. The core logic of the project is encapsulated within the `imagepipe.py` file, which contains functions for processing images.\n\n### Key parts\n- **`"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `docs/standalone-apps-briefcase.md`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no mention of a database."
+  },
+  "connected_run": {
+   "score": 90,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository:**\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory:**\n   ```bash\n   cd <repository_name>\n   ```\n\n3. **Install Dependencies:**\n   ```bash\n   pip install -e .\n   ```\n\n4. **Set Up Environ"
+  }
+ },
+ "repo_score": 96.7
+}

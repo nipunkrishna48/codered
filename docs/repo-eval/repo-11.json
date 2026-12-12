@@ -1,0 +1,61 @@
+{
+ "n": 11,
+ "repo": "antirez/linenoise",
+ "blurb": "C tiny line-editing library",
+ "url": "https://github.com/antirez/linenoise",
+ "project_id": "gh-5d0f9665e0fe4d22ab4c123ba971c10b",
+ "import_seconds": 0.7,
+ "analysis": {
+  "files": 3,
+  "functions": 0,
+  "languages": [
+   "C"
+  ]
+ },
+ "index_seconds": 0.2,
+ "synthlm_stats": {
+  "files": 4,
+  "symbols": 0,
+  "calls": 0,
+  "index_tokens": 2222
+ },
+ "runbook_commands": [],
+ "indexed_files_sample": [
+  "example.c",
+  "linenoise-test.c",
+  "linenoise.c",
+  "linenoise.h"
+ ],
+ "battery": {
+  "run": {
+   "score": 20,
+   "mode": "model",
+   "grounded": true,
+   "answer_head": "NOT_IN_CONTEXT"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `linenoise-test.c` file. This file implements a minimal VT100 terminal emulator that parses escape sequences, a test harness that runs `linenoise` via pipes, visual rendering so the user can watc"
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "### What it is\nThe project appears to be a command-line interface (CLI) tool that utilizes the `linenoise` library for input handling. The core logic of the project is implemented in two files: `linenoise-test.c` and `example.c`.\n\n### Key parts\n- **`linenoise-test.c`**: This file contains the implem"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `example.c`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository:**\n   First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory:**\n   Change into the directory where t"
+  }
+ },
+ "repo_score": 80.0
+}

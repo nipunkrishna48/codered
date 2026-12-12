@@ -1,0 +1,337 @@
+[
+ {
+  "repo": "meyfa/CobolCraft",
+  "url": "https://github.com/meyfa/CobolCraft",
+  "engines": {
+   "summary": {
+    "files": 276,
+    "functions": 1158,
+    "classes": 0,
+    "methods": 0,
+    "dependencies": 725,
+    "calls": 89,
+    "entry_points": 39,
+    "languages": [
+     "COBOL",
+     "YAML",
+     "Markdown",
+     "Configuration",
+     "C++",
+     "JSON"
+    ],
+    "frameworks": [],
+    "status": "partial"
+   },
+   "graph": {
+    "nodes": 2151,
+    "edges": 4257,
+    "node_types": {
+     "function": 1158,
+     "module": 717,
+     "file": 276
+    },
+    "edge_types": {
+     "CONTAINS": 1875,
+     "IMPORTS": 1568,
+     "CALLS": 89,
+     "DEPENDS_ON": 725
+    }
+   },
+   "call_graph": {
+    "nodes": 1158,
+    "edges": 89
+   },
+   "execution_flow": {
+    "total_flows": 8
+   },
+   "intelligence": {
+    "manifests": 0,
+    "frameworks": [],
+    "arch_available": true,
+    "arch_modules": 717,
+    "arch_deps": 199,
+    "coupled": 9,
+    "isolated": 603,
+    "cycles": 0,
+    "diagnostics": 0
+   },
+   "top_called_paragraph": "VARINT"
+  },
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer": "Commands detected from this repository's manifests:\n\n[codegen/]\n- Build (COBOL): `cobc -x -free codegen.cob -o codegen`  |  COBOL program CodegenMain in codegen.cob; GnuCOBOL compiler detected from source\n- Run locally: `./codegen`  |  compiled COBOL program CodegenMain\n[src/]\n- Build (COBOL): `cobc -x -free blocks.cob -o blocks`  |  COBOL program Blocks-Parse in blocks.cob; GnuCOBOL compiler detected from source\n- Run locally: `./blocks`  |  compiled COBOL program Blocks-Parse\n- Build (COBOL): `cobc -x -free callbacks.cob -o callbacks`  |  COBOL program Callbacks-Init in callbacks.cob; GnuCOB"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `src/main.cob` file, which is the main program of the CobolCraft server. The `main.cob` file contains the `Main` program, which is the entry point of the CobolCraft server. The `Main` program calls the `Server` procedure, which is responsible for starting the server and running the necessary components.\n\n### Key parts\n\n- **Main Program**: The `Main` program is the entry point of the CobolCraft server. It calls the `Server` procedure to start the server and run the necessary components.\n- **"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer": "### What it is\nThe project is a COBOL-based game server that handles Minecraft-like game logic. It includes a code generator that generates additional COBOL source code from JSON data, a C++ interface for operating system interactions, and unit tests for various components.\n\n### Key parts\n- **`src/main.cob:1`**: The entry point of the project, where the server starts and initializes the game state.\n- **`src/server.cob:1`**: Contains the server startup code and the game logic, which is responsible for handling player interactions, game state management, and network communication.\n\n### How it wo"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer": "Changing `src/main.cob`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `Main`"
+   },
+   "paragraph_impact": {
+    "score": 70,
+    "paragraph": "VARINT",
+    "mode": "deterministic",
+    "answer": "Changing `src/packets/clientbound/play/ack-block-change.cob`:\n\nCallers (5)\n- `src/packets/serverbound/play/player-action.cob:95` — `StartedDigging()` calls `SendPacket-AckBlockChange()`\n- `src/packets/serverbound/play/player-action.cob:100` — `CancelledDigging()` calls `SendPacket-AckBlockChange()`\n- `src/packets/serverbound/play/player-action.cob:109` — `FinishedDigging()` calls `SendPacket-AckBlockChange()`\n- `src/packets/serverbound/play/use-item-on.cob:82` — `RecvPacket-UseItemOn()` calls `SendPacket-AckBlockChange()`\n- `src/packets/serverbound/play/use-item.cob:47` — `RecvPacket-UseItem()"
+   },
+   "refusal": {
+    "score": 100,
+    "answer": "NOT_IN_CONTEXT. The context has no database code."
+   },
+   "connected_run": {
+    "score": 90,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: Clone the repository to your local machine using Git.\n\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the repository was cloned.\n\n   ```bash\n   cd <repository_name>\n   ```\n\n3. **Install Dependencies**: Ensure that all necessary dependencies are installed. This typically involves running a `pip install` command. Check the `requirements.txt` file for the exact dependencies.\n\n   ```bash\n   pip install -r requirements.txt\n   ```\n\n4. **Build the "
+   }
+  },
+  "project_id": "gh-c9939c3e8a314a9ab3d9783bb50ff408",
+  "synthlm": {
+   "stats": {
+    "files": 271,
+    "symbols": 2560,
+    "calls": 3133,
+    "index_tokens": 349054
+   },
+   "commands": [
+    "cobc -x -free codegen.cob -o codegen",
+    "./codegen",
+    "cobc -x -free blocks.cob -o blocks",
+    "./blocks",
+    "cobc -x -free callbacks.cob -o callbacks",
+    "./callbacks"
+   ]
+  },
+  "repo_score": 98.3
+ },
+ {
+  "repo": "jmsdnns/webbol",
+  "url": "https://github.com/jmsdnns/webbol",
+  "engines": {
+   "summary": {
+    "files": 12,
+    "functions": 21,
+    "classes": 0,
+    "methods": 0,
+    "dependencies": 10,
+    "calls": 8,
+    "entry_points": 3,
+    "languages": [
+     "COBOL",
+     "Markdown",
+     "HTML"
+    ],
+    "frameworks": [],
+    "status": "completed"
+   },
+   "graph": {
+    "nodes": 43,
+    "edges": 54,
+    "node_types": {
+     "module": 10,
+     "function": 21,
+     "file": 12
+    },
+    "edge_types": {
+     "CONTAINS": 31,
+     "CALLS": 8,
+     "IMPORTS": 5,
+     "DEPENDS_ON": 10
+    }
+   },
+   "call_graph": {
+    "nodes": 21,
+    "edges": 8
+   },
+   "execution_flow": {
+    "total_flows": 3
+   },
+   "intelligence": {
+    "manifests": 0,
+    "frameworks": [],
+    "arch_available": true,
+    "arch_modules": 10,
+    "arch_deps": 5,
+    "coupled": 0,
+    "isolated": 4,
+    "cycles": 0,
+    "diagnostics": 0
+   },
+   "top_called_paragraph": "DECODE-HEX-CHAR"
+  },
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer": "Commands detected from this repository's manifests:\n\n- Build (COBOL): `cobc -x -free file-ops.cbl -o file-ops`  |  COBOL program FILE-OPS in file-ops.cbl; GnuCOBOL compiler detected from source\n- Run locally: `./file-ops`  |  compiled COBOL program FILE-OPS\n- Build (COBOL): `cobc -x -free http-handler.cbl -o http-handler`  |  COBOL program HTTP-HANDLER in http-handler.cbl; GnuCOBOL compiler detected from source\n- Run locally: `./http-handler`  |  compiled COBOL program HTTP-HANDLER\n- Build (COBOL): `cobc -x -free mime-types.cbl -o mime-types`  |  COBOL program MIME-TYPES in mime-types.cbl; Gnu"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `webserver.cbl` file, specifically the `MAIN-LOGIC` paragraph at line 28. This paragraph contains the main logic of the COBOL web server, which initializes the socket for accepting connections, checks if the socket creation failed, and enters an infinite loop to accept and handle client connections.\n\n### Key parts\n\n- **Program**: `WEBSERVER`\n- **Paragraph**: `MAIN-LOGIC`\n- **Lines**: 28-48\n\n### How it works\n\n1. **Initialization**: The `MAIN-LOGIC` paragraph starts by displaying a welcome me"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer": "### What it is\nThe project appears to be a web server written in COBOL, designed to handle HTTP requests and manage a database. It includes three main programs: `FILE-OPS`, `HTTP-HANDLER`, and `MIME-TYPES`.\n\n### Key parts\n1. **`FILE-OPS` Program**: This program is responsible for file operations, such as listing files and directories. It uses the `PATH-UTILS` program to perform these operations.\n2. **`HTTP-HANDLER` Program**: This program handles HTTP requests and responses. It includes logic for building HTTP responses and managing database connections.\n3. **`MIME-TYPES` Program**: This progr"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer": "Changing `index.html`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+   },
+   "paragraph_impact": {
+    "score": 100,
+    "paragraph": "DECODE-HEX-CHAR",
+    "mode": "deterministic",
+    "answer": "Changing `url-decode.cbl`:\n\nCallers (1)\n- `http-handler.cbl:96` — `MAIN-LOGIC()` calls `URL-DECODE()`\n\nSymbols in the file: `URL-DECODE`, `MAIN-LOGIC`, `GOBACK`, `DECODE-HEX-CHAR`"
+   },
+   "refusal": {
+    "score": 100,
+    "answer": "NOT_IN_CONTEXT. The context has no database code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the project is cloned:\n   ```bash\n   cd <repository_name>\n   ```\n\n3. **Install Dependencies**: Ensure all necessary dependencies are installed. You can do this by running:\n   ```bash\n   pip install -r requirements.txt\n   ```\n\n4. **Set Up Environment Variables**: If the project requires any environment variables, set t"
+   }
+  },
+  "project_id": "gh-3e43885cbfc94006bd68a6acc5f14a93",
+  "synthlm": {
+   "stats": {
+    "files": 12,
+    "symbols": 27,
+    "calls": 21,
+    "index_tokens": 13768
+   },
+   "commands": [
+    "cobc -x -free file-ops.cbl -o file-ops",
+    "./file-ops",
+    "cobc -x -free http-handler.cbl -o http-handler",
+    "./http-handler",
+    "cobc -x -free mime-types.cbl -o mime-types",
+    "./mime-types"
+   ]
+  },
+  "repo_score": 93.3
+ },
+ {
+  "repo": "azac/cobol-on-wheelchair",
+  "url": "https://github.com/azac/cobol-on-wheelchair",
+  "engines": {
+   "summary": {
+    "files": 10,
+    "functions": 13,
+    "classes": 0,
+    "methods": 0,
+    "dependencies": 1,
+    "calls": 0,
+    "entry_points": 0,
+    "languages": [
+     "COBOL",
+     "Markdown",
+     "Configuration",
+     "Shell"
+    ],
+    "frameworks": [],
+    "status": "partial"
+   },
+   "graph": {
+    "nodes": 33,
+    "edges": 25,
+    "node_types": {
+     "module": 10,
+     "function": 13,
+     "file": 10
+    },
+    "edge_types": {
+     "CONTAINS": 23,
+     "IMPORTS": 1,
+     "DEPENDS_ON": 1
+    }
+   },
+   "call_graph": {
+    "nodes": 13,
+    "edges": 0
+   },
+   "execution_flow": {
+    "total_flows": 0
+   },
+   "intelligence": {
+    "manifests": 0,
+    "frameworks": [],
+    "arch_available": false,
+    "arch_modules": 10,
+    "arch_deps": 0,
+    "coupled": 0,
+    "isolated": 0,
+    "cycles": 0,
+    "diagnostics": 0
+   },
+   "top_called_paragraph": null
+  },
+  "battery": {
+   "run": {
+    "score": 100,
+    "mode": "deterministic",
+    "grounded": true,
+    "answer": "Commands detected from this repository's manifests:\n\n[repository root]\n- Build (COBOL): `cobc -x -free cow.cbl -o cow`  |  COBOL program cow in cow.cbl; GnuCOBOL compiler detected from source\n- Run locally: `./cow`  |  compiled COBOL program cow\n- Build (COBOL): `cobc -x -free cowtemplate.cbl -o cowtemplate`  |  COBOL program cowtemplate in cowtemplate.cbl; GnuCOBOL compiler detected from source\n- Run locally: `./cowtemplate`  |  compiled COBOL program cowtemplate\n[controllers/]\n- Build (COBOL): `cobc -x -free index.cbl -o index`  |  COBOL program indexweb in index.cbl; GnuCOBOL compiler detec"
+   },
+   "entry_point": {
+    "score": 100,
+    "answer": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `cow.cbl` file, specifically the line `cow.cbl:75`. This line opens the SQLite database and creates the `runs`, `personas`, and `reactions` tables. The database connection is closed at `cow.cbl:177`.\n\n### Key parts\n\n- **Database Initialization**: The `cow.cbl` file initializes the SQLite database by creating tables.\n- **Table Creation**: The `cow.cbl` file creates three tables: `runs`, `personas`, and `reactions`.\n- **Database Connection**: The `cow.cbl` file establishes a connection to the"
+   },
+   "core_logic": {
+    "score": 100,
+    "answer": "## What it is\nThe project appears to be a COBOL-based application with a web server component. It uses SQLite for database operations and has a set of controllers for handling web requests.\n\n## Key parts\n- **`cow` and `cowtemplate` programs**: These are the entry points of the application. `cow.cbl` is responsible for database operations, while `cowtemplate.cbl` is a template for the web server.\n- **`store.py`**: This file is mentioned in `cow.cbl:15-21`, indicating it is used to create database tables.\n- **`cowtemplate.cbl`**: This file is described as a template for the web server.\n\n## How i"
+   },
+   "impact": {
+    "score": 100,
+    "mode": "deterministic",
+    "answer": "Changing `cowtemplate.cbl`:\n\nCallers (3)\n- `controllers/index.cbl:19` — `indexweb()` calls `cowtemplate()`\n- `controllers/showname.cbl:31` — `showname()` calls `cowtemplate()`\n- `controllers/showsum.cbl:45` — `showsum()` calls `cowtemplate()`\n\nSymbols in the file: `cowtemplate`, `start-readfile`, `checkfilestatus`, `working-storage`, `linkage`, `start-checkfilestatus`"
+   },
+   "paragraph_impact": {
+    "score": 0,
+    "paragraph": null,
+    "answer": ""
+   },
+   "refusal": {
+    "score": 100,
+    "answer": "NOT_IN_CONTEXT. The context has no database code."
+   },
+   "connected_run": {
+    "score": 60,
+    "slm_calls": 1,
+    "grounded": false,
+    "answer": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: Clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the repository was cloned:\n   ```bash\n   cd <repository_name>\n   ```\n\n3. **Install Dependencies**: Ensure that all necessary dependencies are installed. You can do this by running:\n   ```bash\n   pip install -r requirements.txt\n   ```\n\n4. **Set Up Environment Variables**: If the project requires any environment variables, you"
+   }
+  },
+  "project_id": "gh-c7074d17308545afae0cac6c137054e0",
+  "synthlm": {
+   "stats": {
+    "files": 9,
+    "symbols": 32,
+    "calls": 12,
+    "index_tokens": 7107
+   },
+   "commands": [
+    "cobc -x -free cow.cbl -o cow",
+    "./cow",
+    "cobc -x -free cowtemplate.cbl -o cowtemplate",
+    "./cowtemplate",
+    "cobc -x -free index.cbl -o index",
+    "./index"
+   ]
+  },
+  "repo_score": 93.3
+ }
+]

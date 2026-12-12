@@ -69,6 +69,9 @@ LANGUAGE_EXTENSIONS = {
     ".rb": "Ruby",
     ".php": "PHP",
     ".swift": "Swift",
+    ".cbl": "COBOL",
+    ".cob": "COBOL",
+    ".cpy": "COBOL",
     ".kt": "Kotlin",
     ".scala": "Scala",
     ".sql": "SQL",
@@ -83,10 +86,3 @@ LANGUAGE_EXTENSIONS = {
     ".sh": "Shell",
     ".ps1": "PowerShell",
 }
-
-# Optional LLM Configuration
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-LLM_API_KEY = os.getenv("LLM_API_KEY", "").strip() or OPENAI_API_KEY
-LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini").strip()
-LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").strip()

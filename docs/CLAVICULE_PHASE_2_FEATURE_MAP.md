@@ -29,7 +29,8 @@ The app is a React SPA with in-memory screen/tab selection, not a URL router. `m
 | `frontend/src/components/ExecutionFlowView.tsx` | Renders the existing nested `ExecutionFlowResponse`, entry selection, expandable static call tree, confidence/inferred labels, and source navigation. It does not call `/workflow`. |
 | `frontend/src/components/ImpactAnalysisView.tsx` | Filters candidate nodes locally and calls `api.getImpact` when a target is selected. It auto-selects a candidate when available and renders direct/indirect/uncertain impact groups. |
 | `frontend/src/components/SourceExplorerView.tsx` | Uses the file tree loaded by the shell; calls `api.getFileContent` when a file is selected. Provides local filename filtering, read-only Monaco, symbol jumps, and line navigation. |
-| `frontend/src/components/AiTutorView.tsx` | Calls `api.chat`; renders answers, citations, facts, inferences, and source-navigation actions. This is the existing backend chat feature, not a separate SLM integration. |
+| `frontend/src/components/AiTutorView.tsx` | Calls `api.chat`; renders answers, citations, facts, inferences, and source-navigation actions. This is the existing backend chat feature; the separate local-SLM analyst lives in `SynthLMView.tsx`. |
+| `frontend/src/components/SynthLMView.tsx` | Calls `api.synthlm.*` (state, index, chat, pipeline, drive, tree, annotate, handoff, report, selftest, llm config). Renders the local read-only analyst: indexed stats, three answer modes, streamed answers, verified citation chips that open Source Explorer, repository tree with folder annotations, detected runbook commands, held-out evaluation card, self-test table, and LLM provider configuration. |
 | `frontend/src/components/SettingsView.tsx` | Informational project/parser/safety view and import action. No settings API or mutation is called. |
 | `frontend/src/components/Logo.tsx` | Static brand mark; no API call. |
 | `frontend/src/api/BackendConnectionProvider.tsx` | Calls `api.health` with a five-second timeout and polls every 30 seconds; exposes connected, connecting, disconnected, and error states. |
@@ -52,7 +53,8 @@ The app is a React SPA with in-memory screen/tab selection, not a URL router. `m
 | Workspace — Source Explorer | `SourceExplorerView` | `/files` is shell-loaded; `/files/content?path=...` on selection | Keep read-only source navigation; later connect canonical evidence to source references without treating the bundle as source text. |
 | Intelligence — Symbol Search | Currently routes to Architecture and focuses the graph’s local filter | None (local filtering only) | Wire a real search interaction to `/search`; accurately label results as ranked projected-node name/label matches. |
 | Intelligence — Project Intelligence | Disabled placeholder, explicitly says its backend data is not surfaced here | None | Wire a real view/panel to `/intelligence`; do not enable the placeholder until the request and its states are implemented. |
-| Intelligence — AI Tutor | `AiTutorView` | `POST /chat` | Preserve the existing chat API, citations, and fallback-mode disclosure. No SLM integration in this phase. |
+| Intelligence — AI Tutor | `AiTutorView` | `POST /chat` | Preserve the existing chat API, citations, and fallback-mode disclosure. |
+| Intelligence — SynthLM | `SynthLMView` | `/api/projects/{id}/synthlm/*` | Local read-only SLM analyst over the same extracted workspace: verified citations, deterministic 0-token routes, repository tree, runbook, evaluation, self-test, and a user-configurable larger LLM for Auto/Drive modes. See the Stage 3 update. |
 | System — Settings | `SettingsView` | None | Keep informational; no settings endpoint exists. |
 
 There is no project-delete, source-edit, project-settings, graph-export, or dedicated architecture endpoint in the current route set. Do not add controls implying those operations exist.
@@ -82,7 +84,7 @@ Successful HTTP routes below use FastAPI’s default 200 response unless noted. 
 | `GET /api/projects/{project_id}/files` — path only | `{tree: FileTreeNode[], file_count}`; tree nodes include name/path/type/language/size/lines/symbol count/children. | **Current:** Dashboard shell loads the tree for Source Explorer. | **Current:** shell-wide loading/error. **Proposed:** explicit empty-tree state and retry/error messaging if needed. |
 | `GET /api/projects/{project_id}/files/content?path={relative_path}` — required relative `path`, min length 1 | `FileContentResponse = {path, language, content, lines, symbols: GraphNode[]}`. Missing/unavailable path is 404; changed unified source is 409; malformed/missing query is 422. | **Current:** Source Explorer selection and symbol/line jumps call `api.getFileContent`. | **Current:** per-file loading/error and read-only editor; a changed-file 409 must be surfaced as stale-source state, not silently treated as current content. Empty content is a valid response state. |
 | `GET /api/projects/{project_id}/impact?node_id=...` — required node ID, minimum length 1 | Legacy `ImpactReport`: target, direct/indirect/uncertain `ImpactItem[]`, affected count/files, risk level, and summary. Unknown node is 404. | **Current:** Impact Analysis target selection and GraphCanvas “Impact Check” call the endpoint. | **Current:** loading, request error, selected report, empty groups, and affected-file/source links. The route has no change-type/depth/relationship query controls; adapter fixes modify and depth five. |
-| `POST /api/projects/{project_id}/chat` — JSON `{question: string (1–4000), history: [{role, content}] = [], focus_node_id?: string \| null}` | `ChatResponse = {answer, mode, model_label, citations, facts, inferences, related_node_ids}`; citations carry file/line and optional symbol/snippet. | **Current:** AI Tutor starter prompts/input/Ask; citations open source. `focus_node_id` is supported by API but current caller does not send one. | **Current:** empty prompt guidance, request loading, error banner, answer/facts/inferences/citations. Success `mode` must remain visible; backend may use `llm` or `local_fallback`. No new SLM integration is implied. |
+| `POST /api/projects/{project_id}/chat` — JSON `{question: string (1–4000), history: [{role, content}] = [], focus_node_id?: string \| null}` | `ChatResponse = {answer, mode, model_label, citations, facts, inferences, related_node_ids}`; citations carry file/line and optional symbol/snippet. | **Current:** AI Tutor starter prompts/input/Ask; citations open source. `focus_node_id` is supported by API but current caller does not send one. | **Current:** empty prompt guidance, request loading, error banner, answer/facts/inferences/citations. Success `mode` must remain visible; backend may use `llm` or `local_fallback`. The separate SynthLM routes are documented in the Stage 3 update and are not part of this chat contract. |
 | `WS /ws/projects/{project_id}` — WebSocket path only | Server sends heartbeat `{type: "heartbeat"}` every 15 seconds and analysis progress `{project_id, stage, progress, detail}`. Current pipeline stages are `analyzing`, `persisting`, `completed`, and `failed`. | **Not consumed by a component.** `projectSocket.ts` has a compatible progress shape/parser and connection states, but no consumer. | **Client helper:** connecting/connected/disconnected/error with exponential reconnect; ignores heartbeat and forwards progress. **Integration blocker:** import/demo POSTs generate the project ID server-side and await analysis before returning `ProjectResponse`; the frontend therefore cannot subscribe to this WebSocket during that same analysis using the current HTTP contract. Do not fabricate stage events or add new event types. |
 
 ### Common API errors and state implications
@@ -150,7 +152,7 @@ The `projectSocket.ts` helper is separate from `api`; repository search found no
 3. Surface Project Intelligence and the nested architecture report from `/intelligence`; distinguish missing legacy artifacts, partial analysis, absent detection, and request failure.
 4. Add selected-node traversal and workflow actions using only actual route parameters/limits. Keep traversal reachability, shortest path, workflow summary, and execution-flow tree semantically distinct.
 5. Keep existing impact endpoint constraints visible. File-wide/delete/configurable impact support is internal-only under the current API.
-6. Preserve current working import, dashboard, source, impact, and tutor flows. Do not add mock values, duplicate endpoints, speculative controls, or SLM integration.
+6. Preserve current working import, dashboard, source, impact, and tutor flows. Do not add mock values, duplicate endpoints, or speculative controls. Local SLM integration arrived afterwards as an independent, additive unit (Stage 3).
 7. Decide how to handle real-time ingestion progress before promising it: the current server generates the project ID and returns only after analysis, while progress messages are sent during the request. Frontend-only wiring cannot subscribe to that project’s progress with the current request/response contract.
 
 No Phase 2 implementation was started as part of this audit. Findings are ready for review before implementation.
@@ -158,3 +160,40 @@ No Phase 2 implementation was started as part of this audit. Findings are ready 
 ## Stage 2 update — Project Intelligence UI
 
 The preceding audit records the frontend baseline before Phase 2 implementation. Stage 2 now enables the Project Intelligence navigation item and loads `GET /api/projects/{project_id}/intelligence` in a dedicated view when selected. The view surfaces framework confidence/evidence, manifest records and hashes, workspace provenance, architecture report fields and findings, dependency origins, analysis status, and both intelligence and source diagnostic data. Loading, retryable errors, empty results, partial analysis, unavailable dependency data, and a null architecture report are represented from the backend response. Symbol Search, Graph Traversal, and Workflow Intelligence remain unimplemented.
+
+## Stage 3 update — SynthLM local analyst
+
+SynthLM is the user's own local SLM codebase analyst, merged as an independent unit. Its code lives in `backend/app/synthlm/` (vendored from the standalone `E:\claude-lab\codered` project, attribution headers kept) and is registered on `app.main`. It reads the project's already-extracted workspace from SQLite (`project.root_path`); it never re-clones, never writes to the repo, and never executes project code. The other three engines do not import it.
+
+### Routes (`/api/projects/{project_id}/synthlm/*`)
+
+| Route | Purpose |
+|---|---|
+| `GET /state` | Indexed stats, model/tag presence, current LLM config, cached runbook. |
+| `POST /index` | Build (or `rebuild`) the tree-sitter + BM25 index. |
+| `POST /chat` | Direct mode: deterministic routes or the local SLM, streamed as NDJSON. |
+| `GET /snippet` | Snippet for a `path:line` citation. |
+| `POST /handoff` | Build a compact handoff brief from a question/answer/citations. |
+| `GET /llm/models` | Local Ollama tags plus the configured provider. |
+| `POST /llm/config` | Set kind/base URL/model/key; pings it. Loopback URLs map to the container host. |
+| `POST /llm/discover` | List models for a provider. |
+| `POST /llm/disconnect` | Clear the provider. |
+| `POST /pipeline`, `/pipeline/stream` | Auto mode: synthLM retrieves and answers, the connected LLM writes the final answer from the brief. |
+| `POST /drive` | Drive mode: the connected LLM asks synthLM sub-questions, reads cited answers, then answers. Bounded at 6 SLM calls and closes out with cited findings if the driver stalls. |
+| `POST /check` | Verify citations against the index. |
+| `GET /tree` | Indexed file tree with cached folder notes. |
+| `POST /tree/annotate` | Generate folder notes with the model (cached). |
+| `GET /last` | Last deterministic answer. |
+| `POST /selftest` | Run probe questions through the real pipeline. |
+| `GET /report` | Held-out evaluation before/after plus training metadata. |
+
+### Honest limitations
+
+- Deterministic routes (run/commands, structure, impact, authorship, file display) cost 0 model tokens; model routes need the `synthlm` Ollama tag.
+- Authorship facts need `git`; GitHub imports are ZIPs and the container has no `git`, so authorship answers refuse rather than guess.
+- Provider API keys are held in backend memory only; they are never persisted or logged.
+- Auto/Drive stop at the configuration step with a clear error when no larger LLM is connected.
+
+### Tests
+
+`backend/tests/test_synthlm.py` covers indexing, deterministic routes, guard refusal, citation verification, impact, snippet traversal, model path, repair, outage, stale re-index, per-project scoping, pipeline and drive modes, tree annotations, self-test, engine isolation, LLM config, the HTTP surface, 404/409/422, and offline providers.

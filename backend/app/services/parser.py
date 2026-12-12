@@ -570,6 +570,153 @@ def parse_regex_fallback(rel_path: str, content: str, size: int, language: str) 
     return pf
 
 
+_COBOL_KEYWORDS = {
+    "END", "EXIT", "STOP", "CONTINUE", "PERFORM", "CALL", "GO", "IF", "ELSE",
+    "END-IF", "EVALUATE", "WHEN", "OTHER", "END-EVALUATE", "END-PERFORM",
+    "END-CALL", "END-EXEC", "EXEC", "SQL", "CICS",
+}
+
+
+def _cobol_code_line(line: str) -> str:
+    """Reduce one source line to code: fixed-format prefix and *> comments removed."""
+    if len(line) > 7 and re.fullmatch(r"[0-9 ]{6}", line[:6]) and line[6] in " */":
+        if line[6] in "*/":
+            return ""
+        code = line[7:72]
+    else:
+        code = line
+    marker = code.find("*>")
+    if marker >= 0:
+        code = code[:marker]
+    return code.rstrip()
+
+
+def parse_cobol_file(rel_path: str, content: str, size: int) -> ParsedFile:
+    """Regex-fallback COBOL parser.
+
+    Symbols: PROGRAM-ID -> class (program), SECTION in PROCEDURE DIVISION -> class,
+    paragraph headers -> functions. Edges: COPY -> imports, PERFORM/CALL/GO TO -> calls.
+    Handles free format and classic fixed format (sequence area + indicator column).
+    """
+    raw_lines = content.splitlines()
+    pf = ParsedFile(
+        rel_path=rel_path,
+        language="COBOL",
+        lines_of_code=len(raw_lines),
+        size=size,
+        is_config=Path(rel_path).name in CONFIG_FILENAMES,
+        parse_method="cobol_regex",
+    )
+
+    program_name: Optional[str] = None
+    current_section: Optional[str] = None
+    current_symbol: Optional[ParsedSymbol] = None
+    in_procedure = False
+
+    program_re = re.compile(r"^\s*(?:PROGRAM-ID|CLASS-ID)\.\s*([A-Za-z0-9_-]+)", re.I)
+    section_re = re.compile(r"^\s*([A-Za-z][\w-]*)\s+SECTION\.?", re.I)
+    paragraph_re = re.compile(r"^\s*([A-Za-z][\w-]*)\.\s*$")
+    procedure_re = re.compile(r"\bPROCEDURE\s+DIVISION\b", re.I)
+    copy_re = re.compile(r"\bCOPY\s+(?:\"([^\"]+)\"|'([^']+)'|([\w-]+))", re.I)
+    call_re = re.compile(r"\bCALL\s+(?:\"([^\"]+)\"|'([^']+)'|([A-Za-z][\w-]*))", re.I)
+    goto_re = re.compile(r"\bGO\s+TO\s+([A-Za-z][\w-]*)", re.I)
+    verb_re = re.compile(r"\bPERFORM\b", re.I)
+
+    def add_call(name: str, line_no: int, qualifier: Optional[str] = None) -> None:
+        call = ParsedCall(name=name, qualifier=qualifier, line=line_no, inferred=False)
+        if current_symbol is not None:
+            current_symbol.calls.append(call)
+        else:
+            pf.module_calls.append(call)
+
+    for idx, raw in enumerate(raw_lines, start=1):
+        line = _cobol_code_line(raw)
+        if not line.strip():
+            continue
+
+        if procedure_re.search(line):
+            in_procedure = True
+
+        for m in copy_re.finditer(line):
+            target = m.group(1) or m.group(2) or m.group(3)
+            if target:
+                pf.imports.append(ParsedImport(module=target, line=idx, is_relative=True))
+
+        pm = program_re.match(line)
+        if pm:
+            program_name = pm.group(1)
+            sym = ParsedSymbol(
+                name=program_name, kind="class", line_start=idx, line_end=idx,
+                signature=line.strip()[:80], inferred=False,
+            )
+            pf.symbols.append(sym)
+            current_symbol = sym
+            current_section = None
+            continue
+
+        if in_procedure:
+            sm = section_re.match(line)
+            if sm and sm.group(1).upper() not in _COBOL_KEYWORDS:
+                current_section = sm.group(1)
+                sym = ParsedSymbol(
+                    name=current_section, kind="class", line_start=idx, line_end=idx,
+                    parent_class=program_name, signature=line.strip()[:80], inferred=False,
+                )
+                pf.symbols.append(sym)
+                current_symbol = sym
+                continue
+
+            gm = paragraph_re.match(line)
+            if gm and gm.group(1).upper() not in _COBOL_KEYWORDS:
+                sym = ParsedSymbol(
+                    name=gm.group(1), kind="function", line_start=idx, line_end=idx,
+                    parent_class=current_section or program_name,
+                    signature=line.strip()[:80], inferred=False,
+                )
+                pf.symbols.append(sym)
+                current_symbol = sym
+                continue
+
+        for m in verb_re.finditer(line):
+            rest = line[m.end():].strip()
+            tokens = re.findall(r"[A-Za-z][\w-]*|\S+", rest)
+            if not tokens:
+                continue
+            first = tokens[0].upper()
+            if first in {"UNTIL", "VARYING", "WITH", "TIMES"}:
+                continue  # inline PERFORM ... END-PERFORM has no target paragraph
+            targets = [tokens[0]]
+            pos = 1
+            if pos + 1 < len(tokens) and tokens[pos].upper() in {"THRU", "THROUGH"}:
+                targets.append(tokens[pos + 1])
+                pos += 2
+            qualifier = None
+            if pos + 1 < len(tokens) and tokens[pos].upper() in {"IN", "OF"}:
+                qualifier = tokens[pos + 1]
+            for target in targets:
+                add_call(target, idx, qualifier)
+
+        for m in call_re.finditer(line):
+            target = m.group(1) or m.group(2) or m.group(3)
+            if target:
+                add_call(target, idx)
+
+        for m in goto_re.finditer(line):
+            target = m.group(1)
+            if target.upper() not in {"DEPENDING"}:
+                add_call(target, idx)
+
+    # close symbol ranges at the next header
+    ordered = sorted(pf.symbols, key=lambda s: s.line_start)
+    for i, sym in enumerate(ordered):
+        sym.line_end = (ordered[i + 1].line_start - 1) if i + 1 < len(ordered) else max(len(raw_lines), sym.line_start)
+
+    if program_name and in_procedure:
+        pf.is_entry_point = True
+        pf.entry_reason = f"COBOL program {program_name} (PROGRAM-ID with PROCEDURE DIVISION)"
+    return pf
+
+
 def parse_source_file(rel_path: str, abs_path: Path) -> Optional[ParsedFile]:
     try:
         size = abs_path.stat().st_size
@@ -590,6 +737,9 @@ def parse_source_file(rel_path: str, abs_path: Path) -> Optional[ParsedFile]:
 
     if language == "Python":
         return parse_python_file(rel_path, content, size)
+
+    if language == "COBOL":
+        return parse_cobol_file(rel_path, content, size)
 
     if language in _TS_LANGS:
         ts_res = parse_with_treesitter(rel_path, content, size, language)

@@ -19,10 +19,10 @@ interface ImpactAnalysisViewProps {
 }
 
 const RISK_STYLES: Record<string, string> = {
-  low: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  medium: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  high: "bg-orange-500/15 text-orange-300 border-orange-500/30",
-  critical: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+  low: "bg-[var(--cv-success-wash)] text-[var(--cv-success)] border-[var(--cv-success-line)]",
+  medium: "bg-[var(--cv-gold-wash)] text-clavicule-gold border-[var(--cv-gold-line)]",
+  high: "bg-[color-mix(in_srgb,var(--cv-orange)_15%,transparent)] text-[var(--cv-orange)] border-[color-mix(in_srgb,var(--cv-orange)_35%,transparent)]",
+  critical: "bg-[var(--cv-danger-wash)] text-[var(--cv-danger)] border-[var(--cv-danger-line)]",
 };
 
 export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
@@ -86,8 +86,8 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
     <div className="cv-card p-4">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <h4 className="text-sm font-semibold text-white">{title}</h4>
-          <p className="text-[11px] text-zinc-500">{subtitle}</p>
+          <h4 className="text-sm font-semibold text-clavicule-ivory">{title}</h4>
+          <p className="text-[11px] text-clavicule-subtle">{subtitle}</p>
         </div>
         <span className={`text-xs font-mono px-2 py-0.5 rounded border ${badgeClass}`}>
           {items.length}
@@ -95,7 +95,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
       </div>
 
       {items.length === 0 ? (
-        <div className="text-xs text-zinc-500 py-4 text-center border border-dashed border-white/[0.06] rounded-lg">
+        <div className="text-xs text-clavicule-subtle py-4 text-center border border-dashed border-white/[0.06] rounded-lg">
           {emptyText}
         </div>
       ) : (
@@ -108,30 +108,30 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono uppercase text-zinc-400">{item.type}</span>
-                    <span className="text-xs font-mono font-semibold text-zinc-100 truncate">
+                    <span className="text-[10px] font-mono uppercase text-clavicule-muted">{item.type}</span>
+                    <span className="text-xs font-mono font-semibold text-clavicule-ivory truncate">
                       {item.name}
                     </span>
                   </div>
-                  <div className="text-[11px] font-mono text-zinc-500 mt-0.5">
+                  <div className="text-[11px] font-mono text-clavicule-subtle mt-0.5">
                     {item.file_path}:{item.line_start}
                   </div>
                 </div>
                 <button
                   onClick={() => onOpenSource(item.file_path, item.line_start)}
-                  className="shrink-0 px-2.5 py-1 rounded text-[11px] font-mono bg-white/[0.04] hover:bg-violet-500/20 text-violet-300 inline-flex items-center gap-1"
+                  className="shrink-0 px-2.5 py-1 rounded text-[11px] font-mono bg-white/[0.04] hover:bg-clavicule-violet/20 text-clavicule-violet inline-flex items-center gap-1"
                 >
                   <Code2 className="w-3 h-3" />
                   Source
                 </button>
               </div>
-              <div className="mt-2 pt-2 border-t border-white/[0.05] flex flex-wrap items-center gap-1 text-[10px] font-mono text-zinc-400">
-                <GitMerge className="w-3 h-3 text-zinc-500 mr-1" />
+              <div className="mt-2 pt-2 border-t border-white/[0.05] flex flex-wrap items-center gap-1 text-[10px] font-mono text-clavicule-muted">
+                <GitMerge className="w-3 h-3 text-clavicule-subtle mr-1" />
                 {item.path_labels.map((lbl, idx) => (
                   <React.Fragment key={idx}>
-                    <span className={idx === 0 ? "text-amber-300" : "text-zinc-300"}>{lbl}</span>
+                    <span className={idx === 0 ? "text-clavicule-gold" : "text-clavicule-ivory"}>{lbl}</span>
                     {idx < item.path_labels.length - 1 && (
-                      <ArrowRight className="w-2.5 h-2.5 text-zinc-600" />
+                      <ArrowRight className="w-2.5 h-2.5 text-clavicule-subtle" />
                     )}
                   </React.Fragment>
                 ))}
@@ -146,8 +146,8 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
       <div className="pb-4 border-b border-white/[0.06]">
-        <h2 className="text-lg font-semibold text-white">Change Impact Analysis Engine</h2>
-        <p className="text-xs text-zinc-400 mt-0.5">
+        <h2 className="text-lg font-semibold text-clavicule-ivory">Change Impact Analysis Engine</h2>
+        <p className="text-xs text-clavicule-muted mt-0.5">
           Select any function, class, method, or file to traverse reverse dependency paths and inspect direct, indirect, and uncertain downstream effects.
         </p>
       </div>
@@ -156,7 +156,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
         {/* Target Selector */}
         <div className="cv-card lg:col-span-4 flex max-h-[75vh] flex-col p-4">
           <div className="relative mb-3">
-            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-clavicule-subtle absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
@@ -180,12 +180,12 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono font-medium text-zinc-100 truncate">{n.label}</span>
-                    <span className="text-[10px] font-mono text-zinc-500 shrink-0">{n.type}</span>
+                    <span className="text-xs font-mono font-medium text-clavicule-ivory truncate">{n.label}</span>
+                    <span className="text-[10px] font-mono text-clavicule-subtle shrink-0">{n.type}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 mt-1">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-clavicule-subtle mt-1">
                     <span className="truncate">{n.file_path}:{n.line_start}</span>
-                    <span className="text-amber-300/80 shrink-0">{n.metrics.in_degree} in</span>
+                    <span className="text-clavicule-gold/80 shrink-0">{n.metrics.in_degree} in</span>
                   </div>
                 </button>
               );
@@ -197,11 +197,11 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
         <div className="lg:col-span-8 space-y-4">
           {loading ? (
             <div className="cv-empty-state flex items-center justify-center gap-2 p-16 text-xs">
-              <Loader2 className="w-4 h-4 animate-spin text-violet-400" />
+              <Loader2 className="w-4 h-4 animate-spin text-clavicule-violet" />
               Traversing reverse dependency graph...
             </div>
           ) : error ? (
-            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200">
+            <div className="p-4 rounded-xl bg-[var(--cv-danger-wash)] border border-[var(--cv-danger-line)] text-xs text-[var(--cv-danger)]">
               {error}
             </div>
           ) : report ? (
@@ -210,12 +210,12 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
               <div className="cv-card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <ShieldAlert className="w-5 h-5 text-amber-400" />
+                    <ShieldAlert className="w-5 h-5 text-clavicule-gold" />
                     <div>
-                      <div className="text-sm font-mono font-semibold text-white">
+                      <div className="text-sm font-mono font-semibold text-clavicule-ivory">
                         Target: {report.target.label}
                       </div>
-                      <div className="text-xs font-mono text-zinc-400">
+                      <div className="text-xs font-mono text-clavicule-muted">
                         {report.target.file_path}:{report.target.line_start}
                       </div>
                     </div>
@@ -229,11 +229,11 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
                   </span>
                 </div>
 
-                <p className="mt-3 text-xs text-zinc-300 leading-relaxed">{report.summary}</p>
+                <p className="mt-3 text-xs text-clavicule-ivory leading-relaxed">{report.summary}</p>
 
                 {report.affected_files.length > 0 && (
                   <div className="mt-3 pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-mono uppercase text-zinc-500 mr-1">
+                    <span className="text-[10px] font-mono uppercase text-clavicule-subtle mr-1">
                       Affected Files:
                     </span>
                     {report.affected_files.map((af) => (
@@ -261,7 +261,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
                 "Indirect Impact (Transitive • Confirmed)",
                 "Upstream components affected through 2+ confirmed dependency hops.",
                 report.indirect_impacts,
-                "bg-amber-500/15 text-amber-300 border-amber-500/30",
+                "bg-amber-500/15 text-clavicule-gold border-amber-500/30",
                 "No indirect confirmed dependents found."
               )}
 
@@ -273,8 +273,8 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
                 "No uncertain inferred dependents."
               )}
 
-              <div className="cv-panel flex items-center gap-2 rounded-lg p-3 text-[11px] text-zinc-500">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <div className="cv-panel flex items-center gap-2 rounded-lg p-3 text-[11px] text-clavicule-subtle">
+                <AlertTriangle className="w-3.5 h-3.5 text-clavicule-gold shrink-0" />
                 <span>Only relationships established in the analysed NetworkX AST/import graph are reported.</span>
               </div>
             </>

@@ -3,21 +3,14 @@ import { motion } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
-  Bot,
-  Braces,
   Code2,
-  FileCode2,
-  GitBranch,
-  Layers3,
-  Network,
   Play,
-  Search,
   ShieldCheck,
   Upload,
-  Workflow,
-  Zap,
 } from "lucide-react";
 import { Logo } from "./Logo";
+import { LaptopScrollScene } from "./LaptopScrollScene";
+import { ParticleOwlCanvas } from "./ParticleOwlCanvas";
 
 interface LandingPageProps {
   onExploreClick: () => void;
@@ -29,7 +22,7 @@ const ENGINES = [
   {
     number: "01",
     title: "Source Intelligence",
-    icon: FileCode2,
+    icon: `${import.meta.env.BASE_URL}icons/icon-source-intelligence.png`,
     description:
       "Extract definitions, imports, calls and source locations without executing repository code.",
     tone: "gold",
@@ -37,7 +30,7 @@ const ENGINES = [
   {
     number: "02",
     title: "Project Intelligence",
-    icon: Braces,
+    icon: `${import.meta.env.BASE_URL}icons/icon-project-intelligence.png`,
     description:
       "Read project manifests and framework signals, then inspect confidence-backed evidence and architecture findings in the workspace.",
     tone: "violet",
@@ -45,7 +38,7 @@ const ENGINES = [
   {
     number: "03",
     title: "Graph Intelligence",
-    icon: Network,
+    icon: `${import.meta.env.BASE_URL}icons/icon-graph-intelligence.png`,
     description:
       "Connect code relationships into navigable architecture, dependency, call and impact views.",
     tone: "gold",
@@ -54,40 +47,40 @@ const ENGINES = [
 
 const CAPABILITIES = [
   {
-    icon: Network,
+    icon: `${import.meta.env.BASE_URL}icons/icon-architecture.png`,
     title: "Architecture & dependencies",
     description:
       "Explore the returned graph, filter relationship types, isolate a node and follow its connections.",
   },
   {
-    icon: Workflow,
+    icon: `${import.meta.env.BASE_URL}icons/icon-execution-flow.png`,
     title: "Call graph & execution flow",
     description:
       "Trace statically detected callers and entry-point flows, with inferred relationships kept visible.",
   },
   {
-    icon: Code2,
+    icon: `${import.meta.env.BASE_URL}icons/icon-source-explorer.png`,
     title: "Read-only source explorer",
     description:
       "Open analyzed files at their referenced lines. Source remains read-only throughout the workspace.",
   },
   {
-    icon: GitBranch,
+    icon: `${import.meta.env.BASE_URL}icons/icon-change-impact.png`,
     title: "Change impact",
     description:
       "Inspect the existing impact report to see confirmed and uncertain downstream relationships.",
   },
   {
-    icon: Search,
+    icon: `${import.meta.env.BASE_URL}icons/icon-symbol-filtering.png`,
     title: "Graph-local symbol filtering",
     description:
       "Filter symbols in the currently loaded graph by name, label or file path.",
   },
   {
-    icon: Bot,
-    title: "Codebase tutor",
+    icon: `${import.meta.env.BASE_URL}icons/icon-slm-analyst.png`,
+    title: "Local SLM analyst",
     description:
-      "Ask repository questions and review the returned citations, facts and static-analysis notes.",
+      "Ask repository questions in the SynthLM tab and review verified path:line citations, deterministic run commands, and honest refusals.",
   },
 ];
 
@@ -96,27 +89,20 @@ const STEPS = [
     number: "01",
     title: "Choose a repository",
     description: "Upload a ZIP archive or import a public GitHub repository.",
-    icon: Upload,
+    icon: `${import.meta.env.BASE_URL}icons/icon-upload.png`,
   },
   {
     number: "02",
     title: "Build a source-backed map",
     description: "Static analysis extracts code facts and relationships from the selected project.",
-    icon: Layers3,
+    icon: `${import.meta.env.BASE_URL}icons/icon-build.png`,
   },
   {
     number: "03",
     title: "Explore what connects",
     description: "Move from graph relationships to source, flow and impact views.",
-    icon: Zap,
+    icon: `${import.meta.env.BASE_URL}icons/icon-explore.png`,
   },
-];
-
-const ILLUSTRATION_NODES = [
-  { x: 100, y: 120, label: "SOURCE", color: "var(--cv-gold)" },
-  { x: 310, y: 74, label: "CALLS", color: "var(--cv-violet)" },
-  { x: 310, y: 168, label: "FLOW", color: "var(--cv-gold)" },
-  { x: 520, y: 120, label: "IMPACT", color: "var(--cv-violet)" },
 ];
 
 export const LandingPage: React.FC<LandingPageProps> = ({
@@ -124,8 +110,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onTryDemo,
   isLoadingDemo,
 }) => (
-  <div id="top" className="cv-app relative isolate min-h-screen overflow-hidden">
+  <div id="top" className="cv-app cv-landing relative isolate min-h-screen overflow-hidden">
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <ParticleOwlCanvas className="absolute right-[-8rem] top-[7rem] h-[28rem] w-[28rem] max-w-none opacity-50 [mask-image:radial-gradient(circle_at_center,black_62%,transparent_88%)] sm:right-[1rem] sm:top-[7.5rem] sm:h-[40rem] sm:w-[58rem] sm:opacity-80" />
       <div className="cv-ambient-grid absolute inset-x-0 top-0 h-[40rem] opacity-60" />
       <div className="absolute -top-64 left-[15%] h-[34rem] w-[34rem] rounded-full bg-clavicule-violetDeep/10 blur-[130px]" />
       <div className="absolute right-[-14rem] top-[25rem] h-[30rem] w-[30rem] rounded-full bg-clavicule-gold/5 blur-[130px]" />
@@ -155,8 +142,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             className="cv-button cv-button-secondary min-h-10 px-3 text-[11px] sm:px-4 sm:text-xs"
           >
             <Play className="h-3.5 w-3.5 text-clavicule-gold" />
-            <span className="hidden sm:inline">{isLoadingDemo ? "Opening demo..." : "Try demo project"}</span>
-            <span className="sm:hidden">{isLoadingDemo ? "Loading" : "Demo"}</span>
+            <span className="hidden sm:inline">{isLoadingDemo ? "Opening presentation..." : "Presentation mode"}</span>
+            <span className="sm:hidden">{isLoadingDemo ? "Loading" : "Presentation"}</span>
           </button>
           <button
             type="button"
@@ -170,6 +157,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </div>
     </header>
 
+    <LaptopScrollScene />
+
     <main>
       <section className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[0.94fr_1.06fr] lg:gap-12 lg:pb-28 lg:pt-24">
         <motion.div
@@ -178,6 +167,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           transition={{ duration: 0.55, ease: "easeOut" }}
           className="relative z-10 max-w-2xl"
         >
+          <img
+            src={`${import.meta.env.BASE_URL}logo-owl.png`}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="mb-6 h-28 w-auto drop-shadow-[0_12px_32px_rgba(128,82,165,0.35)]"
+          />
           <div className="cv-badge mb-7">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>READ-ONLY CODE INTELLIGENCE</span>
@@ -207,7 +203,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="cv-button cv-button-secondary"
             >
               <Play className="h-4 w-4 text-clavicule-gold" />
-              {isLoadingDemo ? "Opening demo..." : "Try demo project"}
+              {isLoadingDemo ? "Opening presentation..." : "Presentation mode"}
             </button>
           </div>
           <a
@@ -219,88 +215,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </a>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.08, ease: "easeOut" }}
-          className="relative"
-        >
-          <div className="absolute -inset-8 rounded-full bg-clavicule-violetDeep/10 blur-3xl" aria-hidden="true" />
-          <div className="cv-card relative overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-clavicule-line/70 px-4 py-3 sm:px-5">
-              <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-clavicule-muted">
-                  System map
-                </div>
-                <div className="mt-1 text-[11px] text-clavicule-subtle">A connected view of a repository</div>
-              </div>
-              <span className="cv-badge text-[9px]">ILLUSTRATION · NO REPOSITORY DATA</span>
-            </div>
-            <div className="relative p-3 sm:p-5">
-              <svg
-                viewBox="0 0 620 250"
-                role="img"
-                aria-label="Illustration of source, calls, flow and impact connected as a codebase map. It contains no repository data."
-                className="h-auto w-full"
-              >
-                <defs>
-                  <pattern id="clavicule-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                    <circle cx="1" cy="1" r="0.8" fill="rgba(243,237,225,0.12)" />
-                  </pattern>
-                  <linearGradient id="clavicule-edge" x1="0" x2="1">
-                    <stop offset="0%" stopColor="var(--cv-gold)" stopOpacity=".22" />
-                    <stop offset="52%" stopColor="var(--cv-violet)" stopOpacity=".72" />
-                    <stop offset="100%" stopColor="var(--cv-gold)" stopOpacity=".26" />
-                  </linearGradient>
-                </defs>
-                <rect width="620" height="250" rx="12" fill="url(#clavicule-grid)" />
-                <path d="M170 125C220 125 225 79 265 79M170 125C220 125 225 171 265 171M365 79C410 79 415 125 450 125M365 171C410 171 415 125 450 125" stroke="url(#clavicule-edge)" strokeWidth="1.5" fill="none" />
-                <path d="M170 125H450" stroke="rgba(233,180,94,.12)" strokeWidth="1" strokeDasharray="3 7" />
-                {ILLUSTRATION_NODES.map((node) => (
-                  <g key={node.label} transform={`translate(${node.x}, ${node.y})`}>
-                    <circle r="35" fill={node.color} opacity=".06" />
-                    <rect
-                      x="-48"
-                      y="-21"
-                      width="96"
-                      height="42"
-                      rx="7"
-                      fill="rgba(17,16,24,.96)"
-                      stroke={node.color}
-                      strokeOpacity=".58"
-                    />
-                    <circle cx="-34" cy="0" r="3" fill={node.color} />
-                    <text
-                      x="5"
-                      y="4"
-                      textAnchor="middle"
-                      fill="var(--cv-ivory)"
-                      fontSize="9"
-                      fontFamily="JetBrains Mono, monospace"
-                      letterSpacing="1.2"
-                    >
-                      {node.label}
-                    </text>
-                  </g>
-                ))}
-                <circle cx="218" cy="112" r="2" fill="var(--cv-gold)">
-                  <animate attributeName="opacity" values=".25;1;.25" dur="3.2s" repeatCount="indefinite" />
-                </circle>
-                <circle cx="404" cy="143" r="2" fill="var(--cv-violet)">
-                  <animate attributeName="opacity" values=".2;.9;.2" dur="4s" repeatCount="indefinite" />
-                </circle>
-              </svg>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-clavicule-line/60 pt-3">
-                <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-clavicule-subtle">
-                  SOURCE <span className="text-clavicule-gold">/</span> CALLS{" "}
-                  <span className="text-clavicule-gold">/</span> FLOW{" "}
-                  <span className="text-clavicule-gold">/</span> IMPACT
-                </span>
-                <span className="font-mono text-[9px] text-clavicule-subtle">READ-ONLY BY DESIGN</span>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+        <div aria-hidden="true" className="relative hidden lg:block" />
       </section>
 
       <section id="engines" className="scroll-mt-20 border-y border-clavicule-line/60 bg-clavicule-obsidian/70">
@@ -319,9 +234,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <article key={engine.number} className="cv-panel group p-5 transition-colors hover:border-clavicule-gold/30 sm:p-6">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] tracking-[0.14em] text-clavicule-subtle">{engine.number}</span>
-                  <engine.icon
-                    className={`h-5 w-5 ${engine.tone === "gold" ? "text-clavicule-gold" : "text-clavicule-violet"}`}
-                    strokeWidth={1.5}
+                  <img
+                    src={engine.icon}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="h-16 w-16 object-contain"
                   />
                 </div>
                 <h3 className="mt-7 text-sm font-semibold tracking-wide text-clavicule-ivory">{engine.title}</h3>
@@ -346,7 +264,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {CAPABILITIES.map((item, index) => (
             <article key={item.title} className="cv-card min-h-40 p-5">
               <div className="flex items-start justify-between">
-                <item.icon className="h-5 w-5 text-clavicule-gold" strokeWidth={1.6} />
+                <img src={item.icon} alt="" aria-hidden="true" draggable={false} className="h-14 w-14 object-contain" />
                 <span className="font-mono text-[9px] tracking-[0.14em] text-clavicule-subtle">
                   0{index + 1}
                 </span>
@@ -370,9 +288,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="space-y-3">
             {STEPS.map((step) => (
               <div key={step.number} className="cv-panel flex gap-4 p-4 sm:gap-5 sm:p-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-clavicule-gold/20 bg-clavicule-gold/5">
-                  <step.icon className="h-4 w-4 text-clavicule-gold" strokeWidth={1.6} />
-                </div>
+                <img
+                  src={step.icon}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="h-12 w-12 shrink-0 object-contain"
+                />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-mono text-[9px] tracking-[0.15em] text-clavicule-gold">STEP {step.number}</span>

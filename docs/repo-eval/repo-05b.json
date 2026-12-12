@@ -1,0 +1,78 @@
+{
+ "n": "5b",
+ "repo": "pallets/flask",
+ "blurb": "Python web framework (backup for psf/requests)",
+ "url": "https://github.com/pallets/flask",
+ "project_id": "gh-dc674f265a6648c48387df6fe901fe02",
+ "import_seconds": 10.4,
+ "analysis": {
+  "files": 130,
+  "functions": 1060,
+  "languages": [
+   "Python",
+   "HTML",
+   "YAML",
+   "Markdown",
+   "TOML",
+   "JSON",
+   "SQL",
+   "CSS",
+   "Shell",
+   "Configuration"
+  ]
+ },
+ "index_seconds": 2.8,
+ "synthlm_stats": {
+  "files": 105,
+  "symbols": 1631,
+  "calls": 3907,
+  "index_tokens": 202527
+ },
+ "runbook_commands": [
+  "pip install -e .",
+  "pytest -q",
+  "pip install -e ."
+ ],
+ "indexed_files_sample": [
+  "README.md",
+  "docs/conf.py",
+  "examples/celery/README.md",
+  "examples/celery/make_celery.py",
+  "examples/celery/src/task_app/__init__.py",
+  "examples/celery/src/task_app/tasks.py",
+  "examples/celery/src/task_app/views.py",
+  "examples/celery/src/task_app/templates/index.html"
+ ],
+ "battery": {
+  "run": {
+   "score": 100,
+   "mode": "deterministic",
+   "grounded": true,
+   "answer_head": "Commands detected from this repository's manifests:\n\n[repository root]\n- Install (python): `pip install -e .`  |  pyproject.toml present\n- Test: `pytest -q`  |  tests directory present\n[examples/celery/]\n- Install (python): `pip install -e .`  |  pyproject.toml present\n- Env keys: FLASK_DEBUG, FLASK"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `src/flask/__main__.py` file. This file is the main module of the Flask application and serves as the entry point for the application. The `__main__.py` file imports the `main` function from the "
+  },
+  "core_logic": {
+   "score": 90,
+   "answer_head": "### What it is\nThe `auth.py` file in the `examples/tutorial/flaskr` directory contains the core logic for user authentication in the Flask application. This file includes functions that handle user login, registration, password management, and email confirmation.\n\n### Key parts\n- **login_required**:"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `src/flask/cli.py`:\n\nCallers (7)\n- `src/flask/app.py:719` — `run()` calls `load_dotenv()`\n- `src/flask/app.py:754` — `run()` calls `show_server_banner()`\n- `src/flask/__main__.py:3` — `<module>()` calls `main()`\n- `src/flask/app.py:338` — `__init__()` calls `AppGroup()`\n- `src/flask/bluepri"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+  },
+  "connected_run": {
+   "score": 90,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, follow these steps:\n\n1. **Install Required Dependencies**: Ensure you have the necessary dependencies installed. You can do this by running the following command in your terminal:\n\n   ```bash\n   pip install -e .\n   ```\n\n   This command installs the project in editable mo"
+  }
+ },
+ "repo_score": 96.7
+}

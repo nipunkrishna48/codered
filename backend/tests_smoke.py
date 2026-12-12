@@ -59,11 +59,7 @@ async def main() -> None:
         fc = (await client.get(f"/api/projects/{pid}/files/content", params={"path": "main.py"})).json()
         print("FILE CONTENT main.py lines:", fc["lines"], "symbols:", len(fc["symbols"]))
 
-        # 7. Chat tutor fallback
-        ch = (await client.post(f"/api/projects/{pid}/chat", json={"question": "Where does execution begin?"})).json()
-        print("CHAT:", ch["mode"], "citations:", len(ch["citations"]))
-
-        # 8. ZIP Upload test
+        # 7. ZIP Upload test
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as zf:
             zf.writestr("sample-app/app.py", "from helper import greet\n\ndef main():\n    return greet('world')\n")

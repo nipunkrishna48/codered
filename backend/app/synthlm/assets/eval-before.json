@@ -1,0 +1,601 @@
+{
+  "summary": {
+    "author": {
+      "n": 3,
+      "refusal_acc": null,
+      "path_acc": null,
+      "cmd_acc": null
+    },
+    "command": {
+      "n": 3,
+      "refusal_acc": null,
+      "path_acc": 0.0,
+      "cmd_acc": 1.0
+    },
+    "impact": {
+      "n": 7,
+      "refusal_acc": null,
+      "path_acc": 1.0,
+      "cmd_acc": null
+    },
+    "module": {
+      "n": 6,
+      "refusal_acc": null,
+      "path_acc": 1.0,
+      "cmd_acc": null
+    },
+    "refusal": {
+      "n": 2,
+      "refusal_acc": 1.0,
+      "path_acc": null,
+      "cmd_acc": null
+    },
+    "symbol": {
+      "n": 34,
+      "refusal_acc": null,
+      "path_acc": 0.5,
+      "cmd_acc": null
+    },
+    "_all": {
+      "n": 55,
+      "refusal_acc": 1.0,
+      "path_acc": 0.625,
+      "cmd_acc": 1.0,
+      "invented": 8,
+      "seconds": 42.0,
+      "model": "codered-slm"
+    }
+  },
+  "results": [
+    {
+      "kind": "author",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": null,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Who is the author of this repository?",
+      "got": "repo-author <redacted>, repo-author <redacted>"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `reset` do?",
+      "got": "`reset` switches networks by clearing the previous router's device list and loading this one's. It updates the `ctx` attribute, clears the `_devices` and `_name_tried` lists, and resets the `_store` to use the network ID of the new context."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `Persona` responsible for?",
+      "got": "`Persona` is responsible for representing a sampled member of a crowd. It includes identity fields such as name, age, gender, profession, city, MBTI, and behavior fields like mood, device, budget, patience, tech comfort, price sensitivity, and sentiment bias. The class also provides methods to calculate the budget for an idea brief and generate a short description of the persona."
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": true,
+      "question": "What breaks if I change `backend/src/crowdpod/crowd.py`?",
+      "got": "NOT_IN_CONTEXT. The context does not contain any information about the `backend/src/crowdpod/crowd.py` file or its functionality."
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/tests/test_security_and_claude.py` responsible for?",
+      "got": "`backend/tests/test_security_and_claude.py` is responsible for testing the security rules around model settings and browsing in the Crowdpod application. It uses a fake LLM (Language Model) to simulate interactions and validate that the application correctly handles requests and responses."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `to_grid` responsible for?",
+      "got": "`to_grid` is responsible for bilinear resampling of a float raster onto another grid in the same CRS, with NaN values staying NaN. It uses the `rasterio` library to perform the resampling."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `decrypt_initial` responsible for?",
+      "got": "`decrypt_initial` is responsible for decrypting a QUIC v1 Initial packet and returning its frame bytes. It performs the following steps:\n\n1. Checks if the payload is a valid QUIC Initial packet.\n2. Extracts the necessary fields from the packet.\n3. Derives the encryption and authentication keys using the client's initial secret.\n4. Decrypts the packet using AES-ECB mode with the derived key and IV."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `iou_matrix` in scripts/evaluate.py.",
+      "got": "`iou_matrix` in `scripts/evaluate.py` calculates the Intersection over Union (IoU) for every pair of predicted and ground truth bounding boxes. It iterates over each pair of bounding boxes, checks if they overlap, and computes the IoU if they do. The IoU is calculated as the ratio of the area of the intersection to the area of the union of the two bounding boxes. The function returns a matrix of I"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `_restore_record` responsible for?",
+      "got": "`engine/jammer.py:65-71` defines the `_restore_record` function, which is responsible for putting the correct ARP truth back. It is registered with the `SafetyManager` and is called when the safety layer needs to undo a poison. The function sends ARP requests to restore the correct ARP entries for the poisoned MAC addresses."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `plural` do?",
+      "got": "`plural` is a function in `backend/src/crowdpod/aggregate.py:14-18` that takes a string `label` and returns a string with the word \"s\" added to it if the label is not in all uppercase or contains any uppercase letters after its first letter."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `_money` do?",
+      "got": "`backend/src/crowdpod/describe.py:92-103` defines the `_money` function, which extracts monetary values from a given text and returns them along with the field name and a range of values. It handles various currency formats and units like \"k\" (thousand), \"lakh\" (lakh), and \"lac\" (lakh)."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `stop` responsible for?",
+      "got": "`stop` is responsible for stopping various components of the RootreX tool. It is called from multiple functions and methods across the codebase, including:\n\n- `tests/test_api.py:25-25` and `tests/test_api.py:47-48` in the `stop` method.\n- `engine/ap.py:112-114` in the `stop` method.\n- `engine/jammer.py:120-130` in the `stop` method.\n- `engine/observer.py:286-293` in the `stop` method.\n\nThe `stop` "
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `get_results` in backend/src/crowdpod/mcp_server.py.",
+      "got": "`get_results` in `backend/src/crowdpod/mcp_server.py` is a function that retrieves and formats the status and results of a run. It takes a `run_id` as input and performs the following steps:\n\n1. It calls `_api(\"GET\", f\"/api/runs/{run_id}\")` to fetch the run details from the Crowdpod API.\n2. It checks the run's status and returns a message if the run has failed or is still in progress.\n3. If the ru"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `is_response_format_unsupported` in backend/src/crowdpod/llm/openai_compat.py.",
+      "got": "`is_response_format_unsupported` is a function in the `openai_compat` module of the `crowdpod` project. It checks if an error returned by an OpenAI-compatible Chat Completions endpoint indicates that the response format is unsupported. The function is designed to handle errors returned by the OpenAI API and determine if they are related to unsupported response formats.\n\nHere's a breakdown of how t"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `inr` responsible for?",
+      "got": "`inr` is responsible for formatting a given amount of money into a string with Indian digit grouping, such as converting 189900 to ₹1,89,900."
+    },
+    {
+      "kind": "refusal",
+      "refusal_gold": true,
+      "refusal_correct": true,
+      "path_hit": null,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Where is the Sentry error reporting handled?",
+      "got": "NOT_IN_CONTEXT. The context does not contain any Sentry error reporting code."
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": true,
+      "question": "What breaks if I change `design-kit/ink-peach-hud/scripts/tab-bar.js`?",
+      "got": "NOT_IN_CONTEXT. The context does not contain any information about `design-kit/ink-peach-hud/scripts/tab-bar.js`. I need `design-kit/ink-peach-hud/scripts/tab-bar.js` or whichever module owns the tab bar functionality."
+    },
+    {
+      "kind": "author",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": null,
+      "cmd_exact": null,
+      "invented": true,
+      "question": "Who made this?",
+      "got": "NOT_IN_CONTEXT. The context does not provide information about who made this."
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": true,
+      "question": "What breaks if I change `design-kit/ink-peach-hud/scripts/motion-recipes.js`?",
+      "got": "NOT_IN_CONTEXT. The context does not contain any information about `design-kit/ink-peach-hud/scripts/motion-recipes.js`."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `bake_heights` in scripts/make_flyover.py.",
+      "got": "`bake_heights` in `scripts/make_flyover.py` is a function that resamples a Digital Terrain Model (DTM) window onto a grid of specified resolution. It takes an integer `grid` as input and returns a tuple containing a NumPy array `h` of the resampled DTM data and a dictionary `meta` with metadata about the resampling process.\n\nHere's a breakdown of how `bake_heights` works:\n\n1. **Load Scene Data**: "
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `read_polygons` do?",
+      "got": "`read_polygons` reads a YOLO-seg label file and converts the polygon coordinates from pixel coordinates to the size of a specified tile. It splits the label file into lines, processes each line to extract polygon vertices, and converts them to a NumPy array of pixel coordinates. If the label file does not exist, it returns an empty list."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `_device_for` in engine/observer.py.",
+      "got": "`engine/observer.py:336-359` defines the `_device_for` function, which determines the device for a given packet based on its source and destination IP addresses. The function checks if the packet is for the observer's local IP address and if the device is private. If the device is private, it returns the device's IP address and MAC address, along with the direction of the packet. If the device is "
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `_persona_card` do?",
+      "got": "`_persona_card` is a function in the `backend/src/crowdpod/pipeline.py` file at line 34-41. It takes an `Archetype` object as input and returns a dictionary containing various attributes of the persona, such as its ID, label, share, profession, city, age, budget, objections, must-haves, evidence, and note."
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/tests/test_audience.py` responsible for?",
+      "got": "`backend/tests/test_audience.py` is responsible for testing the `CrowdSampler` and `summarise` functions in the `crowdpod.aggregate` module. It uses the `FastAPI` test client to simulate API requests and verify the responses. The file also includes fixtures and helper functions for setting up and tearing down the test environment."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `Persona` in backend/src/crowdpod/models.py.",
+      "got": "`Persona` is a class defined in `backend/src/crowdpod/models.py` at line 120. It represents a sampled member of a crowd, with identity fields first and behavior fields after. Key attributes include:\n\n- `id`: A unique identifier for the persona.\n- `archetype_id`: The ID of the archetype the persona belongs to.\n- `seed`: A random seed for generating the persona's attributes.\n- **Identity Fields**: \n"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `parse_json_object` do?",
+      "got": "`parse_json_object` is a function in the `backend/src/crowdpod/llm/json_utils.py` file at line 41. It parses one top-level JSON object from a given string, handling cases where the JSON might be incomplete or contain unexpected content. The function raises an `LLMResponseError` if the JSON is invalid or if it contains multiple JSON values. It also accepts fences (like triple backticks) in the inpu"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `top_phrases` responsible for?",
+      "got": "`top_phrases` is responsible for counting phrases, merging case and punctuation variants, and reporting the most common spelling. It takes a list of strings and returns a list of tuples containing the most common phrase and its count."
+    },
+    {
+      "kind": "refusal",
+      "refusal_gold": true,
+      "refusal_correct": true,
+      "path_hit": null,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Where is the Kubernetes deployment handled?",
+      "got": "NOT_IN_CONTEXT. The context does not contain any Kubernetes deployment code. I need `kubernetes/deployment.yaml` or whichever file handles the deployment."
+    },
+    {
+      "kind": "command",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": null,
+      "cmd_exact": true,
+      "invented": false,
+      "question": "What is the lint command?",
+      "got": "`npm run lint`  |  scripts.lint = \"eslint .\""
+    },
+    {
+      "kind": "command",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": true,
+      "invented": false,
+      "question": "How do I install the dependencies?",
+      "got": "To install the dependencies, run the following command from the root of the repository:\n\n```\nnpm install\n```"
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/src/crowdpod/pipeline.py` responsible for?",
+      "got": "`backend/src/crowdpod/pipeline.py` is responsible for running one Crowdpod job from idea to report, publishing events along the way. It includes functions for summarising, adopting, building, and describing audiences, as well as for executing the pipeline and handling events."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `goal_words` in backend/src/crowdpod/llm/mock.py.",
+      "got": "`goal_words` is a function in the `mock.py` module of the `crowdpod` backend. It takes a free-text goal as input and returns a list of words from that goal that could appear in a link or on the page, with a minimum length of 3 characters. The function uses a regular expression to find words that are at least 3 characters long and are not in a predefined list of stop words. The words are converted "
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": true,
+      "question": "What breaks if I change `starforge-deck/_patch_v5.py`?",
+      "got": "NOT_IN_CONTEXT. The context does not contain any information about `starforge-deck/_patch_v5.py`. I would need to see the file to determine what changes it makes and how they might affect the system."
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": true,
+      "question": "What breaks if I change `engine/main.py`?",
+      "got": "NOT_IN_CONTEXT. The context does not contain any information about `engine/main.py`. I need `engine/main.py` or whichever module owns the main entry point of the application."
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": true,
+      "question": "What breaks if I change `blender/rover_landing/render_full.py`?",
+      "got": "NOT_IN_CONTEXT. The context does not contain any information about `blender/rover_landing/render_full.py`. I need `blender/rover_landing/render_full.py` or whichever module owns the render logic."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `read_slope_on_grid` do?",
+      "got": "`read_slope_on_grid` reads the slope from a Digital Terrain Model (DTM) window covering a destination grid and returns the slope on that grid. It uses the `rasterio` library to open the DTM file, calculate the slope using Horn's 3x3 finite differences, and resample the slope onto the destination grid."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `stage` in scripts/evaluate.py.",
+      "got": "`stage` in `scripts/evaluate.py` is a function that links the tiles and labels into a temporary directory for Ultralytics' label cache. It takes a name and a list of image paths as input. The function first removes the existing directory if it exists, then creates the necessary directories for images and labels. It then links each image and its corresponding label file to the temporary directory. "
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `IdeaBrief` in backend/src/crowdpod/models.py.",
+      "got": "`IdeaBrief` is a class defined in `backend/src/crowdpod/models.py` at line 29. It is a Pydantic model that represents a brief for an idea. The class has several fields, including `name`, `pitch`, `category`, `price`, `currency`, `price_period`, `target_hint`, `url`, and `competitor_url`. The class also has several properties, including `monthly_price`, `one_time`, `price_unit`, and `basis_price`."
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/tests/test_auth.py` responsible for?",
+      "got": "`backend/tests/test_auth.py` is responsible for testing the authentication and authorization features of the Crowdpod application. It includes tests for user registration, login, password hashing, and session management. The tests use a fake Google sign-in and verify that the application correctly handles user authentication and authorization."
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `engine/__init__.py` responsible for?",
+      "got": "`engine/__init__.py` is the entry point of the RootreX engine. It initializes the various modules and provides the main control plane for the tool. The modules include `safety`, `net`, `scanner`, `jammer`, `observer`, `ap`, `api`, and `main`. The `main` module handles UAC elevation, starts the API, and opens the pywebview window."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `detections` responsible for?",
+      "got": "`detections` is responsible for running sliced detection once per scene and caching the results as `boulders.json` next to the scene. It reads from the cache if the file exists and `rerun` is False, otherwise, it detects boulders in the scene using the `detect` function from the `detect` module, calculates their longitude and latitude, and writes the results to a JSON file."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `AnthropicProvider` do?",
+      "got": "`AnthropicProvider` is a class in the `crowdpod.llm` module that provides an interface for interacting with the Anthropic API. It is used to generate text responses from Claude models, which are AI models developed by Anthropic. The class initializes with an API key, a model name, and a base URL. It uses the `anthropic` library to interact with the Anthropic API and provides methods for checking r"
+    },
+    {
+      "kind": "module",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `backend/src/crowdpod/aggregate.py` responsible for?",
+      "got": "`backend/src/crowdpod/aggregate.py` is responsible for stage 4 of the process, which involves plain statistics over the reactions. It defines functions to calculate top phrases, determine if a reaction is paying, and handle the main function for the MCP server."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `set_blocked` do?",
+      "got": "`set_blocked` updates the `blocked` and `blocked_reason` fields in the `users` table for a given `user_id`. If `blocked` is `True`, it also deletes all login records for that user."
+    },
+    {
+      "kind": "author",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": null,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Who is the author of this repository?",
+      "got": "The author of this repository is repo-author."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `_web_url` responsible for?",
+      "got": "`backend/src/crowdpod/models.py:380-388` defines the `_web_url` function, which validates and normalizes a URL string. It ensures the URL starts with `http://` or `https://`, and raises a `ValueError` if it does not."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `list_models` responsible for?",
+      "got": "`list_models` is responsible for listing available models. It is implemented in three different places:\n\n1. In `backend/src/crowdpod/llm/anthropic_provider.py` at lines 110-111, it returns a sorted list of model IDs from the Anthropic API.\n\n2. In `backend/src/crowdpod/llm/openai_compat.py` at lines 190-192, it returns a sorted list of model IDs from the OpenAI API.\n\n3. In `backend/src/crowdpod/api"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `redact` do?",
+      "got": "`redact` is a function in the `crowdpod.runtime` module that takes a string `text` as input and returns a new string with the API key replaced by \"***\". This function is used to redact sensitive information from text that might reach the browser or a log."
+    },
+    {
+      "kind": "command",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": null,
+      "cmd_exact": true,
+      "invented": false,
+      "question": "How do I start the development server?",
+      "got": "To start the development server, navigate to the `frontend` directory and run the following command:\n\n```\nnpm run dev\n```\n\nThis will start the Next.js development server, allowing you to view your application locally."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What does `Limiter` do?",
+      "got": "`Limiter` is a class that implements a rate limiting mechanism to prevent brute-force attacks on the authentication system. It keeps track of failed login attempts for each email or address and locks the account for a specified duration if the limit is exceeded. The class uses a lock to ensure thread safety and has methods to check if a key is allowed to attempt login, mark a failed attempt, and m"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `local_only` responsible for?",
+      "got": "`local_only` is responsible for checking if the current request is from a local client or an admin. If the site is public or has admin emails, it checks if the user is an admin and not via a token. If not, it audits the request and raises a 403 Forbidden exception. If the site is not public or has no admin emails, it checks if the client's host is in the `LOCAL_CLIENTS` list. If not, it raises a 4"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "Explain `pick_quotes` in backend/src/crowdpod/architect.py.",
+      "got": "`pick_quotes` is a function in `backend/src/crowdpod/architect.py` that takes two lists as input: `crowd` and `reactions`. It returns a list of dictionaries, each containing the strongest adopt, maybe, and reject quote for each segment. The function iterates over the `crowd` and `reactions` lists, comparing the sentiment of each reaction to find the strongest quote for each segment. The function t"
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `card` responsible for?",
+      "got": "`card` is responsible for generating a short description of a persona, including their name, age, profession, mood, budget, and other relevant details. It formats this information into a string that can be used in various parts of the application, such as displaying persona cards or generating descriptions for AI models."
+    },
+    {
+      "kind": "impact",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": true,
+      "cmd_exact": null,
+      "invented": true,
+      "question": "What breaks if I change `engine/observer.py`?",
+      "got": "NOT_IN_CONTEXT. The context does not contain any specific changes to `engine/observer.py`."
+    },
+    {
+      "kind": "symbol",
+      "refusal_gold": false,
+      "refusal_correct": null,
+      "path_hit": false,
+      "cmd_exact": null,
+      "invented": false,
+      "question": "What is `Audit` responsible for?",
+      "got": "`Audit` is responsible for recording and managing audit events in the Crowdpod application. It logs events to the `audit` table, emails administrators about serious events, and deletes old events after a retention period."
+    }
+  ]
+}

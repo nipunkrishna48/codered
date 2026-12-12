@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
+  ArrowRight,
   Box,
   BrainCircuit,
   CheckCircle2,
@@ -30,7 +32,6 @@ import type {
   GraphData,
   Project,
 } from "../types/api";
-import { AiTutorView } from "./AiTutorView";
 import { ExecutionFlowView } from "./ExecutionFlowView";
 import { GraphCanvas } from "./GraphCanvas";
 import { ImpactAnalysisView } from "./ImpactAnalysisView";
@@ -50,7 +51,6 @@ export type DashboardTab =
   | "impact"
   | "project-intelligence"
   | "synthlm"
-  | "ai-tutor"
   | "source"
   | "settings";
 
@@ -58,6 +58,15 @@ interface DashboardShellProps {
   project: Project;
   onGoHome: () => void;
   onGoUpload: () => void;
+  onGoBack?: () => void;
+  previousScreenLabel?: string;
+}
+
+interface NavEntry {
+  tab: DashboardTab;
+  navItem: DashboardNavItem["id"];
+  label: string;
+  scrollTop: number;
 }
 
 interface DashboardNavItem {
@@ -103,7 +112,7 @@ const NAV_GROUPS: Array<{ label: string; items: DashboardNavItem[] }> = [
         tab: "synthlm",
         label: "SynthLM",
         icon: BrainCircuit,
-        detail: "Planned model integration",
+        detail: "Local SLM analyst · citations",
       },
     ],
   },
@@ -113,19 +122,49 @@ const NAV_GROUPS: Array<{ label: string; items: DashboardNavItem[] }> = [
   },
 ];
 
+const NAV_LABELS: Record<string, string> = Object.fromEntries(
+  NAV_GROUPS.flatMap((group) => group.items.map((item) => [item.id, item.label]))
+);
+NAV_LABELS["synthlm"] = "SynthLM";
+
+const entryFor = (
+  tab: DashboardTab,
+  navItem: DashboardNavItem["id"],
+  scrollTop = 0
+): NavEntry => ({
+  tab,
+  navItem,
+  label: NAV_LABELS[navItem] ?? tab,
+  scrollTop,
+});
+
 export const DashboardShell: React.FC<DashboardShellProps> = ({
   project,
   onGoHome,
   onGoUpload,
+  onGoBack,
+  previousScreenLabel,
 }) => {
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [activeNavItem, setActiveNavItem] = useState<DashboardNavItem["id"]>("overview");
+  const [navHistory, setNavHistory] = useState<NavEntry[]>([
+    entryFor("overview", "overview"),
+  ]);
+  const [navIndex, setNavIndex] = useState(0);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const [synthlmMounted, setSynthlmMounted] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const connectionStatus = useBackendConnection();
   const [globalSearch, setGlobalSearch] = useState("");
   const globalSearchRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Keep the analyst mounted after the first visit so its conversation
+    // survives opening a citation in Source Explorer.
+    if (activeTab === "synthlm") setSynthlmMounted(true);
+  }, [activeTab]);
 
   const [summary, setSummary] = useState<AnalysisSummary | null>(null);
   const [graph, setGraph] = useState<GraphData | null>(null);
@@ -137,13 +176,47 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   const [sourceTarget, setSourceTarget] = useState<{ path: string; line?: number } | null>(null);
   const [impactTargetId, setImpactTargetId] = useState<string | null>(null);
 
+  const restoreScroll = (scrollTop: number) => {
+    window.requestAnimationFrame(() => {
+      // The window is the scroller in this layout; main can scroll in other cases.
+      window.scrollTo(0, scrollTop);
+      if (mainRef.current) mainRef.current.scrollTop = scrollTop;
+    });
+  };
+
+  const applyEntry = (entry: NavEntry) => {
+    setActiveTab(entry.tab);
+    setActiveNavItem(entry.navItem);
+    setMobileNavOpen(false);
+    restoreScroll(entry.scrollTop);
+  };
+
+  const withCurrentScroll = (entries: NavEntry[], index: number): NavEntry[] => {
+    const currentScroll = Math.max(
+      window.scrollY,
+      mainRef.current?.scrollTop ?? 0
+    );
+    return entries.map((entry, i) =>
+      i === index ? { ...entry, scrollTop: currentScroll } : entry
+    );
+  };
+
   const navigateToTab = (
     tab: DashboardTab,
     navItem: DashboardNavItem["id"] = tab
   ) => {
-    setActiveTab(tab);
-    setActiveNavItem(navItem);
     setMobileNavOpen(false);
+    const current = navHistory[navIndex];
+    if (current && current.tab === tab && current.navItem === navItem) return;
+
+    const nextHistory = [
+      ...withCurrentScroll(navHistory, navIndex).slice(0, navIndex + 1),
+      entryFor(tab, navItem),
+    ];
+    setNavHistory(nextHistory);
+    setNavIndex(nextHistory.length - 1);
+    applyEntry(nextHistory[nextHistory.length - 1]);
+
     if (
       navItem === "symbol-search" &&
       window.matchMedia("(min-width: 1024px)").matches
@@ -151,6 +224,53 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
       window.setTimeout(() => globalSearchRef.current?.focus(), 0);
     }
   };
+
+  const goBack = () => {
+    if (navIndex > 0) {
+      const updated = withCurrentScroll(navHistory, navIndex);
+      const target = updated[navIndex - 1];
+      setNavHistory(updated);
+      setNavIndex(navIndex - 1);
+      applyEntry(target);
+    } else {
+      onGoBack?.();
+    }
+  };
+
+  const goForward = () => {
+    if (navIndex >= navHistory.length - 1) return;
+    const updated = withCurrentScroll(navHistory, navIndex);
+    const target = updated[navIndex + 1];
+    setNavHistory(updated);
+    setNavIndex(navIndex + 1);
+    applyEntry(target);
+  };
+
+  const canGoBack = navIndex > 0 || Boolean(onGoBack);
+  const canGoForward = navIndex < navHistory.length - 1;
+  const backLabel =
+    navIndex > 0 ? navHistory[navIndex - 1].label : previousScreenLabel;
+  const forwardLabel =
+    navIndex < navHistory.length - 1 ? navHistory[navIndex + 1].label : undefined;
+  const currentLabel =
+    NAV_LABELS[activeNavItem] ?? activeTab.replace("-", " ");
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest("input, textarea, select, [contenteditable='true']")
+      ) {
+        return;
+      }
+      event.preventDefault();
+      if (event.key === "ArrowLeft" && canGoBack) goBack();
+      if (event.key === "ArrowRight" && canGoForward) goForward();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [canGoBack, canGoForward, navHistory, navIndex, onGoBack]);
 
   useEffect(() => {
     if (!mobileNavOpen) return;
@@ -164,6 +284,8 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   useEffect(() => {
     setLoading(true);
     setError(null);
+    setNavHistory([entryFor("overview", "overview")]);
+    setNavIndex(0);
     Promise.all([
       api.getAnalysis(project.id),
       api.getGraph(project.id),
@@ -197,7 +319,12 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   };
 
   return (
-    <div className="cv-app flex min-h-screen overflow-x-hidden">
+    <div className="cv-app cv-interior relative flex min-h-screen overflow-x-hidden">
+      {/* Spatial depth layer: faint palette glows the glass panels refract. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute -top-40 right-[8%] h-[30rem] w-[30rem] rounded-full bg-clavicule-violetDeep/[0.16] blur-[120px]" />
+        <div className="absolute bottom-[-10rem] left-[22%] h-[24rem] w-[24rem] rounded-full bg-clavicule-gold/[0.09] blur-[120px]" />
+      </div>
       {mobileNavOpen && (
         <button
           type="button"
@@ -214,7 +341,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
       <aside
         id="workspace-navigation"
         aria-label="Workspace navigation"
-        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 max-w-[86vw] shrink-0 flex-col border-r border-clavicule-line/70 bg-clavicule-obsidian/95 shadow-cv-panel transition-transform duration-300 md:sticky md:top-0 md:z-10 md:w-[17rem] md:max-w-none md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 max-w-[86vw] shrink-0 flex-col border-r border-clavicule-line/70 bg-clavicule-obsidian/60 shadow-[inset_-1px_0_0_rgba(243,237,225,0.05)] backdrop-blur-xl transition-transform duration-300 md:sticky md:top-0 md:z-10 md:w-[17rem] md:max-w-none md:translate-x-0 ${
           mobileNavOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -274,10 +401,10 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                       aria-current={active ? "page" : undefined}
                       aria-label={item.id === "symbol-search" ? "Symbol Search; filters the loaded graph" : item.label}
                       title={item.id === "symbol-search" ? "Filters the currently loaded graph; this is not ranked project-wide search." : undefined}
-                      className={`flex w-full items-start gap-3 rounded-lg border-l-2 px-3 py-2.5 text-left text-xs transition-colors ${
+                      className={`flex w-full items-start gap-3 rounded-lg border-l-2 px-3 py-2.5 text-left text-xs backdrop-blur-md transition-colors ${
                         active
-                          ? "border-clavicule-gold bg-clavicule-panel text-clavicule-ivory"
-                          : "border-transparent text-clavicule-muted hover:bg-clavicule-panel/70 hover:text-clavicule-ivory"
+                          ? "border-clavicule-gold bg-clavicule-gold/10 text-clavicule-ivory shadow-[inset_0_1px_0_rgba(243,237,225,0.16),0_6px_18px_rgba(0,0,0,0.3)]"
+                          : "border-transparent bg-white/[0.03] text-clavicule-muted shadow-[inset_0_1px_0_rgba(243,237,225,0.07)] hover:bg-white/[0.06] hover:text-clavicule-ivory"
                       }`}
                     >
                       <item.icon
@@ -316,9 +443,37 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         </div>
       </aside>
 
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex min-h-[4.5rem] shrink-0 items-center justify-between gap-3 border-b border-clavicule-line/70 bg-clavicule-obsidian/90 px-4 backdrop-blur-md sm:px-6">
+      <div className="relative z-10 flex min-h-screen min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex min-h-[4.5rem] shrink-0 items-center justify-between gap-3 border-b border-clavicule-line/70 bg-clavicule-obsidian/55 px-4 shadow-[inset_0_-1px_0_rgba(243,237,225,0.04)] backdrop-blur-xl sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={goBack}
+                disabled={!canGoBack}
+                className="cv-icon-button disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label={backLabel ? `Go back to ${backLabel}` : "Go back"}
+                title={
+                  backLabel ? `Back to ${backLabel} (Alt+←)` : "No previous page"
+                }
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={goForward}
+                disabled={!canGoForward}
+                className="cv-icon-button disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label={forwardLabel ? `Go forward to ${forwardLabel}` : "Go forward"}
+                title={
+                  forwardLabel
+                    ? `Forward to ${forwardLabel} (Alt+→)`
+                    : "No next page"
+                }
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
@@ -330,7 +485,25 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <div className="cv-kicker truncate text-[9px]">Workspace / {activeTab.replace("-", " ")}</div>
+              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => navigateToTab("overview")}
+                  disabled={activeTab === "overview"}
+                  className="cv-kicker text-[9px] underline-offset-2 hover:underline disabled:no-underline"
+                >
+                  Workspace
+                </button>
+                <span aria-hidden="true" className="text-[9px] text-clavicule-subtle">
+                  /
+                </span>
+                <span
+                  aria-current="page"
+                  className="truncate font-mono text-[9px] uppercase tracking-[0.18em] text-clavicule-ivory"
+                >
+                  {currentLabel}
+                </span>
+              </nav>
               <h1 className="truncate text-sm font-semibold text-clavicule-ivory sm:text-base">
                 {project.name}
               </h1>
@@ -387,7 +560,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
         </header>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 overflow-y-auto">
+        <main ref={mainRef} className="min-w-0 flex-1 overflow-y-auto">
           {loading ? (
             <div className="cv-loading-state mx-auto mt-12 max-w-lg flex-col">
               <Loader2 className="h-6 w-6 animate-spin text-clavicule-gold" />
@@ -458,16 +631,17 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                 />
               )}
 
-              {activeTab === "synthlm" && (
-                <SynthLMView onOpenAiTutor={() => navigateToTab("ai-tutor")} />
-              )}
-
-              {activeTab === "ai-tutor" && (
-                <AiTutorView
-                  projectId={project.id}
-                  projectName={project.name}
-                  onOpenSource={handleOpenSource}
-                />
+              {synthlmMounted && (
+                <div className={activeTab === "synthlm" ? undefined : "hidden"}>
+                  <SynthLMView
+                    projectId={project.id}
+                    projectName={project.name}
+                    projectSourceType={project.source_type}
+                    projectSourceUrl={project.source_url}
+                    onOpenSource={handleOpenSource}
+                    onImportRepository={onGoUpload}
+                  />
+                </div>
               )}
 
               {activeTab === "source" && (
