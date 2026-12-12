@@ -1,6 +1,6 @@
 """Vendored synthLM analyst (read-only, local SLM) for the CodeAtlas backend.
 
-Source project: E:\\claude-lab\\codered, made by deeptech760-stack.
+Original standalone project by deeptech760-stack (SynthLM).
 Kept as a self-contained package on purpose: only a repository root goes in, and
 nothing here imports the analyzer, graph engine or project intelligence.
 """

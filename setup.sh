@@ -63,7 +63,16 @@ if ! command -v ollama >/dev/null 2>&1; then
 fi
 echo "    using: $(command -v ollama || echo ollama)"
 
-# --- 3. Model download (public HF repo — no account/token needed) -----------
+# --- 2b. Disk space ----------------------------------------------------------
+step "Checking disk space (model + deps need ~6 GB free)"
+FREE_KB=$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')
+if [ -n "$FREE_KB" ] && [ "$FREE_KB" -lt 6000000 ]; then
+  echo "WARNING: only ~$((FREE_KB / 1048576)) GB free. The download is 3.3 GB plus Ollama/deps." >&2
+else
+  echo "    space OK"
+fi
+
+# --- 3. Model download (public HF repo - no account/token needed) -----------
 step "Downloading SynthLM model (3.3GB, resumes if interrupted)"
 mkdir -p "$(dirname "$MODEL_FILE")"
 PRESENT=0
@@ -96,6 +105,11 @@ fi
 step "Setting up backend virtual environment"
 run "$PY -m venv backend/.venv"
 if [ "$DRY_RUN" != "1" ]; then
+  if [ ! -x ./backend/.venv/bin/python ]; then
+    echo "ERROR: venv creation failed. On Debian/Ubuntu install the venv support first:" >&2
+    echo "  sudo apt install python3-venv python3-pip   (matching your Python version)" >&2
+    exit 1
+  fi
   ./backend/.venv/bin/pip install -r backend/requirements.txt
 fi
 
@@ -114,16 +128,14 @@ fi
 
 cat <<'EOF'
 
-==> Done. Run the app (two terminals):
+==> Done. Verify, then start both servers with one command:
 
-  Terminal 1 (backend):
-    cd backend
-    ./.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+    ./backend/.venv/bin/python scripts/doctor.py
+    ./backend/.venv/bin/python scripts/run_dev.py
 
-  Terminal 2 (frontend):
-    cd frontend
-    npm run dev
-    then open http://localhost:5173/codered/
+run_dev.py starts the backend (port 8001) and frontend (port 5173), waits
+for the backend health check, and opens http://localhost:5173/codered/.
+Ctrl+C stops both.
 
 Ollama must be running for model answers. Deterministic features work without it.
 EOF

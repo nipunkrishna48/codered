@@ -86,6 +86,16 @@ if (-not $ollamaExe) {
 }
 Write-Host "    using: $ollamaExe"
 
+# --- 2b. Disk space ---------------------------------------------------------
+Step "Checking disk space (model + deps need ~6 GB free)"
+$drive = (Split-Path -Qualifier $RepoRoot)
+$freeBytes = (Get-PSDrive ($drive.TrimEnd(':'))).Free
+if ($freeBytes -lt 6GB) {
+  Write-Warning "Only $([math]::Round($freeBytes/1GB,1)) GB free on $drive. The download is 3.3 GB plus Ollama/deps; free space or use -SkipFrontend and skip the model step manually if needed."
+} else {
+  Write-Host "    $([math]::Round($freeBytes/1GB,1)) GB free"
+}
+
 # --- 3. Model download (public HF repo - no account/token needed) ----------
 Step "Downloading SynthLM model (3.3GB, resumes if interrupted)"
 New-Item -ItemType Directory -Force -Path (Split-Path $ModelFile) | Out-Null
@@ -147,16 +157,14 @@ if (-not $SkipFrontend) {
 
 Step "Done"
 Write-Host @"
-Run the app (two terminals):
+Verify everything, then start both servers with one command:
 
-  Terminal 1 (backend):
-    cd backend
-    .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+    backend\.venv\Scripts\python.exe scripts\doctor.py
+    backend\.venv\Scripts\python.exe scripts\run_dev.py
 
-  Terminal 2 (frontend):
-    cd frontend
-    npm run dev
-    then open http://localhost:5173/codered/
+run_dev.py starts the backend (port 8001) and frontend (port 5173), waits
+for the backend health check, and opens http://localhost:5173/codered/.
+Ctrl+C stops both.
 
 Ollama must be running (it starts with Windows / from the Start menu) for
 model answers. Deterministic features work without it.

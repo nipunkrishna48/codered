@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""One-command local dev launcher: backend + frontend, Ctrl+C stops both.
+
+    python scripts/run_dev.py [--port 8001] [--frontend-port 5173] [--no-browser]
+
+Loads repo-root `.env` (copy `.env.example`) into the child processes,
+waits for the backend health endpoint, then opens the browser.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BACKEND = ROOT / "backend"
+FRONTEND = ROOT / "frontend"
+
+
+def load_env_file(path: Path, env: dict[str, str]) -> None:
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip().strip("\"'")
+        if key and key not in env:
+            env[key] = value
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8001, help="backend port (default 8001)")
+    parser.add_argument("--frontend-port", type=int, default=5173, help="frontend port (default 5173)")
+    parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    args = parser.parse_args()
+
+    env = dict(os.environ)
+    load_env_file(ROOT / ".env", env)
+
+    venv_py = BACKEND / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not venv_py.exists():
+        print("backend/.venv missing — run setup.ps1 (Windows) or ./setup.sh first.", file=sys.stderr)
+        return 2
+    if not (FRONTEND / "node_modules" / "vite").exists():
+        print("frontend deps missing — run: cd frontend && npm ci", file=sys.stderr)
+        return 2
+
+    procs: list[subprocess.Popen] = []
+
+    def spawn(argv: list[str], cwd: Path) -> subprocess.Popen:
+        kwargs: dict = {"cwd": cwd, "env": env}
+        if os.name == "nt":  # own process group so Ctrl+C cleanup reaches children
+            kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+        proc = subprocess.Popen(argv, **kwargs)
+        procs.append(proc)
+        return proc
+
+    def stop_all() -> None:
+        for proc in procs:
+            if proc.poll() is None:
+                try:
+                    if os.name == "nt":
+                        os.kill(proc.pid, signal.CTRL_BREAK_EVENT)
+                    else:
+                        proc.terminate()
+                except (OSError, ProcessLookupError):
+                    pass
+        for proc in procs:
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+
+    try:
+        print(f"Starting backend on http://127.0.0.1:{args.port} ...")
+        backend = spawn([str(venv_py), "-m", "uvicorn", "app.main:app",
+                         "--host", "127.0.0.1", "--port", str(args.port)], BACKEND)
+        # Frontend proxy targets 8001 by default in vite.config.ts; when a
+        # custom backend port is requested, point the proxy at it via env is
+        # not supported by vite.config, so warn instead of silently breaking.
+        if args.port != 8001:
+            print(f"WARNING: vite.config.ts proxies to 8001; backend on {args.port} "
+                  "will not be reached by the dev frontend. Keep --port 8001 for local dev.")
+        health_url = f"http://127.0.0.1:{args.port}/api/health"
+        deadline = time.time() + 60
+        while time.time() < deadline:
+            if backend.poll() is not None:
+                print(f"Backend exited early (code {backend.returncode}). See output above.", file=sys.stderr)
+                return 1
+            try:
+                with urllib.request.urlopen(health_url, timeout=2) as resp:
+                    if resp.status == 200:
+                        break
+            except Exception:
+                time.sleep(0.5)
+        else:
+            print(f"Backend did not become healthy within 60s ({health_url}).", file=sys.stderr)
+            return 1
+        print("Backend healthy.")
+
+        print(f"Starting frontend on http://127.0.0.1:{args.frontend_port} ...")
+        frontend = spawn(["npm", "run", "dev", "--", "--port", str(args.frontend_port),
+                          "--host", "127.0.0.1"], FRONTEND)
+        url = f"http://127.0.0.1:{args.frontend_port}/codered/"
+        time.sleep(3)
+        if frontend.poll() is not None:
+            print(f"Frontend exited early (code {frontend.returncode}). See output above.", file=sys.stderr)
+            return 1
+        print(f"\nOpen: {url}\nPress Ctrl+C to stop both servers.")
+        if not args.no_browser:
+            webbrowser.open(url)
+        while True:
+            if backend.poll() is not None or frontend.poll() is not None:
+                print("A child process exited; stopping the other.")
+                break
+            time.sleep(0.5)
+        return 0
+    except KeyboardInterrupt:
+        print("\nStopping...")
+        return 0
+    finally:
+        stop_all()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
