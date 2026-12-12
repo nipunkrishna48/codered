@@ -92,7 +92,7 @@ export const ExecutionFlowView: React.FC<ExecutionFlowViewProps> = ({ data, onOp
       </div>
 
       {data.entry_points.length === 0 ? (
-        <div className="p-12 text-center rounded-xl bg-[#0d0e14] border border-white/[0.07] text-xs text-zinc-500">
+        <div className="cv-empty-state p-12 text-xs">
           No clear execution entry points were detected in this codebase.
         </div>
       ) : (
@@ -108,7 +108,7 @@ export const ExecutionFlowView: React.FC<ExecutionFlowViewProps> = ({ data, onOp
                   className={`w-full text-left p-4 rounded-xl border transition-all ${
                     active
                       ? "bg-violet-600/15 border-violet-500/50"
-                      : "bg-[#0d0e14] border-white/[0.07] hover:border-white/[0.15]"
+                      : "bg-clavicule-surface border-white/[0.07] hover:border-white/[0.15]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -136,7 +136,7 @@ export const ExecutionFlowView: React.FC<ExecutionFlowViewProps> = ({ data, onOp
           </div>
 
           {/* Flow Tree Canvas */}
-          <div className="lg:col-span-8 p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07]">
+          <div className="cv-card lg:col-span-8 p-5">
             {selectedFlow && (
               <>
                 <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/[0.06]">
@@ -146,7 +146,7 @@ export const ExecutionFlowView: React.FC<ExecutionFlowViewProps> = ({ data, onOp
                   </div>
                   <button
                     onClick={() => onOpenFile(selectedFlow.file_path, selectedFlow.line_start)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-mono bg-[#12131c] border border-white/[0.1] hover:border-violet-500/40 text-zinc-200"
+                    className="cv-button cv-button-secondary min-h-9 rounded-lg px-3 py-1.5 text-xs font-mono"
                   >
                     Open {selectedFlow.file_path}:{selectedFlow.line_start}
                   </button>

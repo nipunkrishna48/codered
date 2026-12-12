@@ -27,7 +27,14 @@ interface OverviewViewProps {
   onOpenFile: (path: string, line?: number) => void;
 }
 
-const CHART_COLORS = ["#8b5cf6", "#eab308", "#10b981", "#06b6d4", "#ec4899", "#f97316"];
+const CHART_COLORS = [
+  "var(--cv-node-file)",
+  "var(--cv-node-class)",
+  "var(--cv-node-function)",
+  "var(--cv-node-method)",
+  "var(--cv-pink)",
+  "var(--cv-orange)",
+];
 
 export const OverviewView: React.FC<OverviewViewProps> = ({
   summary,
@@ -40,28 +47,28 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       value: summary.total_files,
       sub: `${summary.source_files} parsed source • ${summary.total_lines.toLocaleString()} LOC`,
       icon: FileCode2,
-      color: "text-violet-400",
+      color: "text-clavicule-violet",
     },
     {
       label: "Functions & Methods",
       value: summary.total_functions + summary.total_methods,
       sub: `${summary.total_functions} functions • ${summary.total_methods} methods`,
       icon: Code2,
-      color: "text-emerald-400",
+      color: "text-clavicule-success",
     },
     {
       label: "Classes",
       value: summary.total_classes,
       sub: "Object-oriented definitions",
       icon: Box,
-      color: "text-amber-400",
+      color: "text-clavicule-gold",
     },
     {
       label: "Dependencies",
       value: summary.total_dependencies,
       sub: `${summary.total_calls} function call edges`,
       icon: GitBranch,
-      color: "text-cyan-400",
+      color: "text-clavicule-info",
     },
   ];
 
@@ -73,12 +80,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   }));
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
       {/* Header Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/[0.06]">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-xl font-semibold text-white">{summary.project_name}</h2>
+            <h2 className="text-xl font-semibold text-clavicule-ivory">{summary.project_name}</h2>
             {summary.is_demo && (
               <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
                 Live Demo Pipeline
@@ -94,14 +101,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           {summary.frameworks.map((fw) => (
             <span
               key={fw}
-              className="px-2.5 py-1 rounded-md text-xs font-mono bg-violet-500/10 text-violet-300 border border-violet-500/25"
+              className="cv-badge"
             >
               {fw}
             </span>
           ))}
           <button
             onClick={() => onNavigateTab("architecture")}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-violet-600 hover:bg-violet-500 text-white transition-colors inline-flex items-center gap-1.5"
+            className="cv-button cv-button-primary"
           >
             <Network className="w-3.5 h-3.5" />
             Open Architecture Graph
@@ -114,7 +121,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         {kpis.map((k) => (
           <div
             key={k.label}
-            className="p-4 rounded-xl bg-[#0d0e14] border border-white/[0.07] hover:border-white/[0.14] transition-colors"
+            className="cv-card p-4 transition-colors hover:border-clavicule-gold/30"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs text-zinc-400">{k.label}</span>
@@ -131,7 +138,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Most Connected Modules Chart */}
-        <div className="lg:col-span-7 p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07]">
+        <div className="cv-card lg:col-span-7 p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">Most Connected Modules</h3>
@@ -148,18 +155,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={moduleChartData} layout="vertical" margin={{ left: 10, right: 20 }}>
-                  <XAxis type="number" stroke="#52525b" fontSize={11} />
-                  <YAxis dataKey="name" type="category" stroke="#a1a1aa" fontSize={11} width={135} />
+                  <XAxis type="number" stroke="var(--cv-subtle)" fontSize={11} />
+                  <YAxis dataKey="name" type="category" stroke="var(--cv-muted)" fontSize={11} width={135} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#12131c",
+                      backgroundColor: "var(--cv-panel)",
                       border: "1px solid rgba(255,255,255,0.1)",
                       borderRadius: "8px",
                       fontSize: "12px",
                     }}
                   />
-                  <Bar dataKey="incoming" name="Incoming Dependents" stackId="a" fill="#8b5cf6" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="outgoing" name="Outgoing Imports" stackId="a" fill="#eab308" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="incoming" name="Incoming Dependents" stackId="a" fill="var(--cv-node-file)" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="outgoing" name="Outgoing Imports" stackId="a" fill="var(--cv-node-class)" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -171,7 +178,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         {/* Language Breakdown */}
-        <div className="lg:col-span-5 p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07] flex flex-col justify-between">
+        <div className="cv-card lg:col-span-5 flex flex-col justify-between p-5">
           <div>
             <h3 className="text-sm font-semibold text-zinc-100">Programming Languages</h3>
             <p className="text-xs text-zinc-500 mb-4">Detected from repository file extensions & AST</p>
@@ -209,7 +216,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   <button
                     key={cf}
                     onClick={() => onOpenFile(cf, 1)}
-                    className="px-2 py-1 rounded text-[11px] font-mono bg-[#12131c] border border-white/[0.07] text-zinc-300 hover:border-violet-500/40"
+                    className="cv-button cv-button-secondary min-h-8 rounded px-2 py-1 text-[11px] font-mono"
                   >
                     {cf}
                   </button>
@@ -223,7 +230,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       {/* Bottom Row: Entry Points, Critical Components & Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Entry Points */}
-        <div className="p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07]">
+        <div className="cv-card p-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-amber-400" />
@@ -242,7 +249,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <button
                   key={ep.file_path}
                   onClick={() => onOpenFile(ep.file_path, 1)}
-                  className="w-full text-left p-2.5 rounded-lg bg-[#12131c] border border-white/[0.06] hover:border-amber-500/40 transition-colors"
+                  className="cv-panel w-full rounded-lg p-2.5 text-left transition-colors hover:border-clavicule-gold/40"
                 >
                   <div className="text-xs font-mono text-amber-200">{ep.file_path}</div>
                   <div className="text-[11px] text-zinc-400 mt-0.5">{ep.reason}</div>
@@ -255,7 +262,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         {/* Critical Components */}
-        <div className="p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07]">
+        <div className="cv-card p-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-violet-400" />
@@ -273,7 +280,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <button
                 key={comp.id}
                 onClick={() => onOpenFile(comp.file_path, 1)}
-                className="w-full text-left p-2.5 rounded-lg bg-[#12131c] border border-white/[0.06] hover:border-violet-500/40 transition-colors flex items-center justify-between gap-2"
+                className="cv-panel flex w-full items-center justify-between gap-2 rounded-lg p-2.5 text-left transition-colors hover:border-clavicule-violet/40"
               >
                 <div className="min-w-0">
                   <div className="text-xs font-mono text-zinc-100 truncate">{comp.name}</div>
@@ -288,7 +295,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
 
         {/* Recent Analysis Activity */}
-        <div className="p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07]">
+        <div className="cv-card p-5">
           <div className="flex items-center gap-2 mb-3">
             <Activity className="w-4 h-4 text-emerald-400" />
             <h3 className="text-sm font-semibold text-zinc-100">Analysis Pipeline Log</h3>

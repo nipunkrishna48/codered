@@ -49,35 +49,35 @@ const NODE_STYLE_META: Record<
   { color: string; bg: string; border: string; label: string; icon: React.FC<{ className?: string }> }
 > = {
   module: {
-    color: "#818cf8",
+    color: "var(--cv-node-module)",
     bg: "bg-indigo-500/10",
     border: "border-indigo-500/40",
     label: "MODULE",
     icon: Folder,
   },
   file: {
-    color: "#8b5cf6",
+    color: "var(--cv-node-file)",
     bg: "bg-violet-500/10",
     border: "border-violet-500/40",
     label: "FILE",
     icon: FileCode2,
   },
   class: {
-    color: "#eab308",
+    color: "var(--cv-node-class)",
     bg: "bg-amber-500/10",
     border: "border-amber-500/40",
     label: "CLASS",
     icon: Box,
   },
   function: {
-    color: "#10b981",
+    color: "var(--cv-node-function)",
     bg: "bg-emerald-500/10",
     border: "border-emerald-500/40",
     label: "FUNCTION",
     icon: Code2,
   },
   method: {
-    color: "#06b6d4",
+    color: "var(--cv-node-method)",
     bg: "bg-cyan-500/10",
     border: "border-cyan-500/40",
     label: "METHOD",
@@ -86,11 +86,11 @@ const NODE_STYLE_META: Record<
 };
 
 const EDGE_COLORS: Record<EdgeType, string> = {
-  IMPORTS: "#8b5cf6",
-  DEPENDS_ON: "#eab308",
-  CALLS: "#10b981",
-  CONTAINS: "#475569",
-  INHERITS: "#ec4899",
+  IMPORTS: "var(--cv-node-file)",
+  DEPENDS_ON: "var(--cv-node-class)",
+  CALLS: "var(--cv-node-function)",
+  CONTAINS: "var(--cv-edge-contains)",
+  INHERITS: "var(--cv-pink)",
 };
 
 type CustomNodeData = {
@@ -107,7 +107,7 @@ const CustomGraphNode: React.FC<NodeProps<Node<CustomNodeData>>> = ({ data }) =>
 
   return (
     <div
-      className={`min-w-[185px] max-w-[235px] rounded-lg px-3 py-2 bg-[#12131c] border transition-all shadow-lg ${
+      className={`min-w-[185px] max-w-[235px] rounded-lg px-3 py-2 bg-clavicule-panel border transition-all shadow-lg ${
         selectedNode
           ? "border-amber-400 ring-2 ring-amber-400/30"
           : highlighted
@@ -313,7 +313,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
     });
 
     const rfEdges: Edge[] = filteredRaw.fEdges.map((e) => {
-      const color = EDGE_COLORS[e.type] || "#64748b";
+      const color = EDGE_COLORS[e.type] || "var(--cv-edge-contains)";
       const isActive = selectedId ? e.source === selectedId || e.target === selectedId : true;
       return {
         id: e.id,
@@ -327,8 +327,8 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
           strokeDasharray: e.inferred || e.type === "CONTAINS" ? "5 4" : undefined,
           opacity: selectedId ? (isActive ? 0.95 : 0.14) : e.type === "CONTAINS" ? 0.35 : 0.72,
         },
-        labelStyle: { fill: "#a1a1aa", fontSize: 9, fontFamily: "JetBrains Mono, monospace" },
-        labelBgStyle: { fill: "#07070b", fillOpacity: 0.75 },
+        labelStyle: { fill: "var(--cv-muted)", fontSize: 9, fontFamily: "JetBrains Mono, monospace" },
+        labelBgStyle: { fill: "var(--cv-void)", fillOpacity: 0.75 },
         markerEnd: {
           type: MarkerType.ArrowClosed,
           color,
@@ -388,9 +388,9 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col bg-[#07070b]">
+    <div className="h-[calc(100vh-4rem)] flex flex-col bg-clavicule-void">
       {/* Toolbar */}
-      <div className="px-5 py-3 border-b border-white/[0.06] bg-[#0a0b10] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-5 py-3 border-b border-white/[0.06] bg-clavicule-obsidian flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-white">{title}</h2>
           <p className="text-[11px] text-zinc-400">{subtitle}</p>
@@ -405,12 +405,12 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search node or file..."
-              className="pl-8 pr-3 py-1.5 w-48 rounded-lg bg-[#12131c] border border-white/[0.08] text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-violet-500 focus:outline-none"
+              className="cv-input min-h-9 w-48 pl-8 pr-3 py-1.5 text-xs"
             />
           </div>
 
           {/* Node type pills */}
-          <div className="flex items-center gap-1 bg-[#12131c] p-1 rounded-lg border border-white/[0.07]">
+          <div className="cv-tabs flex items-center gap-1 p-1">
             <Filter className="w-3 h-3 text-zinc-500 ml-1 mr-0.5" />
             {availableNodeTypes.map((t) => {
               const active = enabledNodeTypes.has(t);
@@ -431,7 +431,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
           </div>
 
           {/* Edge type pills */}
-          <div className="hidden xl:flex items-center gap-1 bg-[#12131c] p-1 rounded-lg border border-white/[0.07]">
+          <div className="cv-tabs hidden items-center gap-1 p-1 xl:flex">
             {availableEdgeTypes.map((et) => {
               const active = enabledEdgeTypes.has(et);
               return (
@@ -454,7 +454,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
               className={`px-2.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border transition-colors ${
                 isolateSelected
                   ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
-                  : "bg-[#12131c] border-white/[0.08] text-zinc-300 hover:border-violet-500/40"
+                  : "bg-clavicule-panel border-white/[0.08] text-zinc-300 hover:border-violet-500/40"
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -464,14 +464,14 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
 
           <button
             onClick={() => setDirection((d) => (d === "LR" ? "TB" : "LR"))}
-            className="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-[#12131c] border border-white/[0.08] text-zinc-300 hover:border-violet-500/40"
+            className="cv-button cv-button-secondary min-h-9 rounded-lg px-2.5 py-1.5 text-xs font-mono"
           >
             Layout: {direction}
           </button>
 
           <button
             onClick={handleFit}
-            className="p-1.5 rounded-lg bg-[#12131c] border border-white/[0.08] text-zinc-300 hover:text-white"
+            className="cv-icon-button h-9 w-9"
             title="Fit to screen"
           >
             <Maximize2 className="w-3.5 h-3.5" />
@@ -503,14 +503,14 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
             <MiniMap
               nodeColor={(n) => {
                 const raw = (n.data as CustomNodeData | undefined)?.raw;
-                return raw ? NODE_STYLE_META[raw.type]?.color || "#8b5cf6" : "#8b5cf6";
+                return raw ? NODE_STYLE_META[raw.type]?.color || "var(--cv-node-file)" : "var(--cv-node-file)";
               }}
               maskColor="rgba(7, 7, 11, 0.75)"
             />
           </ReactFlow>
 
           {/* Graph Legend */}
-          <div className="absolute bottom-4 left-14 z-10 px-3 py-2 rounded-lg bg-[#0d0e14]/90 backdrop-blur-md border border-white/[0.08] flex flex-wrap items-center gap-3 text-[10px] font-mono text-zinc-400">
+          <div className="absolute bottom-4 left-14 z-10 px-3 py-2 rounded-lg bg-clavicule-surface/90 backdrop-blur-md border border-white/[0.08] flex flex-wrap items-center gap-3 text-[10px] font-mono text-zinc-400">
             <span className="text-zinc-500 uppercase">Legend:</span>
             <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-violet-500" /> IMPORTS</span>
             <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> CALLS</span>
@@ -521,7 +521,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
 
         {/* Node Inspector Drawer */}
         {selectedNodeObj && (
-          <aside className="w-80 sm:w-96 border-l border-white/[0.08] bg-[#0d0e14] flex flex-col overflow-hidden z-20">
+          <aside className="w-80 sm:w-96 border-l border-white/[0.08] bg-clavicule-surface flex flex-col overflow-hidden z-20">
             <div className="p-4 border-b border-white/[0.06] flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -563,7 +563,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
                 </button>
                 <button
                   onClick={() => onRunImpact(selectedNodeObj.id)}
-                  className="px-3 py-2 rounded-lg text-xs font-medium bg-[#181a26] hover:bg-[#1f2233] border border-amber-500/30 text-amber-300 inline-flex items-center justify-center gap-1.5 transition-colors"
+                  className="cv-button cv-button-secondary text-xs text-clavicule-gold"
                 >
                   <ShieldAlert className="w-3.5 h-3.5" />
                   Impact Check
@@ -573,7 +573,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
               {selectedNodeObj.signature && (
                 <div>
                   <div className="text-[10px] font-mono uppercase text-zinc-500 mb-1">Signature</div>
-                  <pre className="p-2.5 rounded-lg bg-[#07070b] border border-white/[0.06] text-[11px] font-mono text-violet-200 overflow-x-auto">
+                  <pre className="p-2.5 rounded-lg bg-clavicule-void border border-white/[0.06] text-[11px] font-mono text-violet-200 overflow-x-auto">
                     {selectedNodeObj.signature}
                   </pre>
                 </div>
@@ -582,7 +582,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
               {selectedNodeObj.docstring && (
                 <div>
                   <div className="text-[10px] font-mono uppercase text-zinc-500 mb-1">Docstring</div>
-                  <div className="p-2.5 rounded-lg bg-[#12131c] border border-white/[0.06] text-xs text-zinc-300 leading-relaxed">
+                  <div className="p-2.5 rounded-lg bg-clavicule-panel border border-white/[0.06] text-xs text-zinc-300 leading-relaxed">
                     {selectedNodeObj.docstring}
                   </div>
                 </div>
@@ -590,15 +590,15 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
 
               {/* Metrics */}
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2 rounded-lg bg-[#12131c] border border-white/[0.06]">
+                <div className="p-2 rounded-lg bg-clavicule-panel border border-white/[0.06]">
                   <div className="text-[10px] text-zinc-500">In-Degree</div>
                   <div className="text-sm font-mono font-semibold text-white">{selectedNodeObj.metrics.in_degree}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-[#12131c] border border-white/[0.06]">
+                <div className="p-2 rounded-lg bg-clavicule-panel border border-white/[0.06]">
                   <div className="text-[10px] text-zinc-500">Out-Degree</div>
                   <div className="text-sm font-mono font-semibold text-white">{selectedNodeObj.metrics.out_degree}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-[#12131c] border border-white/[0.06]">
+                <div className="p-2 rounded-lg bg-clavicule-panel border border-white/[0.06]">
                   <div className="text-[10px] text-zinc-500">LOC</div>
                   <div className="text-sm font-mono font-semibold text-white">{selectedNodeObj.metrics.lines_of_code}</div>
                 </div>
@@ -617,7 +617,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
                       <button
                         key={edge.id}
                         onClick={() => setSelectedId(node.id)}
-                        className="w-full text-left p-2 rounded-lg bg-[#12131c] border border-white/[0.06] hover:border-violet-500/40 transition-colors flex items-center justify-between gap-2"
+                        className="w-full text-left p-2 rounded-lg bg-clavicule-panel border border-white/[0.06] hover:border-violet-500/40 transition-colors flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-mono text-zinc-200 truncate">{node.label}</div>
@@ -645,7 +645,7 @@ const InnerGraphCanvas: React.FC<GraphCanvasProps> = ({
                       <button
                         key={edge.id}
                         onClick={() => setSelectedId(node.id)}
-                        className="w-full text-left p-2 rounded-lg bg-[#12131c] border border-white/[0.06] hover:border-violet-500/40 transition-colors flex items-center justify-between gap-2"
+                        className="w-full text-left p-2 rounded-lg bg-clavicule-panel border border-white/[0.06] hover:border-violet-500/40 transition-colors flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-mono text-zinc-200 truncate">{node.label}</div>

@@ -83,7 +83,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
     badgeClass: string,
     emptyText: string
   ) => (
-    <div className="p-4 rounded-xl bg-[#0d0e14] border border-white/[0.07]">
+    <div className="cv-card p-4">
       <div className="flex items-center justify-between mb-3">
         <div>
           <h4 className="text-sm font-semibold text-white">{title}</h4>
@@ -103,7 +103,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
           {items.map((item) => (
             <div
               key={item.node_id}
-              className="p-3 rounded-lg bg-[#12131c] border border-white/[0.06] hover:border-violet-500/35 transition-colors"
+              className="cv-panel rounded-lg p-3 transition-colors hover:border-clavicule-violet/35"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -154,7 +154,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Target Selector */}
-        <div className="lg:col-span-4 rounded-xl bg-[#0d0e14] border border-white/[0.07] p-4 flex flex-col max-h-[75vh]">
+        <div className="cv-card lg:col-span-4 flex max-h-[75vh] flex-col p-4">
           <div className="relative mb-3">
             <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -162,7 +162,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter symbol or file..."
-              className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#07070b] border border-white/[0.08] text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-violet-500 focus:outline-none"
+              className="cv-input min-h-9 w-full pl-8 pr-3 py-2 text-xs"
             />
           </div>
 
@@ -176,7 +176,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
                   className={`w-full text-left p-2.5 rounded-lg border transition-colors ${
                     active
                       ? "bg-violet-600/15 border-violet-500/50"
-                      : "bg-[#12131c] border-white/[0.05] hover:border-white/[0.15]"
+                      : "bg-clavicule-panel border-white/[0.05] hover:border-white/[0.15]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -196,7 +196,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
         {/* Impact Report */}
         <div className="lg:col-span-8 space-y-4">
           {loading ? (
-            <div className="p-16 rounded-xl bg-[#0d0e14] border border-white/[0.07] flex items-center justify-center gap-2 text-xs text-zinc-400">
+            <div className="cv-empty-state flex items-center justify-center gap-2 p-16 text-xs">
               <Loader2 className="w-4 h-4 animate-spin text-violet-400" />
               Traversing reverse dependency graph...
             </div>
@@ -207,7 +207,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
           ) : report ? (
             <>
               {/* Summary Header */}
-              <div className="p-5 rounded-xl bg-[#0d0e14] border border-white/[0.08]">
+              <div className="cv-card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <ShieldAlert className="w-5 h-5 text-amber-400" />
@@ -240,7 +240,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
                       <button
                         key={af}
                         onClick={() => onOpenSource(af, 1)}
-                        className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#12131c] border border-white/[0.07] text-zinc-300 hover:border-violet-500/40"
+                        className="cv-button cv-button-secondary min-h-8 rounded px-2 py-0.5 text-[11px] font-mono"
                       >
                         {af}
                       </button>
@@ -273,7 +273,7 @@ export const ImpactAnalysisView: React.FC<ImpactAnalysisViewProps> = ({
                 "No uncertain inferred dependents."
               )}
 
-              <div className="p-3 rounded-lg bg-[#0a0b10] border border-white/[0.06] flex items-center gap-2 text-[11px] text-zinc-500">
+              <div className="cv-panel flex items-center gap-2 rounded-lg p-3 text-[11px] text-zinc-500">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span>Only relationships established in the analysed NetworkX AST/import graph are reported.</span>
               </div>

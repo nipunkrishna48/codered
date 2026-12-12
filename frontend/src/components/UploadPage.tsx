@@ -126,78 +126,86 @@ export const UploadPage: React.FC<UploadPageProps> = ({
   const stageIdx = PIPELINE_STEPS.findIndex((s) => s.key === activeStage);
 
   return (
-    <div className="min-h-screen bg-[#07070b] text-zinc-100 flex flex-col">
-      <header className="border-b border-white/[0.06] bg-[#07070b]/80 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+    <div className="cv-app relative flex min-h-screen flex-col overflow-hidden">
+      <div aria-hidden="true" className="cv-ambient-grid pointer-events-none absolute inset-x-0 top-0 h-96 opacity-40" />
+      <header className="relative z-10 border-b border-clavicule-line/70 bg-clavicule-void/85">
+        <div className="mx-auto flex min-h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <button
+              type="button"
               onClick={onBack}
-              className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-colors"
-              title="Back to landing"
+              className="cv-icon-button"
+              aria-label="Back to landing page"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <Logo size="sm" />
           </div>
           <button
+            type="button"
             onClick={onTryDemo}
             disabled={isLoadingDemo || isProcessing}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/25 hover:bg-amber-500/20 transition-all disabled:opacity-50"
+            className="cv-button cv-button-secondary min-h-10 px-3 text-[11px] sm:px-4 sm:text-xs"
           >
-            <Play className="w-3.5 h-3.5" />
-            <span>{isLoadingDemo ? "Analysing Demo..." : "Try demo project"}</span>
+            <Play className="h-3.5 w-3.5 text-clavicule-gold" />
+            <span>{isLoadingDemo ? "Opening demo..." : "Try demo project"}</span>
           </button>
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-12">
-        <div className="mb-8">
-          <span className="text-xs font-mono uppercase tracking-wider text-violet-400">Repository Ingestion</span>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-white mt-1.5">
-            Import a codebase for analysis
+      <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
+        <div className="mb-8 max-w-2xl">
+          <span className="cv-kicker">Repository ingestion</span>
+          <h1 className="cv-display mt-3 text-4xl leading-tight sm:text-5xl">
+            Bring a codebase into view.
           </h1>
-          <p className="text-sm text-zinc-400 mt-1.5">
-            Upload a ZIP archive or connect a public GitHub repository. Code is parsed statically and never executed.
+          <p className="mt-3 text-sm leading-7 text-clavicule-muted">
+            Upload a ZIP archive or connect a public GitHub repository. Clavicule reads source statically and never executes it.
           </p>
         </div>
 
         {/* Method Tabs */}
-        <div className="inline-flex p-1 rounded-lg bg-[#0d0e14] border border-white/[0.08] mb-6">
+        <div className="cv-tabs mb-5 inline-flex max-w-full gap-1 overflow-x-auto p-1" role="tablist" aria-label="Repository import method">
           <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "zip"}
             onClick={() => {
               setTab("zip");
               setError(null);
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-medium transition-all ${
-              tab === "zip"
-                ? "bg-violet-600 text-white shadow"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
+            className={`cv-tab inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-medium ${tab === "zip" ? "is-active" : ""}`}
           >
             <FileArchive className="w-3.5 h-3.5" />
-            ZIP Archive Upload
+            ZIP archive
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "github"}
             onClick={() => {
               setTab("github");
               setError(null);
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-medium transition-all ${
-              tab === "github"
-                ? "bg-violet-600 text-white shadow"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
+            className={`cv-tab inline-flex items-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-medium ${tab === "github" ? "is-active" : ""}`}
           >
             <Github className="w-3.5 h-3.5" />
-            GitHub Repository URL
+            Public GitHub
           </button>
         </div>
 
         {/* Main Card */}
-        <div className="rounded-xl bg-[#0d0e14] border border-white/[0.08] p-6">
+        <div className="cv-card p-4 sm:p-6">
           {tab === "zip" ? (
             <div>
               <div
+                role="button"
+                tabIndex={0}
+                aria-label={
+                  selectedFile
+                    ? `Selected file ${selectedFile.name}. Choose a different ZIP archive.`
+                    : "Choose or drop a ZIP archive to import"
+                }
                 onDragOver={(e) => {
                   e.preventDefault();
                   setDragOver(true);
@@ -209,11 +217,13 @@ export const UploadPage: React.FC<UploadPageProps> = ({
                   handleFilePick(e.dataTransfer.files?.[0]);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`cursor-pointer rounded-xl border-2 border-dashed p-10 text-center transition-all ${
-                  dragOver
-                    ? "border-violet-500 bg-violet-500/10"
-                    : "border-white/[0.1] hover:border-violet-500/40 bg-[#0a0b10]"
-                }`}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                className={`cv-drop-zone ${dragOver ? "is-active" : ""}`}
               >
                 <input
                   ref={fileInputRef}
@@ -222,83 +232,92 @@ export const UploadPage: React.FC<UploadPageProps> = ({
                   className="hidden"
                   onChange={(e) => handleFilePick(e.target.files?.[0])}
                 />
-                <div className="mx-auto w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/25 flex items-center justify-center mb-4">
-                  <UploadCloud className="w-6 h-6 text-violet-400" />
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-clavicule-gold/25 bg-clavicule-gold/5">
+                  <UploadCloud className="h-6 w-6 text-clavicule-gold" strokeWidth={1.6} />
                 </div>
                 {selectedFile ? (
                   <div>
-                    <div className="text-sm font-medium text-white">{selectedFile.name}</div>
-                    <div className="text-xs text-zinc-400 mt-1 font-mono">
-                      Detected repository: <span className="text-amber-300">{detectedName}</span> •{" "}
+                    <div className="break-all text-sm font-medium text-clavicule-ivory">{selectedFile.name}</div>
+                    <div className="mt-1 font-mono text-xs text-clavicule-muted">
+                      Repository: <span className="text-clavicule-gold">{detectedName}</span> •{" "}
                       {(selectedFile.size / 1024).toFixed(1)} KB
                     </div>
                   </div>
                 ) : (
                   <div>
-                    <div className="text-sm font-medium text-zinc-200">
-                      Drag and drop your repository <span className="text-violet-400">.zip</span> here
+                    <div className="text-sm font-medium text-clavicule-ivory">
+                      Drop your repository archive here
                     </div>
-                    <div className="text-xs text-zinc-500 mt-1">
-                      or click to browse files (max 50 MB • skips node_modules, .git, venv)
+                    <div className="mt-2 text-xs text-clavicule-muted">
+                      or browse for a <span className="font-mono text-clavicule-gold">.zip</span> file
+                    </div>
+                    <div className="mt-3 font-mono text-[10px] text-clavicule-subtle">
+                      ZIP only · Maximum 50 MB · Common build and VCS folders are excluded
                     </div>
                   </div>
                 )}
               </div>
 
               {selectedFile && (
-                <div className="mt-5 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-xs text-zinc-400">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span>ZipSlip protection & static-only parsing enabled</span>
+                <div className="mt-5 flex flex-col items-start justify-between gap-4 border-t border-clavicule-line/60 pt-5 sm:flex-row sm:items-center">
+                  <div className="flex items-center gap-2 text-xs text-clavicule-muted">
+                    <ShieldCheck className="h-4 w-4 text-clavicule-gold" />
+                    <span>Protected extraction · Static analysis only</span>
                   </div>
                   <button
+                    type="button"
                     onClick={handleZipSubmit}
                     disabled={isProcessing}
-                    className="px-5 py-2.5 rounded-lg text-xs font-medium bg-violet-600 hover:bg-violet-500 text-white transition-all disabled:opacity-50 inline-flex items-center gap-2"
+                    className="cv-button cv-button-primary w-full sm:w-auto"
                   >
                     {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>{isProcessing ? "Analysing Repository..." : "Start Analysis"}</span>
+                    <span>{isProcessing ? "Analyzing repository..." : "Start analysis"}</span>
                   </button>
                 </div>
               )}
             </div>
           ) : (
             <form onSubmit={handleGithubSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Public GitHub URL or <span className="font-mono text-zinc-400">owner/repo</span>
+              <div className="space-y-2">
+                <label htmlFor="github-url" className="block text-xs font-medium text-clavicule-ivory">
+                  Public GitHub repository
                 </label>
                 <input
+                  id="github-url"
                   type="text"
                   value={githubUrl}
                   onChange={(e) => setGithubUrl(e.target.value)}
-                  placeholder="https://github.com/tiangolo/fastapi or pallets/flask"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#07070b] border border-white/[0.1] focus:border-violet-500 focus:outline-none text-sm font-mono text-zinc-100 placeholder:text-zinc-600"
+                  placeholder="https://github.com/owner/repository"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? "import-error" : "github-url-hint"}
+                  className="cv-input font-mono text-xs sm:text-sm"
                 />
+                <p id="github-url-hint" className="text-[11px] text-clavicule-subtle">
+                  Enter a public repository URL or <span className="font-mono">owner/repository</span>.
+                </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    Branch (optional)
+              <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-[1fr_auto]">
+                <div className="space-y-2">
+                  <label htmlFor="github-branch" className="block text-xs font-medium text-clavicule-ivory">
+                    Branch <span className="font-normal text-clavicule-subtle">optional</span>
                   </label>
                   <input
+                    id="github-branch"
                     type="text"
                     value={githubBranch}
                     onChange={(e) => setGithubBranch(e.target.value)}
                     placeholder="Auto-detect default branch"
-                    className="w-full px-3.5 py-2 rounded-lg bg-[#07070b] border border-white/[0.1] focus:border-violet-500 focus:outline-none text-xs font-mono text-zinc-100 placeholder:text-zinc-600"
+                    className="cv-input font-mono text-xs"
                   />
                 </div>
-                <div className="flex items-end justify-end">
-                  <button
-                    type="submit"
-                    disabled={isProcessing}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-lg text-xs font-medium bg-violet-600 hover:bg-violet-500 text-white transition-all disabled:opacity-50 inline-flex items-center justify-center gap-2"
-                  >
-                    {isProcessing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                    <span>{isProcessing ? "Importing & Analysing..." : "Fetch & Analyse"}</span>
-                  </button>
-                </div>
+                <button
+                  type="submit"
+                  disabled={isProcessing}
+                  className="cv-button cv-button-primary w-full sm:w-auto"
+                >
+                  {isProcessing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{isProcessing ? "Importing repository..." : "Fetch and analyze"}</span>
+                </button>
               </div>
             </form>
           )}
@@ -306,8 +325,8 @@ export const UploadPage: React.FC<UploadPageProps> = ({
           {/* Progress Indicator */}
           {isProcessing && (
             <div className="mt-6 pt-6 border-t border-white/[0.06] space-y-4">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-violet-300 font-medium">{stageDetail || "Processing repository..."}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-medium text-clavicule-gold">{stageDetail || "Processing repository..."}</span>
                 {uploadProgress > 0 && uploadProgress < 100 && (
                   <span className="font-mono text-zinc-400">{uploadProgress}% uploaded</span>
                 )}
@@ -324,7 +343,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({
                           ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-300"
                           : active
                           ? "bg-violet-500/15 border-violet-500/40 text-violet-200"
-                          : "bg-[#0a0b10] border-white/[0.05] text-zinc-500"
+                          : "bg-clavicule-obsidian border-white/[0.05] text-zinc-500"
                       }`}
                     >
                       {done ? (
@@ -344,52 +363,59 @@ export const UploadPage: React.FC<UploadPageProps> = ({
 
           {/* Error Banner */}
           {error && (
-            <div className="mt-5 p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-start gap-2.5 text-xs text-rose-200">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <div id="import-error" role="alert" className="cv-error-state mt-5 flex items-start gap-2.5 p-3.5 text-left text-xs">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-clavicule-danger" />
               <span>{error}</span>
             </div>
           )}
         </div>
 
         {/* Previously Analysed Repositories */}
-        {(recentProjects.length > 0 || recentProjectsError) && (
-          <div className="mt-10">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-3">
+        <section className="mt-10" aria-labelledby="recent-projects-title">
+          <div className="mb-3 flex items-center gap-2">
+            <div className="cv-kicker flex items-center gap-2 text-[10px]">
               <Clock className="w-3.5 h-3.5" />
-              <span>Recent Analysed Repositories</span>
+              <h2 id="recent-projects-title">Recent repositories</h2>
             </div>
-            {recentProjectsError ? (
-              <div role="alert" className="text-xs text-rose-300">
+            {recentProjectsError && (
+              <p role="alert" className="text-xs text-clavicule-danger">
                 Unable to load recent repositories: {recentProjectsError}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {recentProjects.map((p) => (
-                  <button
-                    key={p.id}
-                    onClick={() => onProjectReady(p)}
-                    className="text-left p-4 rounded-xl bg-[#0d0e14] border border-white/[0.07] hover:border-violet-500/40 transition-all group"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <FolderGit2 className="w-4 h-4 text-violet-400 shrink-0" />
-                        <span className="text-xs font-medium text-zinc-100 truncate group-hover:text-white">
-                          {p.name}
-                        </span>
-                      </div>
-                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/[0.05] text-zinc-400">
-                        {p.source_type}
-                      </span>
-                    </div>
-                    <div className="mt-2 text-[11px] font-mono text-zinc-500">
-                      ID: {p.id}
-                    </div>
-                  </button>
-                ))}
-              </div>
+              </p>
             )}
           </div>
-        )}
+          {recentProjects.length > 0 ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {recentProjects.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => onProjectReady(p)}
+                  className="cv-panel group p-4 text-left transition-colors hover:border-clavicule-violet/40"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <FolderGit2 className="h-4 w-4 shrink-0 text-clavicule-gold" />
+                      <span className="truncate text-xs font-medium text-clavicule-ivory transition-colors group-hover:text-clavicule-gold">
+                        {p.name}
+                      </span>
+                    </div>
+                    <span className="cv-badge shrink-0 text-[8px]">{p.source_type}</span>
+                  </div>
+                  <div className="mt-2 truncate font-mono text-[10px] text-clavicule-subtle">
+                    {p.id}
+                  </div>
+                </button>
+              ))}
+            </div>
+          ) : !recentProjectsError ? (
+            <div className="cv-empty-state px-5 py-7 text-left">
+              <p className="text-xs text-clavicule-ivory">No completed repositories yet.</p>
+              <p className="mt-1 text-[11px] text-clavicule-subtle">
+                Imported codebases that finish analysis will appear here.
+              </p>
+            </div>
+          ) : null}
+        </section>
       </main>
     </div>
   );

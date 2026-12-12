@@ -1,4 +1,5 @@
 import type {
+  AnalysisBundle,
   AnalysisSummary,
   ChatResponse,
   ExecutionFlowResponse,
@@ -7,6 +8,11 @@ import type {
   GraphData,
   ImpactReport,
   Project,
+  ProjectIntelligenceResponse,
+  SearchResult,
+  TraversalOptions,
+  TraversalResponse,
+  WorkflowSummary,
 } from "../types/api";
 import { apiRequestUrl } from "./config";
 
@@ -145,6 +151,36 @@ export const api = {
       body: JSON.stringify({ url, branch: branch || null }),
     }),
   getAnalysis: (id: string) => requestJson<AnalysisSummary>(`/api/projects/${id}/analysis`),
+  getAnalysisBundle: (id: string) =>
+    requestJson<AnalysisBundle>(`/api/projects/${id}/analysis-bundle`),
+  getIntelligence: (id: string) =>
+    requestJson<ProjectIntelligenceResponse>(`/api/projects/${id}/intelligence`),
+  searchSymbols: (id: string, query: string) =>
+    requestJson<SearchResult[]>(
+      `/api/projects/${id}/search?${new URLSearchParams({ q: query }).toString()}`
+    ),
+  getTraversal: (
+    id: string,
+    nodeId: string,
+    options: TraversalOptions = {}
+  ): Promise<TraversalResponse> => {
+    const query = new URLSearchParams({ node_id: nodeId });
+    if (options.direction !== undefined) query.set("direction", options.direction);
+    if (options.relationship !== undefined) {
+      query.set("relationship", options.relationship);
+    }
+    if (options.depth !== undefined) query.set("depth", String(options.depth));
+    return requestJson<TraversalResponse>(
+      `/api/projects/${id}/traversal?${query.toString()}`
+    );
+  },
+  getWorkflow: (id: string, nodeId: string, depth?: number) => {
+    const query = new URLSearchParams({ node_id: nodeId });
+    if (depth !== undefined) query.set("depth", String(depth));
+    return requestJson<WorkflowSummary>(
+      `/api/projects/${id}/workflow?${query.toString()}`
+    );
+  },
   getGraph: (id: string) => requestJson<GraphData>(`/api/projects/${id}/graph`),
   getDependencies: (id: string) => requestJson<GraphData>(`/api/projects/${id}/dependencies`),
   getCallGraph: (id: string) => requestJson<GraphData>(`/api/projects/${id}/call-graph`),

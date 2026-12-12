@@ -1,19 +1,20 @@
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import {
+  ArrowDown,
   ArrowRight,
   Bot,
+  Braces,
   Code2,
-  Cpu,
   FileCode2,
   GitBranch,
-  Layers,
+  Layers3,
   Network,
   Play,
-  ShieldAlert,
-  Sparkles,
-  Terminal,
+  Search,
+  ShieldCheck,
   Upload,
+  Workflow,
   Zap,
 } from "lucide-react";
 import { Logo } from "./Logo";
@@ -24,387 +25,378 @@ interface LandingPageProps {
   isLoadingDemo: boolean;
 }
 
-const DEMO_NODES = [
-  { id: "main", label: "main.py", sub: "FastAPI Entry", x: 60, y: 145, color: "#eab308", badge: "ENTRY" },
-  { id: "processor", label: "payment_processor.py", sub: "PaymentProcessor", x: 300, y: 145, color: "#8b5cf6", badge: "HUB" },
-  { id: "auth", label: "auth.py", sub: "verify_api_token()", x: 560, y: 48, color: "#10b981", badge: "FN" },
-  { id: "fraud", label: "fraud_engine.py", sub: "FraudEngine", x: 560, y: 145, color: "#a855f7", badge: "CLASS" },
-  { id: "ledger", label: "ledger_store.py", sub: "LedgerRepository", x: 560, y: 242, color: "#06b6d4", badge: "DB" },
+const ENGINES = [
+  {
+    number: "01",
+    title: "Source Intelligence",
+    icon: FileCode2,
+    description:
+      "Extract definitions, imports, calls and source locations without executing repository code.",
+    tone: "gold",
+  },
+  {
+    number: "02",
+    title: "Project Intelligence",
+    icon: Braces,
+    description:
+      "Read project manifests and framework signals, then inspect confidence-backed evidence and architecture findings in the workspace.",
+    tone: "violet",
+  },
+  {
+    number: "03",
+    title: "Graph Intelligence",
+    icon: Network,
+    description:
+      "Connect code relationships into navigable architecture, dependency, call and impact views.",
+    tone: "gold",
+  },
 ];
 
-const DEMO_EDGES = [
-  { from: { x: 205, y: 170 }, to: { x: 300, y: 170 }, label: "IMPORTS" },
-  { from: { x: 468, y: 158 }, to: { x: 560, y: 74 }, label: "CALLS" },
-  { from: { x: 468, y: 170 }, to: { x: 560, y: 170 }, label: "CALLS" },
-  { from: { x: 468, y: 182 }, to: { x: 560, y: 268 }, label: "DEPENDS_ON" },
+const CAPABILITIES = [
+  {
+    icon: Network,
+    title: "Architecture & dependencies",
+    description:
+      "Explore the returned graph, filter relationship types, isolate a node and follow its connections.",
+  },
+  {
+    icon: Workflow,
+    title: "Call graph & execution flow",
+    description:
+      "Trace statically detected callers and entry-point flows, with inferred relationships kept visible.",
+  },
+  {
+    icon: Code2,
+    title: "Read-only source explorer",
+    description:
+      "Open analyzed files at their referenced lines. Source remains read-only throughout the workspace.",
+  },
+  {
+    icon: GitBranch,
+    title: "Change impact",
+    description:
+      "Inspect the existing impact report to see confirmed and uncertain downstream relationships.",
+  },
+  {
+    icon: Search,
+    title: "Graph-local symbol filtering",
+    description:
+      "Filter symbols in the currently loaded graph by name, label or file path.",
+  },
+  {
+    icon: Bot,
+    title: "Codebase tutor",
+    description:
+      "Ask repository questions and review the returned citations, facts and static-analysis notes.",
+  },
+];
+
+const STEPS = [
+  {
+    number: "01",
+    title: "Choose a repository",
+    description: "Upload a ZIP archive or import a public GitHub repository.",
+    icon: Upload,
+  },
+  {
+    number: "02",
+    title: "Build a source-backed map",
+    description: "Static analysis extracts code facts and relationships from the selected project.",
+    icon: Layers3,
+  },
+  {
+    number: "03",
+    title: "Explore what connects",
+    description: "Move from graph relationships to source, flow and impact views.",
+    icon: Zap,
+  },
+];
+
+const ILLUSTRATION_NODES = [
+  { x: 100, y: 120, label: "SOURCE", color: "var(--cv-gold)" },
+  { x: 310, y: 74, label: "CALLS", color: "var(--cv-violet)" },
+  { x: 310, y: 168, label: "FLOW", color: "var(--cv-gold)" },
+  { x: 520, y: 120, label: "IMPACT", color: "var(--cv-violet)" },
 ];
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onExploreClick,
   onTryDemo,
   isLoadingDemo,
-}) => {
-  const [hoveredNode, setHoveredNode] = useState<string>("processor");
+}) => (
+  <div id="top" className="cv-app relative isolate min-h-screen overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div className="cv-ambient-grid absolute inset-x-0 top-0 h-[40rem] opacity-60" />
+      <div className="absolute -top-64 left-[15%] h-[34rem] w-[34rem] rounded-full bg-clavicule-violetDeep/10 blur-[130px]" />
+      <div className="absolute right-[-14rem] top-[25rem] h-[30rem] w-[30rem] rounded-full bg-clavicule-gold/5 blur-[130px]" />
+    </div>
 
-  return (
-    <div className="min-h-screen bg-[#07070b] text-zinc-100 overflow-x-hidden">
-      {/* Subtle radial glow background */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-48 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-violet-600/12 blur-[140px] rounded-full" />
-        <div className="absolute top-1/3 right-0 w-[420px] h-[420px] bg-amber-500/5 blur-[130px] rounded-full" />
+    <header className="relative z-20 border-b border-clavicule-line/70 bg-clavicule-void/85">
+      <div className="mx-auto flex min-h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <a href="#top" aria-label="Clavicule home" className="rounded-md">
+          <Logo size="md" />
+        </a>
+        <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
+          <a className="text-xs text-clavicule-muted transition-colors hover:text-clavicule-ivory" href="#engines">
+            Intelligence
+          </a>
+          <a className="text-xs text-clavicule-muted transition-colors hover:text-clavicule-ivory" href="#capabilities">
+            Capabilities
+          </a>
+          <a className="text-xs text-clavicule-muted transition-colors hover:text-clavicule-ivory" href="#method">
+            How it works
+          </a>
+        </nav>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={onTryDemo}
+            disabled={isLoadingDemo}
+            className="cv-button cv-button-secondary min-h-10 px-3 text-[11px] sm:px-4 sm:text-xs"
+          >
+            <Play className="h-3.5 w-3.5 text-clavicule-gold" />
+            <span className="hidden sm:inline">{isLoadingDemo ? "Opening demo..." : "Try demo project"}</span>
+            <span className="sm:hidden">{isLoadingDemo ? "Loading" : "Demo"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onExploreClick}
+            className="cv-button cv-button-primary min-h-10 px-3 text-[11px] sm:px-4 sm:text-xs"
+          >
+            <span>Explore your codebase</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
+    </header>
 
-      {/* Header */}
-      <header className="relative z-10 border-b border-white/[0.06] bg-[#07070b]/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Logo />
-          <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-zinc-400">
-            <a href="#features" className="hover:text-zinc-100 transition-colors">Capabilities</a>
-            <a href="#how-it-works" className="hover:text-zinc-100 transition-colors">How it works</a>
-            <a href="#architecture" className="hover:text-zinc-100 transition-colors">Engine Stack</a>
-          </nav>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onTryDemo}
-              disabled={isLoadingDemo}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-amber-200/90 bg-amber-500/10 border border-amber-500/25 hover:bg-amber-500/20 transition-all disabled:opacity-50"
-            >
-              {isLoadingDemo ? "Analysing Demo..." : "Try demo project"}
-            </button>
-            <button
-              onClick={onExploreClick}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-950/50 transition-all"
-            >
-              Explore your codebase
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="relative z-10 max-w-7xl mx-auto px-6 pt-20 pb-16">
-        <div className="max-w-3xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-zinc-300 mb-6"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>CodeRed'26 • Unisys Problem Statement 02 • Team Eternals</span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.05 }}
-            className="text-4xl sm:text-6xl font-semibold tracking-tight text-white leading-[1.08]"
-          >
-            See the whole codebase.
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.1 }}
-            className="mt-5 text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl mx-auto"
-          >
-            Upload a repository. Discover its architecture, dependencies, execution flow and hidden connections.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.15 }}
-            className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
-          >
-            <button
-              onClick={onExploreClick}
-              className="group inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-medium bg-violet-600 hover:bg-violet-500 text-white shadow-xl shadow-violet-950/60 transition-all"
-            >
-              <Upload className="w-4 h-4" />
-              <span>Explore your codebase</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </button>
-
-            <button
-              onClick={onTryDemo}
-              disabled={isLoadingDemo}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-sm font-medium bg-[#12131c] hover:bg-[#181a26] text-zinc-200 border border-white/[0.1] hover:border-amber-500/40 transition-all disabled:opacity-60"
-            >
-              <Play className="w-4 h-4 text-amber-400" />
-              <span>{isLoadingDemo ? "Running AST & Graph Pipeline..." : "Try demo project"}</span>
-            </button>
-          </motion.div>
-        </div>
-
-        {/* Animated Code Dependency Visualisation */}
+    <main>
+      <section className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[0.94fr_1.06fr] lg:gap-12 lg:pb-28 lg:pt-24">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-14 rounded-xl border border-white/[0.08] bg-[#0d0e14]/90 backdrop-blur-xl shadow-2xl overflow-hidden"
+          transition={{ duration: 0.55, ease: "easeOut" }}
+          className="relative z-10 max-w-2xl"
         >
-          {/* Window Chrome */}
-          <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.06] bg-[#0a0b10]">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
-              <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
-              <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
-              <span className="ml-3 text-[11px] font-mono text-zinc-500">
-                ast-graph-preview — live-dependency-topology
-              </span>
-            </div>
-            <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                AST + NetworkX Engine
-              </span>
-            </div>
+          <div className="cv-badge mb-7">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>READ-ONLY CODE INTELLIGENCE</span>
           </div>
+          <div className="cv-kicker mb-3">CLAVICULE</div>
+          <h1 className="cv-display max-w-[12ch] text-[clamp(3.35rem,7vw,6.15rem)] leading-[0.93]">
+            See the whole codebase.
+          </h1>
+          <p className="mt-6 max-w-xl text-sm leading-7 text-clavicule-muted sm:text-base sm:leading-8">
+            Turn an unfamiliar repository into an interactive map of source, architecture,
+            dependencies, execution flow and change impact.
+          </p>
+          <p className="mt-4 max-w-lg border-l border-clavicule-gold/40 pl-4 text-xs leading-6 text-clavicule-subtle sm:text-sm">
+            A read-only map of source, calls, flow and impact — extracted, interpreted and
+            graphed from one upload.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <button type="button" onClick={onExploreClick} className="cv-button cv-button-primary">
+              <Upload className="h-4 w-4" />
+              Explore your codebase
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onTryDemo}
+              disabled={isLoadingDemo}
+              className="cv-button cv-button-secondary"
+            >
+              <Play className="h-4 w-4 text-clavicule-gold" />
+              {isLoadingDemo ? "Opening demo..." : "Try demo project"}
+            </button>
+          </div>
+          <a
+            href="#method"
+            className="mt-9 inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-clavicule-subtle transition-colors hover:text-clavicule-gold"
+          >
+            Discover the method
+            <ArrowDown className="h-3.5 w-3.5" />
+          </a>
+        </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Interactive Animated SVG Graph */}
-            <div className="lg:col-span-8 relative p-4 sm:p-6 bg-[radial-gradient(circle_at_center,rgba(139,92,246,0.08),transparent_70%)] min-h-[320px] flex items-center justify-center">
-              <svg viewBox="0 0 760 310" className="w-full h-auto max-h-[320px]">
-                <defs>
-                  <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                    <circle cx="1" cy="1" r="0.8" fill="rgba(255,255,255,0.08)" />
-                  </pattern>
-                </defs>
-                <rect width="760" height="310" fill="url(#grid)" rx="8" />
-
-                {/* Edges + animated packets */}
-                {DEMO_EDGES.map((edge, idx) => {
-                  const mx = (edge.from.x + edge.to.x) / 2;
-                  const pathD = `M ${edge.from.x} ${edge.from.y} C ${mx} ${edge.from.y}, ${mx} ${edge.to.y}, ${edge.to.x} ${edge.to.y}`;
-                  return (
-                    <g key={idx}>
-                      <path
-                        d={pathD}
-                        fill="none"
-                        stroke="rgba(139,92,246,0.35)"
-                        strokeWidth="1.8"
-                        strokeDasharray={edge.label === "DEPENDS_ON" ? "5 4" : undefined}
-                      />
-                      <circle r="3.5" fill={idx === 0 ? "#eab308" : "#a855f7"}>
-                        <animateMotion dur={`${2.2 + idx * 0.4}s`} repeatCount="indefinite" path={pathD} />
-                      </circle>
-                      <text
-                        x={mx}
-                        y={(edge.from.y + edge.to.y) / 2 - 6}
-                        textAnchor="middle"
-                        className="fill-zinc-500 text-[9px] font-mono"
-                      >
-                        {edge.label}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Nodes */}
-                {DEMO_NODES.map((n) => {
-                  const active = hoveredNode === n.id;
-                  return (
-                    <g
-                      key={n.id}
-                      transform={`translate(${n.x}, ${n.y})`}
-                      onMouseEnter={() => setHoveredNode(n.id)}
-                      className="cursor-pointer"
-                    >
-                      <rect
-                        width={n.id === "processor" ? 168 : 148}
-                        height={52}
-                        rx={8}
-                        fill="#12131c"
-                        stroke={active ? n.color : "rgba(255,255,255,0.12)"}
-                        strokeWidth={active ? 1.8 : 1}
-                      />
-                      <rect x={8} y={9} width={40} height={14} rx={3} fill={`${n.color}22`} />
-                      <text x={28} y={19} textAnchor="middle" fill={n.color} className="text-[8px] font-mono font-semibold">
-                        {n.badge}
-                      </text>
-                      <text x={10} y={34} fill="#f4f4f5" className="text-[11px] font-mono font-medium">
-                        {n.label}
-                      </text>
-                      <text x={10} y={46} fill="#71717a" className="text-[9px] font-mono">
-                        {n.sub}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-
-            {/* Live Inspector Preview */}
-            <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-white/[0.06] p-5 bg-[#0a0b10] flex flex-col justify-between">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.08, ease: "easeOut" }}
+          className="relative"
+        >
+          <div className="absolute -inset-8 rounded-full bg-clavicule-violetDeep/10 blur-3xl" aria-hidden="true" />
+          <div className="cv-card relative overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-clavicule-line/70 px-4 py-3 sm:px-5">
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-violet-400">
-                    Node Telemetry
-                  </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
-                    CONFIRMED AST
-                  </span>
+                <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-clavicule-muted">
+                  System map
                 </div>
-                <div className="p-3 rounded-lg bg-[#12131c] border border-white/[0.07] font-mono text-xs space-y-2">
-                  <div className="text-zinc-200 font-semibold">
-                    {DEMO_NODES.find((x) => x.id === hoveredNode)?.label}
-                  </div>
-                  <div className="text-zinc-400 text-[11px]">
-                    Symbol: <span className="text-violet-300">{DEMO_NODES.find((x) => x.id === hoveredNode)?.sub}</span>
-                  </div>
-                  <div className="pt-2 border-t border-white/[0.06] text-[11px] text-zinc-400 space-y-1">
-                    <div>• Direct dependents: <span className="text-amber-300">main.py:21</span></div>
-                    <div>• Outgoing calls: <span className="text-emerald-300">verify_api_token()</span></div>
-                    <div>• Impact radius: <span className="text-zinc-200">4 modules traversed</span></div>
-                  </div>
-                </div>
+                <div className="mt-1 text-[11px] text-clavicule-subtle">A connected view of a repository</div>
               </div>
-              <div className="mt-4 text-[11px] text-zinc-500">
-                Hover any node to inspect static relationships. Click <span className="text-amber-300">Try demo project</span> to run the real backend analyzer.
+              <span className="cv-badge text-[9px]">ILLUSTRATION · NO REPOSITORY DATA</span>
+            </div>
+            <div className="relative p-3 sm:p-5">
+              <svg
+                viewBox="0 0 620 250"
+                role="img"
+                aria-label="Illustration of source, calls, flow and impact connected as a codebase map. It contains no repository data."
+                className="h-auto w-full"
+              >
+                <defs>
+                  <pattern id="clavicule-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <circle cx="1" cy="1" r="0.8" fill="rgba(243,237,225,0.12)" />
+                  </pattern>
+                  <linearGradient id="clavicule-edge" x1="0" x2="1">
+                    <stop offset="0%" stopColor="var(--cv-gold)" stopOpacity=".22" />
+                    <stop offset="52%" stopColor="var(--cv-violet)" stopOpacity=".72" />
+                    <stop offset="100%" stopColor="var(--cv-gold)" stopOpacity=".26" />
+                  </linearGradient>
+                </defs>
+                <rect width="620" height="250" rx="12" fill="url(#clavicule-grid)" />
+                <path d="M170 125C220 125 225 79 265 79M170 125C220 125 225 171 265 171M365 79C410 79 415 125 450 125M365 171C410 171 415 125 450 125" stroke="url(#clavicule-edge)" strokeWidth="1.5" fill="none" />
+                <path d="M170 125H450" stroke="rgba(233,180,94,.12)" strokeWidth="1" strokeDasharray="3 7" />
+                {ILLUSTRATION_NODES.map((node) => (
+                  <g key={node.label} transform={`translate(${node.x}, ${node.y})`}>
+                    <circle r="35" fill={node.color} opacity=".06" />
+                    <rect
+                      x="-48"
+                      y="-21"
+                      width="96"
+                      height="42"
+                      rx="7"
+                      fill="rgba(17,16,24,.96)"
+                      stroke={node.color}
+                      strokeOpacity=".58"
+                    />
+                    <circle cx="-34" cy="0" r="3" fill={node.color} />
+                    <text
+                      x="5"
+                      y="4"
+                      textAnchor="middle"
+                      fill="var(--cv-ivory)"
+                      fontSize="9"
+                      fontFamily="JetBrains Mono, monospace"
+                      letterSpacing="1.2"
+                    >
+                      {node.label}
+                    </text>
+                  </g>
+                ))}
+                <circle cx="218" cy="112" r="2" fill="var(--cv-gold)">
+                  <animate attributeName="opacity" values=".25;1;.25" dur="3.2s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="404" cy="143" r="2" fill="var(--cv-violet)">
+                  <animate attributeName="opacity" values=".2;.9;.2" dur="4s" repeatCount="indefinite" />
+                </circle>
+              </svg>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-clavicule-line/60 pt-3">
+                <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-clavicule-subtle">
+                  SOURCE <span className="text-clavicule-gold">/</span> CALLS{" "}
+                  <span className="text-clavicule-gold">/</span> FLOW{" "}
+                  <span className="text-clavicule-gold">/</span> IMPACT
+                </span>
+                <span className="font-mono text-[9px] text-clavicule-subtle">READ-ONLY BY DESIGN</span>
               </div>
             </div>
           </div>
         </motion.div>
       </section>
 
-      {/* Feature Highlights */}
-      <section id="features" className="relative z-10 max-w-7xl mx-auto px-6 py-16 border-t border-white/[0.06]">
-        <div className="mb-10">
-          <span className="text-xs font-mono uppercase tracking-wider text-violet-400">Platform Capabilities</span>
-          <h2 className="text-2xl sm:text-3xl font-semibold text-white mt-2">
-            Every layer of your codebase, mapped with precision
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[
-            {
-              icon: Network,
-              title: "Interactive Architecture Graph",
-              desc: "Visualise files, modules, classes, functions and methods with pan, zoom, minimap, filtering and node inspection.",
-              accent: "text-violet-400",
-            },
-            {
-              icon: GitBranch,
-              title: "Module Dependency Graph",
-              desc: "Trace upstream and downstream imports, isolate highly connected hubs, and uncover tight coupling.",
-              accent: "text-amber-400",
-            },
-            {
-              icon: Code2,
-              title: "Function-Level Call Graph",
-              desc: "Inspect exact caller-to-callee chains extracted via Python AST and Tree-sitter with confirmed vs inferred badges.",
-              accent: "text-emerald-400",
-            },
-            {
-              icon: Zap,
-              title: "Execution Flow Tracing",
-              desc: "Automatically detect main entry points and HTTP route handlers to trace startup-to-service workflows.",
-              accent: "text-cyan-400",
-            },
-            {
-              icon: ShieldAlert,
-              title: "Change Impact Engine",
-              desc: "Simulate modifying any function or module to reveal direct, indirect, and uncertain downstream blast radius.",
-              accent: "text-rose-400",
-            },
-            {
-              icon: Bot,
-              title: "AI Codebase Tutor",
-              desc: "Ask architectural or debugging questions grounded in parsed AST symbols, graph edges, and exact file:line citations.",
-              accent: "text-purple-400",
-            },
-          ].map((feat) => (
-            <div
-              key={feat.title}
-              className="p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07] hover:border-violet-500/35 transition-colors"
-            >
-              <feat.icon className={`w-5 h-5 ${feat.accent} mb-3`} />
-              <h3 className="text-sm font-semibold text-zinc-100">{feat.title}</h3>
-              <p className="mt-1.5 text-xs text-zinc-400 leading-relaxed">{feat.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section id="how-it-works" className="relative z-10 max-w-7xl mx-auto px-6 py-16 border-t border-white/[0.06]">
-        <div className="mb-10">
-          <span className="text-xs font-mono uppercase tracking-wider text-amber-400">Pipeline</span>
-          <h2 className="text-2xl sm:text-3xl font-semibold text-white mt-2">From raw repository to living map</h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {[
-            {
-              step: "01",
-              title: "Safe Ingestion",
-              desc: "Upload a ZIP archive or paste a public GitHub URL. ZipSlip traversal checks and binary exclusions protect every scan without executing repository code.",
-              icon: Upload,
-            },
-            {
-              step: "02",
-              title: "AST, Tree-sitter & NetworkX",
-              desc: "Python AST, Tree-sitter grammars, and regex fallbacks extract classes, methods, imports, and call sites into a directed NetworkX graph.",
-              icon: Cpu,
-            },
-            {
-              step: "03",
-              title: "Inspect, Simulate & Query",
-              desc: "Navigate graphs directly into Monaco Editor at exact line numbers, simulate refactoring impact, and query the AI Tutor.",
-              icon: Terminal,
-            },
-          ].map((item) => (
-            <div key={item.step} className="p-6 rounded-xl bg-[#0d0e14] border border-white/[0.07]">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-mono text-violet-400">STEP {item.step}</span>
-                <item.icon className="w-4 h-4 text-zinc-500" />
-              </div>
-              <h3 className="text-base font-semibold text-white">{item.title}</h3>
-              <p className="mt-2 text-xs text-zinc-400 leading-relaxed">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Technology Section */}
-      <section id="architecture" className="relative z-10 max-w-7xl mx-auto px-6 py-14 border-t border-white/[0.06]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-zinc-500">Built With</span>
-            <h3 className="text-lg font-semibold text-white mt-1">Production-grade developer tooling</h3>
+      <section id="engines" className="scroll-mt-20 border-y border-clavicule-line/60 bg-clavicule-obsidian/70">
+        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
+          <div className="mb-9 max-w-2xl">
+            <div className="cv-kicker">Three intelligence layers</div>
+            <h2 className="cv-display mt-3 text-4xl leading-tight sm:text-5xl">
+              One repository. Three ways to understand it.
+            </h2>
+            <p className="mt-4 text-sm leading-7 text-clavicule-muted">
+              Clavicule turns source evidence into project context and a graph you can inspect.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {[
-              { label: "React Flow", icon: Layers },
-              { label: "Monaco Editor", icon: FileCode2 },
-              { label: "FastAPI + WebSockets", icon: Zap },
-              { label: "Python AST & Tree-sitter", icon: Code2 },
-              { label: "NetworkX + SQLite", icon: Network },
-            ].map((tech) => (
-              <span
-                key={tech.label}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono text-zinc-300 bg-[#12131c] border border-white/[0.07]"
-              >
-                <tech.icon className="w-3.5 h-3.5 text-violet-400" />
-                {tech.label}
-              </span>
+          <div className="grid gap-3 md:grid-cols-3">
+            {ENGINES.map((engine) => (
+              <article key={engine.number} className="cv-panel group p-5 transition-colors hover:border-clavicule-gold/30 sm:p-6">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-clavicule-subtle">{engine.number}</span>
+                  <engine.icon
+                    className={`h-5 w-5 ${engine.tone === "gold" ? "text-clavicule-gold" : "text-clavicule-violet"}`}
+                    strokeWidth={1.5}
+                  />
+                </div>
+                <h3 className="mt-7 text-sm font-semibold tracking-wide text-clavicule-ivory">{engine.title}</h3>
+                <p className="mt-2 text-xs leading-6 text-clavicule-muted">{engine.description}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-white/[0.06] py-8 px-6 text-xs text-zinc-500">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>CodeAtlas Intel — Team Eternals • Unisys Problem Statement 02 • CodeRed'26</div>
-          <div className="font-mono text-[11px] text-zinc-600">
-            Static analysis never executes uploaded repository scripts.
+      <section id="capabilities" className="scroll-mt-20 mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
+        <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div className="cv-kicker">Explore with evidence</div>
+            <h2 className="cv-display mt-3 text-4xl leading-tight sm:text-5xl">A map made to be followed.</h2>
+          </div>
+          <p className="max-w-md text-sm leading-6 text-clavicule-muted">
+            Move between the views already available in the workspace. Each result comes from your selected repository.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {CAPABILITIES.map((item, index) => (
+            <article key={item.title} className="cv-card min-h-40 p-5">
+              <div className="flex items-start justify-between">
+                <item.icon className="h-5 w-5 text-clavicule-gold" strokeWidth={1.6} />
+                <span className="font-mono text-[9px] tracking-[0.14em] text-clavicule-subtle">
+                  0{index + 1}
+                </span>
+              </div>
+              <h3 className="mt-5 text-sm font-semibold text-clavicule-ivory">{item.title}</h3>
+              <p className="mt-2 text-xs leading-6 text-clavicule-muted">{item.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="method" className="scroll-mt-20 border-y border-clavicule-line/60 bg-clavicule-obsidian/65">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:py-20">
+          <div>
+            <div className="cv-kicker">From upload to understanding</div>
+            <h2 className="cv-display mt-3 text-4xl leading-tight sm:text-5xl">A careful path through unfamiliar code.</h2>
+            <p className="mt-4 text-sm leading-7 text-clavicule-muted">
+              Static analysis builds a navigable map while keeping the original source untouched.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {STEPS.map((step) => (
+              <div key={step.number} className="cv-panel flex gap-4 p-4 sm:gap-5 sm:p-5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-clavicule-gold/20 bg-clavicule-gold/5">
+                  <step.icon className="h-4 w-4 text-clavicule-gold" strokeWidth={1.6} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-mono text-[9px] tracking-[0.15em] text-clavicule-gold">STEP {step.number}</span>
+                    <h3 className="text-sm font-semibold text-clavicule-ivory">{step.title}</h3>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-5 text-clavicule-muted">{step.description}</p>
+                </div>
+                <ArrowRight className="mt-3 hidden h-4 w-4 shrink-0 text-clavicule-subtle sm:block" />
+              </div>
+            ))}
           </div>
         </div>
-      </footer>
-    </div>
-  );
-};
+      </section>
+    </main>
+
+    <footer className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <div className="flex items-center gap-4">
+        <Logo size="sm" />
+        <span className="h-7 w-px bg-clavicule-line" aria-hidden="true" />
+        <span className="text-[11px] text-clavicule-subtle">Built by Team Eternals</span>
+      </div>
+      <p className="max-w-lg text-[11px] leading-5 text-clavicule-subtle sm:text-right">
+        Read-only by design. Repository source is analyzed, never executed by the frontend.
+      </p>
+    </footer>
+  </div>
+);

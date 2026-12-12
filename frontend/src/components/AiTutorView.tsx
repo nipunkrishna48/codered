@@ -63,7 +63,7 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col max-w-5xl mx-auto p-6">
+    <div className="mx-auto flex h-[calc(100vh-4rem)] max-w-5xl flex-col p-4 sm:p-6">
       <div className="pb-4 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white flex items-center gap-2">
@@ -74,7 +74,7 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({
             Repository-aware Q&A grounded in <span className="text-zinc-200 font-mono">{projectName}</span> AST symbols, graph edges, and source snippets.
           </p>
         </div>
-        <span className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-[#12131c] border border-white/[0.08] text-zinc-300">
+        <span className="cv-badge">
           Facts & Citations Enforced
         </span>
       </div>
@@ -82,7 +82,7 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({
       {/* Chat Stream */}
       <div className="flex-1 overflow-y-auto py-5 space-y-5 pr-1">
         {turns.length === 0 && (
-          <div className="p-8 rounded-xl bg-[#0d0e14] border border-white/[0.07] text-center space-y-5 my-6">
+          <div className="cv-empty-state my-6 space-y-5 p-5 sm:p-8">
             <div className="mx-auto w-11 h-11 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center">
               <Sparkles className="w-5 h-5 text-violet-300" />
             </div>
@@ -97,7 +97,7 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({
                 <button
                   key={sq}
                   onClick={() => sendQuestion(sq)}
-                  className="px-3 py-1.5 rounded-lg text-xs bg-[#12131c] border border-white/[0.08] hover:border-violet-500/40 text-zinc-300 transition-colors"
+                  className="cv-button cv-button-secondary min-h-9 rounded-lg px-3 py-1.5 text-xs"
                 >
                   {sq}
                 </button>
@@ -121,7 +121,7 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({
               className={`max-w-3xl rounded-xl p-4 ${
                 turn.role === "user"
                   ? "bg-violet-600 text-white text-sm"
-                  : "bg-[#0d0e14] border border-white/[0.08] text-zinc-200 flex-1"
+                  : "bg-clavicule-surface border border-white/[0.08] text-zinc-200 flex-1"
               }`}
             >
               {turn.role === "user" ? (
@@ -157,7 +157,7 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({
                           <button
                             key={cIdx}
                             onClick={() => onOpenSource(c.file_path, c.line)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono bg-[#12131c] border border-white/[0.08] hover:border-violet-500/50 text-violet-300 transition-colors"
+                            className="cv-button cv-button-secondary min-h-8 rounded-md px-2.5 py-1 text-[11px] font-mono text-clavicule-violet"
                           >
                             <Code2 className="w-3 h-3" />
                             <span>
@@ -221,7 +221,7 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({
         )}
 
         {error && (
-          <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200">
+          <div role="alert" className="cv-error-state p-3 text-left text-xs">
             {error}
           </div>
         )}
@@ -240,12 +240,12 @@ export const AiTutorView: React.FC<AiTutorViewProps> = ({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about architecture, callers, entry points, or modification impact..."
-          className="flex-1 px-4 py-2.5 rounded-xl bg-[#0d0e14] border border-white/[0.1] focus:border-violet-500 focus:outline-none text-sm text-zinc-100 placeholder:text-zinc-600"
+          className="cv-input flex-1 px-4 py-2.5 text-sm"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+          className="cv-button cv-button-primary text-xs"
         >
           <Send className="w-3.5 h-3.5" />
           Ask

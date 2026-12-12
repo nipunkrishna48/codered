@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BackendConnectionProvider } from "./api/BackendConnectionProvider";
 import { api } from "./api/client";
 import { DashboardShell } from "./components/DashboardShell";
@@ -13,6 +13,10 @@ export function App() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [isLoadingDemo, setIsLoadingDemo] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen]);
 
   const handleTryDemo = async () => {
     setIsLoadingDemo(true);
@@ -33,13 +37,15 @@ export function App() {
   return (
     <BackendConnectionProvider>
       {demoError && (
-        <div className="fixed bottom-4 right-4 z-50 max-w-md p-3.5 rounded-xl bg-rose-950/90 border border-rose-500/40 text-xs text-rose-200 shadow-2xl flex items-center justify-between gap-3">
+        <div role="alert" className="cv-error-state fixed bottom-4 right-4 z-50 flex max-w-md items-center justify-between gap-3 p-3.5 text-left text-xs shadow-cv-panel">
           <span>{demoError}</span>
           <button
+            type="button"
             onClick={() => setDemoError(null)}
-            className="text-rose-300 hover:text-white font-mono"
+            className="cv-icon-button h-7 w-7 shrink-0 border-clavicule-red/50 text-clavicule-danger hover:border-clavicule-gold"
+            aria-label="Dismiss error"
           >
-            ✕
+            ×
           </button>
         </div>
       )}

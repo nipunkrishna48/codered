@@ -31,7 +31,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07] space-y-3">
+        <div className="cv-card space-y-3 p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <Database className="w-4 h-4 text-violet-400" />
             Project Metadata
@@ -44,7 +44,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        <div className="p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07] space-y-3">
+        <div className="cv-card space-y-3 p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <Cpu className="w-4 h-4 text-amber-400" />
             Parser & Graph Stack
@@ -57,7 +57,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </ul>
         </div>
 
-        <div className="p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07] space-y-3">
+        <div className="cv-card space-y-3 p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             Security Guardrails
@@ -69,7 +69,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </ul>
         </div>
 
-        <div className="p-5 rounded-xl bg-[#0d0e14] border border-white/[0.07] space-y-3">
+        <div className="cv-card space-y-3 p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <Lock className="w-4 h-4 text-cyan-400" />
             AI Tutor Mode

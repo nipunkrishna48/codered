@@ -190,9 +190,9 @@ export const SourceExplorerView: React.FC<SourceExplorerViewProps> = ({
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex bg-[#07070b] overflow-hidden">
+    <div className="h-[calc(100vh-4rem)] flex bg-clavicule-void overflow-hidden">
       {/* File Tree Sidebar */}
-      <div className="w-64 sm:w-72 border-r border-white/[0.07] bg-[#0a0b10] flex flex-col">
+      <div className="w-64 sm:w-72 border-r border-white/[0.07] bg-clavicule-obsidian flex flex-col">
         <div className="p-3 border-b border-white/[0.06]">
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -201,7 +201,7 @@ export const SourceExplorerView: React.FC<SourceExplorerViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search repository files..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#12131c] border border-white/[0.08] text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-violet-500 focus:outline-none"
+              className="cv-input min-h-9 w-full pl-8 pr-3 py-1.5 text-xs"
             />
           </div>
         </div>
@@ -224,7 +224,7 @@ export const SourceExplorerView: React.FC<SourceExplorerViewProps> = ({
       {/* Editor Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top File Header + Symbol Jump */}
-        <div className="px-4 py-2.5 border-b border-white/[0.06] bg-[#0d0e14] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 py-2.5 border-b border-white/[0.06] bg-clavicule-surface flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <Code2 className="w-4 h-4 text-violet-400 shrink-0" />
             <span className="text-xs font-mono text-zinc-100 truncate">
@@ -247,7 +247,7 @@ export const SourceExplorerView: React.FC<SourceExplorerViewProps> = ({
                     setActiveLine(sym.line_start);
                     highlightLine(sym.line_start);
                   }}
-                  className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#12131c] border border-white/[0.07] hover:border-violet-500/40 text-zinc-300 shrink-0"
+                  className="cv-button cv-button-secondary min-h-8 shrink-0 rounded px-2 py-0.5 text-[10px] font-mono"
                 >
                   {sym.label} :{sym.line_start}
                 </button>

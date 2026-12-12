@@ -54,6 +54,405 @@ export interface GraphData {
   edges: GraphEdge[];
 }
 
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+export interface JsonObject {
+  [key: string]: JsonValue;
+}
+
+export type AnalysisNodeKind =
+  | "REPOSITORY"
+  | "DIRECTORY"
+  | "FILE"
+  | "MODULE"
+  | "PACKAGE"
+  | "CLASS"
+  | "INTERFACE"
+  | "TYPE"
+  | "FUNCTION"
+  | "METHOD"
+  | "PROCEDURE"
+  | "FIELD"
+  | "PARAMETER"
+  | "VARIABLE"
+  | "CONSTANT"
+  | "COMPONENT"
+  | "BASIC_BLOCK"
+  | "API_ENDPOINT"
+  | "DATABASE"
+  | "TABLE"
+  | "EXTERNAL_SYSTEM"
+  | "EXTERNAL_SYMBOL"
+  | "CONFIGURATION"
+  | "SERVICE"
+  | "TEST";
+
+export type AnalysisEdgeKind =
+  | "CONTAINS"
+  | "IMPORTS"
+  | "DEPENDS_ON"
+  | "EXTENDS"
+  | "IMPLEMENTS"
+  | "CALLS"
+  | "HANDLES"
+  | "REQUESTS"
+  | "FLOWS_TO"
+  | "DATA_FLOWS_TO"
+  | "READS"
+  | "WRITES"
+  | "CONFIGURES"
+  | "REFERENCES";
+
+export interface SourceReference {
+  file: string;
+  startLine: number;
+  endLine: number;
+  startByte: number | null;
+  endByte: number | null;
+}
+
+export type AnalysisParseStatus =
+  | "pending"
+  | "parsed"
+  | "partial"
+  | "failed"
+  | "unsupported";
+
+export interface AnalysisFileRecord {
+  path: string;
+  language: string;
+  sha256: string;
+  sizeBytes: number;
+  lineCount: number;
+  parseStatus: AnalysisParseStatus;
+}
+
+export type AnalysisResolution = "resolved" | "inferred" | "unresolved";
+
+export interface AnalysisNodeAttributes {
+  extensions: JsonObject;
+  constructType: string | null;
+  signature: string | null;
+  placeholderKind: "unknown" | "knownExternal" | null;
+}
+
+export interface AnalysisNode {
+  id: string;
+  type: AnalysisNodeKind;
+  name: string;
+  qualifiedName: string;
+  language: string | null;
+  source: SourceReference | null;
+  attrs: AnalysisNodeAttributes;
+}
+
+export interface AnalysisEdgeAttributes {
+  extensions: JsonObject;
+  resolutionReason: string | null;
+  candidateIds: string[];
+  siteIds: string[];
+  dependencyKind: "internal" | "external" | "unknown" | null;
+}
+
+export interface AnalysisEdge {
+  id: string;
+  sourceId: string;
+  targetId: string;
+  type: AnalysisEdgeKind;
+  status: AnalysisResolution;
+  evidence: SourceReference[];
+  attrs: AnalysisEdgeAttributes;
+}
+
+export interface AnalysisExpression {
+  source: SourceReference;
+  text: string | null;
+  symbolIds: string[];
+}
+
+export interface AnalysisLiteralAttributes {
+  extensions: JsonObject;
+  literalKind: string;
+  redacted: boolean;
+  value: string | number | boolean | null;
+}
+
+export interface AnalysisArgument {
+  expression: AnalysisExpression;
+  name: string | null;
+  literal: AnalysisLiteralAttributes | null;
+}
+
+export interface AnalysisInstructionGroup {
+  name: string;
+  instructions: AnalysisInstruction[];
+}
+
+export interface AnalysisInstruction {
+  id: string;
+  kind:
+    | "SEQUENCE"
+    | "STATEMENT"
+    | "ASSIGN"
+    | "CALL"
+    | "IF"
+    | "LOOP"
+    | "SWITCH"
+    | "RETURN"
+    | "THROW"
+    | "BREAK"
+    | "CONTINUE"
+    | "TRY"
+    | "UNKNOWN";
+  ownerId: string;
+  source: SourceReference;
+  supportStatus: "supported" | "partial" | "unsupported";
+  condition: AnalysisExpression | null;
+  groups: AnalysisInstructionGroup[];
+  callSiteIds: string[];
+  variableIds: string[];
+  attrs: JsonObject;
+}
+
+interface AnalysisSourceFactBase {
+  id: string;
+  ownerId: string;
+  language: string;
+  source: SourceReference;
+}
+
+export interface ImportSiteFact extends AnalysisSourceFactBase {
+  kind: "IMPORT_SITE";
+  attrs: {
+    extensions: JsonObject;
+    module: string;
+    syntaxKind: string;
+    names: string[];
+    aliases: Record<string, string>;
+    relativeLevel: number | null;
+  };
+}
+
+export interface CallSiteFact extends AnalysisSourceFactBase {
+  kind: "CALL_SITE";
+  attrs: {
+    extensions: JsonObject;
+    callee: string;
+    syntaxKind: string;
+    receiver: string | null;
+    member: string | null;
+    scope: string[];
+    arguments: AnalysisArgument[];
+    arity: number | null;
+  };
+}
+
+export interface AnnotationFact extends AnalysisSourceFactBase {
+  kind: "ANNOTATION" | "DECORATOR";
+  attrs: {
+    extensions: JsonObject;
+    name: string;
+    receiver: string | null;
+    member: string | null;
+    arguments: AnalysisArgument[];
+  };
+}
+
+export interface LiteralFact extends AnalysisSourceFactBase {
+  kind: "LITERAL";
+  attrs: AnalysisLiteralAttributes;
+}
+
+export interface ControlFact extends AnalysisSourceFactBase {
+  kind: "CONTROL_IR";
+  attrs: {
+    extensions: JsonObject;
+    root: AnalysisInstruction;
+  };
+}
+
+export interface AssignmentFact extends AnalysisSourceFactBase {
+  kind: "DATA_ASSIGNMENT";
+  attrs: {
+    extensions: JsonObject;
+    target: AnalysisExpression;
+    value: AnalysisExpression;
+  };
+}
+
+export interface ArgumentFact extends AnalysisSourceFactBase {
+  kind: "DATA_ARGUMENT";
+  attrs: {
+    extensions: JsonObject;
+    callSiteId: string;
+    index: number;
+    name: string | null;
+    expression: AnalysisExpression;
+  };
+}
+
+export interface ReturnFact extends AnalysisSourceFactBase {
+  kind: "DATA_RETURN";
+  attrs: {
+    extensions: JsonObject;
+    expression: AnalysisExpression | null;
+  };
+}
+
+export type AnalysisFact =
+  | ImportSiteFact
+  | CallSiteFact
+  | AnnotationFact
+  | LiteralFact
+  | ControlFact
+  | AssignmentFact
+  | ArgumentFact
+  | ReturnFact;
+
+export type AnalysisCapabilityName =
+  | "parsing"
+  | "definitions"
+  | "imports"
+  | "callSites"
+  | "callResolution"
+  | "controlFlow"
+  | "dataFlow";
+
+export interface AnalysisCapability {
+  language: string;
+  name: AnalysisCapabilityName;
+  status: "supported" | "partial" | "unsupported";
+  reason: string | null;
+  file: string | null;
+  grammarVersion: string | null;
+  testedConstructs: string[];
+}
+
+export interface AnalysisDiagnostic {
+  code: string;
+  severity: "info" | "warning" | "error";
+  message: string;
+  file: string | null;
+  source: SourceReference | null;
+  language: string | null;
+  attrs: JsonObject;
+}
+
+export interface AnalysisBundle {
+  schemaVersion: "2.0";
+  analyzerVersion: string;
+  languages: string[];
+  files: AnalysisFileRecord[];
+  nodes: AnalysisNode[];
+  edges: AnalysisEdge[];
+  facts: AnalysisFact[];
+  capabilities: AnalysisCapability[];
+  diagnostics: AnalysisDiagnostic[];
+  snapshotId: string;
+}
+
+export interface ManifestRecord {
+  file: string;
+  kind:
+    | "package.json"
+    | "pyproject.toml"
+    | "pom.xml"
+    | "docker-compose.yml"
+    | "compose.yml";
+  name: string | null;
+}
+
+export interface FrameworkDetection {
+  name: string;
+  category: string;
+  confidence: number;
+  evidence: string[];
+}
+
+export interface ProjectIntelligenceDiagnostic {
+  code: "INVALID_MANIFEST" | "ARCHITECTURE_DEPTH_LIMIT";
+  file?: string;
+}
+
+export interface ArchitectureFinding {
+  finding_id: string;
+  category: string;
+  severity: string;
+  title: string;
+  description: string;
+  affected_nodes: string[];
+  evidence: Record<string, unknown>;
+  confidence: number;
+}
+
+export interface ArchitectureReport {
+  total_modules: number;
+  total_dependencies: number;
+  circular_dependencies: string[][];
+  highly_coupled_modules: string[];
+  isolated_modules: string[];
+  architectural_violations: ArchitectureFinding[];
+  findings: ArchitectureFinding[];
+  dependency_data_available: boolean;
+}
+
+export interface ProjectIntelligenceResponse {
+  manifests: ManifestRecord[];
+  diagnostics: ProjectIntelligenceDiagnostic[];
+  frameworks: FrameworkDetection[];
+  sourceSnapshotId: string;
+  analysisStatus: "completed" | "partial";
+  projection: "confirmed-internal-v1";
+  manifestHashes: Record<string, string>;
+  architecture: ArchitectureReport | null;
+  dependencyOrigins: Record<string, string[]>;
+  sourceDiagnosticCounts: Record<string, number>;
+}
+
+export type SearchMatchType =
+  | "exact"
+  | "case_insensitive_exact"
+  | "prefix"
+  | "substring"
+  | "fuzzy";
+
+export interface SearchResult {
+  node: GraphNode;
+  score: number;
+  match_type: SearchMatchType;
+}
+
+export type TraversalDirection = "upstream" | "downstream";
+export type TraversalRelationship =
+  | "CALLS"
+  | "IMPORTS"
+  | "DEPENDS_ON"
+  | "INHERITS"
+  | "CONTAINS";
+
+export interface TraversalOptions {
+  direction?: TraversalDirection;
+  relationship?: TraversalRelationship;
+  depth?: number;
+}
+
+export type TraversalResponse = GraphNode[];
+
+export interface WorkflowSummary {
+  start_node: GraphNode | null;
+  reachable_function_count: number;
+  reachable_function_ids: string[];
+  terminal_reachable_nodes: GraphNode[];
+  maximum_discovered_depth: number;
+  depth_limited: boolean;
+}
+
 export interface LanguageStat {
   language: string;
   files: number;
