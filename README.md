@@ -28,9 +28,13 @@ repository code is never executed.
 |---|---|
 | ![Source explorer](docs/images/source-explorer.jpg) | ![SynthLM](docs/images/synthlm.jpg) |
 
-| Memory game easter egg | Repository ingestion |
+| Memory game — the shuffle | Memory game — playable |
 |---|---|
-| ![Memory game easter egg — cards deal face-up, flip away and shuffle in-page](docs/images/memory-game.jpg) | ![Upload](docs/images/upload.jpg) |
+| ![Memory game easter egg — golden cards deal face-up, flip away and shuffle in-page](docs/images/memory-game.jpg) | ![Memory game playable — owl card backs after the shuffle](docs/images/memory-ready.jpg) |
+
+| Repository ingestion |
+|---|
+| ![Upload a ZIP or import a GitHub repository](docs/images/upload.jpg) |
 
 ![Closing section](docs/images/closing.jpg)
 
