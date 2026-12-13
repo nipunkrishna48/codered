@@ -1,0 +1,68 @@
+{
+ "n": 14,
+ "repo": "serde-rs/json",
+ "blurb": "Rust JSON library",
+ "url": "https://github.com/serde-rs/json",
+ "project_id": "gh-d88c4b7bfc544262bd1d45aeee43555e",
+ "import_seconds": 1.8,
+ "analysis": {
+  "files": 79,
+  "functions": 0,
+  "languages": [
+   "Rust",
+   "TOML",
+   "Markdown",
+   "YAML"
+  ]
+ },
+ "index_seconds": 1.3,
+ "synthlm_stats": {
+  "files": 75,
+  "symbols": 1406,
+  "calls": 0,
+  "index_tokens": 223292
+ },
+ "runbook_commands": [],
+ "indexed_files_sample": [
+  "CONTRIBUTING.md",
+  "README.md",
+  "build.rs",
+  "fuzz/fuzz_targets/from_slice.rs",
+  "src/de.rs",
+  "src/error.rs",
+  "src/iter.rs",
+  "src/lib.rs"
+ ],
+ "battery": {
+  "run": {
+   "score": 20,
+   "mode": "model",
+   "grounded": true,
+   "answer_head": "NOT_IN_CONTEXT"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `README.md` file located at `path: /app/data/repos/gh-d88c4b7bfc544262bd1d45aeee43555e`. This file serves as the project's documentation and provides information about the project's purpose, depe"
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "### What it is\nThe project appears to be a Rust library designed for deserialization and parsing of data. It is a no-std implementation, meaning it does not rely on the standard library (`std`).\n\n### Key parts\n- **`src/io/mod.rs`**: This file contains the core logic of the project. It provides a tin"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `tests/ui/unexpected_after_map_entry.rs`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `main`"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the pro"
+  }
+ },
+ "repo_score": 80.0
+}

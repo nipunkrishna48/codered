@@ -1,0 +1,1493 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --cv-void: #050506;
+    --cv-obsidian: #0a090d;
+    --cv-surface: #111018;
+    --cv-panel: #191521;
+    --cv-elevated: #211a2b;
+    --cv-gold: #e9b45e;
+    --cv-gold-soft: #b88938;
+    --cv-gold-deep: #6e5622;
+    --cv-violet: #a177ff;
+    --cv-violet-deep: #8052a5;
+    --cv-ivory: #f3ede1;
+    --cv-muted: #b9ae9c;
+    --cv-subtle: #77717f;
+    --cv-red: #7a3038;
+    --cv-danger: #e5afb0;
+    --cv-blue: #334c78;
+    --cv-success: #82b49a;
+    --cv-success-wash: rgba(130, 180, 154, 0.1);
+    --cv-success-line: rgba(130, 180, 154, 0.3);
+    --cv-info: #79aab9;
+    --cv-pink: #bd8297;
+    --cv-orange: #c58f55;
+    --cv-gold-wash: rgba(233, 180, 94, 0.1);
+    --cv-gold-line: rgba(233, 180, 94, 0.3);
+    --cv-danger-wash: rgba(122, 48, 56, 0.18);
+    --cv-danger-line: rgba(122, 48, 56, 0.55);
+    --cv-node-module: #8ea0c7;
+    --cv-node-file: #a177ff;
+    --cv-node-class: #e9b45e;
+    --cv-node-function: #82b49a;
+    --cv-node-method: #79aab9;
+    --cv-edge-contains: #586177;
+    --cv-line: rgba(233, 180, 94, 0.16);
+    --cv-space-1: 0.25rem;
+    --cv-space-2: 0.5rem;
+    --cv-space-3: 0.75rem;
+    --cv-space-4: 1rem;
+    --cv-space-6: 1.5rem;
+    --cv-space-8: 2rem;
+    --cv-radius-control: 0.625rem;
+    --cv-radius-card: 0.875rem;
+    --cv-shadow-panel: 0 18px 60px rgba(0, 0, 0, 0.28);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background-color: var(--cv-void);
+    color: var(--cv-ivory);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--cv-gold);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: rgba(161, 119, 255, 0.32);
+    color: var(--cv-ivory);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--cv-obsidian);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(233, 180, 94, 0.22);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(233, 180, 94, 0.42);
+  }
+}
+
+@layer components {
+  .cv-logo-mark {
+    border: 1px solid rgba(161, 119, 255, 0.38);
+    background:
+      radial-gradient(circle at 75% 20%, rgba(233, 180, 94, 0.15), transparent 55%),
+      linear-gradient(145deg, rgba(128, 82, 165, 0.24), rgba(17, 16, 24, 0.9));
+    box-shadow: 0 8px 26px rgba(128, 82, 165, 0.16);
+  }
+
+  .cv-app {
+    min-height: 100vh;
+    color: var(--cv-ivory);
+    background:
+      radial-gradient(ellipse at 82% 0%, rgba(128, 82, 165, 0.08), transparent 34rem),
+      var(--cv-void);
+  }
+
+  .cv-card {
+    border: 1px solid var(--cv-line);
+    border-radius: var(--cv-radius-card);
+    background: linear-gradient(145deg, rgba(25, 21, 33, 0.94), rgba(17, 16, 24, 0.96));
+    box-shadow: var(--cv-shadow-panel);
+  }
+
+  .cv-panel {
+    border: 1px solid rgba(243, 237, 225, 0.08);
+    border-radius: var(--cv-radius-card);
+    background: rgba(17, 16, 24, 0.82);
+  }
+
+  .cv-kicker {
+    color: var(--cv-gold);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .cv-display {
+    color: var(--cv-ivory);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+
+  .cv-button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border: 1px solid transparent;
+    border-radius: var(--cv-radius-control);
+    padding: 0.65rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease,
+      box-shadow 160ms ease, transform 160ms ease;
+  }
+
+  .cv-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .cv-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .cv-button-primary {
+    color: var(--cv-void);
+    background: linear-gradient(115deg, var(--cv-gold-soft), var(--cv-gold));
+    box-shadow: 0 10px 28px rgba(184, 137, 56, 0.16);
+  }
+
+  .cv-button-primary:hover:not(:disabled) {
+    background: linear-gradient(115deg, #c99a49, #f3d28f);
+    box-shadow: 0 12px 32px rgba(184, 137, 56, 0.24);
+  }
+
+  .cv-button-secondary {
+    color: var(--cv-ivory);
+    border-color: rgba(243, 237, 225, 0.14);
+    background: rgba(25, 21, 33, 0.7);
+  }
+
+  .cv-button-secondary:hover:not(:disabled) {
+    border-color: rgba(161, 119, 255, 0.48);
+    background: rgba(33, 26, 43, 0.86);
+  }
+
+  .cv-icon-button {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(243, 237, 225, 0.12);
+    border-radius: var(--cv-radius-control);
+    color: var(--cv-muted);
+    background: rgba(25, 21, 33, 0.75);
+    transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .cv-icon-button:hover {
+    color: var(--cv-ivory);
+    border-color: rgba(233, 180, 94, 0.38);
+    background: var(--cv-panel);
+  }
+
+  .cv-input {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid rgba(243, 237, 225, 0.14);
+    border-radius: var(--cv-radius-control);
+    padding: 0.65rem 0.85rem;
+    color: var(--cv-ivory);
+    background: rgba(5, 5, 6, 0.72);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .cv-input::placeholder {
+    color: var(--cv-subtle);
+  }
+
+  .cv-input:focus {
+    border-color: rgba(233, 180, 94, 0.68);
+    box-shadow: 0 0 0 3px rgba(233, 180, 94, 0.1);
+    outline: none;
+  }
+
+  .cv-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid rgba(233, 180, 94, 0.22);
+    border-radius: 999px;
+    padding: 0.3rem 0.65rem;
+    color: var(--cv-gold);
+    background: rgba(233, 180, 94, 0.07);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+  }
+
+  .cv-status-connected {
+    border-color: var(--cv-success-line);
+    color: var(--cv-success);
+    background: var(--cv-success-wash);
+  }
+
+  .cv-status-connecting {
+    border-color: var(--cv-gold-line);
+    color: var(--cv-gold);
+    background: var(--cv-gold-wash);
+  }
+
+  .cv-status-disconnected,
+  .cv-status-error {
+    border-color: var(--cv-danger-line);
+    color: var(--cv-danger);
+    background: var(--cv-danger-wash);
+  }
+
+  .cv-tabs {
+    border: 1px solid rgba(243, 237, 225, 0.1);
+    border-radius: 0.75rem;
+    background: rgba(17, 16, 24, 0.8);
+  }
+
+  .cv-tab {
+    min-height: 2.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    color: var(--cv-muted);
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .cv-tab:hover {
+    color: var(--cv-ivory);
+  }
+
+  .cv-tab.is-active {
+    color: var(--cv-gold);
+    border-color: rgba(233, 180, 94, 0.2);
+    background: rgba(233, 180, 94, 0.08);
+  }
+
+  .cv-drop-zone {
+    cursor: pointer;
+    border: 1px dashed rgba(233, 180, 94, 0.3);
+    border-radius: var(--cv-radius-card);
+    padding: clamp(2rem, 6vw, 4rem) 1.5rem;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(128, 82, 165, 0.1), transparent 68%),
+      rgba(5, 5, 6, 0.62);
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .cv-drop-zone:hover,
+  .cv-drop-zone:focus-visible {
+    border-color: rgba(233, 180, 94, 0.62);
+    box-shadow: inset 0 0 32px rgba(233, 180, 94, 0.035);
+  }
+
+  .cv-drop-zone.is-active {
+    border-color: var(--cv-violet);
+    background-color: rgba(128, 82, 165, 0.12);
+    box-shadow: 0 0 0 3px rgba(161, 119, 255, 0.1);
+  }
+
+  .cv-empty-state,
+  .cv-error-state {
+    border: 1px dashed rgba(243, 237, 225, 0.14);
+    border-radius: var(--cv-radius-card);
+    padding: 2rem;
+    text-align: center;
+    color: var(--cv-muted);
+    background: rgba(17, 16, 24, 0.62);
+  }
+
+  .cv-loading-state {
+    display: flex;
+    min-height: 14rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--cv-muted);
+  }
+
+  .cv-error-state {
+    border-style: solid;
+    border-color: rgba(176, 76, 80, 0.35);
+    color: var(--cv-danger);
+    background: rgba(122, 48, 56, 0.12);
+  }
+
+  .cv-ambient-grid {
+    background-image:
+      linear-gradient(rgba(243, 237, 225, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(243, 237, 225, 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(to bottom, black, transparent 90%);
+  }
+}
+
+/* React Flow dark theme refinements */
+.react-flow__controls {
+  background: rgba(25, 21, 33, 0.94) !important;
+  border: 1px solid rgba(233, 180, 94, 0.16) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(243, 237, 225, 0.08) !important;
+  color: var(--cv-muted) !important;
+  fill: var(--cv-muted) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: rgba(233, 180, 94, 0.14) !important;
+  color: var(--cv-ivory) !important;
+}
+
+.react-flow__minimap {
+  background: rgba(17, 16, 24, 0.94) !important;
+  border: 1px solid rgba(233, 180, 94, 0.16) !important;
+  border-radius: 8px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Interior glassmorphism — dashboard only (landing keeps its solid material).
+   Same clavicule palette: translucent gold/violet-tinted glass, blur, inner
+   highlight. Every interior button gets a sheen layered over its existing
+   colour so active/selected states stay distinguishable. */
+.cv-interior button {
+  background-image: linear-gradient(145deg, rgba(243, 237, 225, 0.14), rgba(243, 237, 225, 0.03) 55%, rgba(0, 0, 0, 0.16));
+  backdrop-filter: blur(12px) saturate(1.35);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.16);
+}
+
+.cv-interior .cv-card {
+  background: linear-gradient(155deg, rgba(243, 237, 225, 0.07), rgba(17, 16, 24, 0.44) 55%, rgba(25, 21, 33, 0.55));
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.09), 0 18px 48px rgba(0, 0, 0, 0.42);
+}
+
+.cv-interior .cv-panel {
+  background: linear-gradient(155deg, rgba(243, 237, 225, 0.05), rgba(17, 16, 24, 0.48));
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.08), 0 10px 30px rgba(0, 0, 0, 0.32);
+}
+
+.cv-interior .cv-button-primary {
+  background: linear-gradient(135deg, rgba(233, 180, 94, 0.88), rgba(184, 137, 74, 0.78));
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.45), 0 10px 28px rgba(184, 137, 56, 0.28);
+}
+
+.cv-interior .cv-button-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(243, 210, 143, 0.95), rgba(201, 154, 73, 0.88));
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.5), 0 14px 36px rgba(184, 137, 56, 0.38);
+}
+
+.cv-interior .cv-button-secondary {
+  border-color: rgba(233, 180, 94, 0.22);
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.09), rgba(161, 119, 255, 0.07) 60%, rgba(17, 16, 24, 0.35));
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.14), 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+.cv-interior .cv-button-secondary:hover:not(:disabled) {
+  border-color: rgba(161, 119, 255, 0.55);
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.14), rgba(161, 119, 255, 0.12) 60%, rgba(17, 16, 24, 0.45));
+}
+
+.cv-interior .cv-icon-button {
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.08), rgba(17, 16, 24, 0.38));
+  backdrop-filter: blur(12px) saturate(1.35);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.13), 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.cv-interior .cv-icon-button:hover {
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.14), rgba(233, 180, 94, 0.10) 60%, rgba(17, 16, 24, 0.5));
+}
+
+.cv-interior .cv-tabs {
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.06), rgba(17, 16, 24, 0.5));
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.1), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.cv-interior .cv-tab.is-active {
+  background: linear-gradient(145deg, rgba(233, 180, 94, 0.2), rgba(161, 119, 255, 0.1));
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.18), 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.cv-interior .cv-input {
+  background: rgba(5, 5, 6, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cv-interior .cv-badge {
+  background: rgba(233, 180, 94, 0.06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cv-interior button:focus-visible,
+.cv-interior a:focus-visible,
+.cv-interior input:focus-visible,
+.cv-interior select:focus-visible,
+.cv-interior textarea:focus-visible {
+  outline: 2px solid var(--cv-gold);
+  outline-offset: 2px;
+}
+
+/* Landing glass + shine — same palette, luminous material over the fixed owl. */
+.cv-landing .cv-button {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+
+.cv-landing .cv-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+  transform: translateX(-170%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+
+.cv-landing .cv-button:hover::after {
+  transform: translateX(170%);
+}
+
+.cv-landing .cv-button-primary {
+  background: linear-gradient(135deg, rgba(233, 180, 94, 0.9), rgba(184, 137, 74, 0.82));
+  animation: cv-glow-pulse 3.2s ease-in-out infinite alternate;
+}
+
+.cv-landing .cv-button-primary::after {
+  animation: cv-shine-sweep 3.6s ease-in-out infinite;
+}
+
+@keyframes cv-shine-sweep {
+  0%, 55% { transform: translateX(-170%); }
+  85%, 100% { transform: translateX(170%); }
+}
+
+@keyframes cv-glow-pulse {
+  from {
+    box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.5), 0 0 18px rgba(233, 180, 94, 0.3),
+      0 10px 28px rgba(184, 137, 56, 0.25);
+  }
+  to {
+    box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.55), 0 0 36px rgba(233, 180, 94, 0.5),
+      0 14px 42px rgba(184, 137, 56, 0.42);
+  }
+}
+
+.cv-landing .cv-button-secondary {
+  border-color: rgba(243, 237, 225, 0.2);
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.10), rgba(161, 119, 255, 0.08) 60%, rgba(17, 16, 24, 0.4));
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.16), 0 0 16px rgba(161, 119, 255, 0.14),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.cv-landing .cv-button-secondary:hover:not(:disabled) {
+  border-color: rgba(161, 119, 255, 0.55);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.2), 0 0 26px rgba(161, 119, 255, 0.3),
+    0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.cv-landing .cv-card {
+  background: linear-gradient(155deg, rgba(243, 237, 225, 0.065), rgba(17, 16, 24, 0.5) 55%, rgba(25, 21, 33, 0.58));
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.1), 0 24px 60px rgba(0, 0, 0, 0.45);
+  transition: transform 240ms ease, box-shadow 240ms ease;
+}
+
+.cv-landing .cv-card:hover {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.13), 0 0 32px rgba(161, 119, 255, 0.12),
+    0 30px 70px rgba(0, 0, 0, 0.5);
+}
+
+.cv-landing .cv-badge {
+  background: rgba(233, 180, 94, 0.07);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cv-landing .cv-button:focus-visible,
+.cv-landing a:focus-visible {
+  outline: 2px solid var(--cv-gold);
+  outline-offset: 2px;
+}
+
+/* Graph build-up: nodes materialize in BFS order, then edges connect. */
+@keyframes cv-node-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cv-edge-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cv-graph-node-reveal {
+  animation: cv-node-in 0.65s cubic-bezier(0.22, 0.8, 0.36, 1) backwards;
+}
+
+.cv-graph-edge-reveal {
+  animation: cv-edge-in 0.45s ease backwards;
+}
+
+/* Scroll hint entrance: slides in from off-frame top-left, then rests.
+   Backwards fill only, so JS inline opacity (scroll fade) takes over after. */
+@keyframes cv-hint-in {
+  from { opacity: 0; transform: translate(-36px, -36px); }
+  to { opacity: 1; transform: translate(0, 0); }
+}
+
+.cv-scroll-hint-in {
+  animation: cv-hint-in 1.1s cubic-bezier(0.22, 0.8, 0.36, 1) 0.35s backwards;
+}
+
+/* ===== v2 redesign layer (same clavicule palette/tokens) ================== */
+
+/* View entrance: a short rise+fade so tab switches read as navigation.
+   Runs on mount only; SynthLM stays mounted separately and is unaffected. */
+@keyframes cv-view-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.995); clip-path: inset(0 0 14% 0); }
+  to { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0 0 0% 0); }
+}
+
+.cv-view-enter {
+  animation: cv-view-in 0.42s cubic-bezier(0.22, 0.8, 0.36, 1) backwards;
+}
+
+/* Every dashboard view root animates in on mount (tab switch). SynthLM's
+   wrapper stays mounted (hidden when inactive), so it animates only once. */
+.cv-interior main > * {
+  animation: cv-view-in 0.42s cubic-bezier(0.22, 0.8, 0.36, 1) backwards;
+}
+
+/* Panel top hairline: gold gradient edge that brightens on hover. */
+.cv-interior .cv-card,
+.cv-interior .cv-panel {
+  position: relative;
+}
+
+.cv-interior .cv-card::before,
+.cv-interior .cv-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgba(233, 180, 94, 0.38), rgba(161, 119, 255, 0.22), transparent);
+  opacity: 0.55;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.cv-interior .cv-card:hover::before,
+.cv-interior .cv-panel:hover::before {
+  opacity: 1;
+}
+
+/* Press feedback on every interior button (kit press rule). */
+.cv-interior button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Active tab: gold underline glow in addition to the glass fill. */
+.cv-interior .cv-tab.is-active {
+  box-shadow: inset 0 -2px 0 var(--cv-gold), inset 0 1px 0 rgba(243, 237, 225, 0.18),
+    0 4px 14px rgba(0, 0, 0, 0.25);
+  color: var(--cv-gold);
+}
+
+/* Stat well: inset mono readout (kit stat-wells, clavicule tokens). */
+.v2-well {
+  border-radius: 10px;
+  background: rgba(5, 5, 6, 0.5);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(243, 237, 225, 0.06);
+  padding: 8px 12px;
+}
+
+.v2-well .v2-well-k {
+  display: block;
+  font-family: var(--cv-font-mono, ui-monospace, monospace);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cv-subtle);
+}
+
+.v2-well .v2-well-v {
+  display: block;
+  font-family: var(--cv-font-mono, ui-monospace, monospace);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cv-ivory);
+}
+
+/* Panel section title: mono caps with a short gold bar. */
+.v2-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--cv-font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cv-muted);
+}
+
+.v2-panel-title::before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--cv-gold), transparent);
+}
+
+/* Chat bubbles (SynthLM): user = gold-tinted glass, assistant = violet glass. */
+.v2-msg-user {
+  background: linear-gradient(145deg, rgba(233, 180, 94, 0.18), rgba(184, 137, 74, 0.10));
+  border: 1px solid rgba(233, 180, 94, 0.28);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.18), 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+.v2-msg-assistant {
+  background: linear-gradient(145deg, rgba(243, 237, 225, 0.07), rgba(161, 119, 255, 0.08) 60%, rgba(17, 16, 24, 0.4));
+  border: 1px solid rgba(243, 237, 225, 0.1);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.1), 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+/* Streaming caret for live token output. */
+@keyframes cv-caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.v2-caret::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--cv-gold);
+  animation: cv-caret-blink 0.9s steps(1) infinite;
+}
+
+/* Interior scrollbars: thin, gold-tinted. */
+.cv-interior ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.cv-interior ::-webkit-scrollbar-thumb {
+  background: rgba(233, 180, 94, 0.28);
+  border-radius: 8px;
+}
+
+.cv-interior ::-webkit-scrollbar-thumb:hover {
+  background: rgba(233, 180, 94, 0.48);
+}
+
+.cv-interior ::-webkit-scrollbar-track {
+  background: rgba(5, 5, 6, 0.35);
+}
+
+::selection {
+  background: rgba(233, 180, 94, 0.35);
+  color: var(--cv-ivory);
+}
+
+/* Page titles: short gold underline accent. */
+.v2-page-title {
+  position: relative;
+  padding-bottom: 10px;
+}
+
+.v2-page-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 52px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--cv-gold), transparent);
+}
+
+/* ===== v2 overhaul effects ================================================= */
+
+/* Ambient aurora: two huge blurred colour fields drifting behind the
+   dashboard chrome. Transform-only animation; killed by the global
+   reduced-motion guard. */
+@keyframes cv-aurora-a {
+  0%, 100% { transform: translate3d(-6%, -4%, 0) scale(1); }
+  50% { transform: translate3d(7%, 5%, 0) scale(1.15); }
+}
+
+@keyframes cv-aurora-b {
+  0%, 100% { transform: translate3d(5%, 6%, 0) scale(1.1); }
+  50% { transform: translate3d(-7%, -3%, 0) scale(0.95); }
+}
+
+.v2-aurora {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.v2-aurora::before,
+.v2-aurora::after {
+  content: "";
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+}
+
+.v2-aurora::before {
+  left: -12%;
+  top: -18%;
+  background: radial-gradient(circle, rgba(233, 180, 94, 0.13), transparent 65%);
+  animation: cv-aurora-a 26s ease-in-out infinite;
+}
+
+.v2-aurora::after {
+  right: -14%;
+  bottom: -20%;
+  background: radial-gradient(circle, rgba(161, 119, 255, 0.15), transparent 65%);
+  animation: cv-aurora-b 32s ease-in-out infinite;
+}
+
+/* Cursor glow: a soft gold halo that follows the pointer with lerp
+   (position driven from JS via CSS vars; hidden on touch/reduced motion). */
+.v2-cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle, rgba(233, 180, 94, 0.07), rgba(161, 119, 255, 0.04) 45%, transparent 68%);
+  transform: translate3d(var(--v2-mx, 50vw), var(--v2-my, 50vh), 0);
+  will-change: transform;
+}
+
+/* Tilt cards: JS sets --rx/--ry/--mx/--my on hover; glare follows pointer. */
+.v2-tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 260ms cubic-bezier(0.22, 0.8, 0.36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.v2-tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(243, 237, 225, 0.13), transparent 45%);
+  opacity: 0;
+  transition: opacity 240ms ease;
+  pointer-events: none;
+}
+
+.v2-tilt:hover::after {
+  opacity: 1;
+}
+
+/* Confirmed graph edges: dashes flow in the direction of the dependency. */
+@keyframes cv-edge-flow {
+  to { stroke-dashoffset: -24; }
+}
+
+.v2-edge-flow .react-flow__edge-path {
+  stroke-dasharray: 7 5;
+  animation: cv-edge-flow 1.1s linear infinite;
+}
+
+/* Language bars grow from the left on mount. */
+@keyframes cv-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.v2-bar-fill {
+  transform-origin: left center;
+  animation: cv-bar-grow 0.9s cubic-bezier(0.22, 0.8, 0.36, 1) backwards;
+}
+
+/* Animated gradient border for the live SynthLM answer. */
+@property --v2-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes cv-border-spin {
+  to { --v2-angle: 360deg; }
+}
+
+.v2-glow-border {
+  position: relative;
+  border-radius: 14px;
+}
+
+.v2-glow-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--v2-angle), transparent 0%, rgba(233, 180, 94, 0.75) 12%, transparent 26%,
+      rgba(161, 119, 255, 0.55) 50%, transparent 64%, rgba(233, 180, 94, 0.75) 88%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: cv-border-spin 5s linear infinite;
+  pointer-events: none;
+}
+
+/* Sidebar nav: items nudge right on hover (active item keeps its place). */
+.cv-interior aside nav button {
+  transition: transform 180ms cubic-bezier(0.22, 0.8, 0.36, 1), background-color 180ms ease, color 180ms ease;
+}
+
+.cv-interior aside nav button:hover:not([aria-current="page"]) {
+  transform: translateX(3px);
+}
+
+/* ReactFlow controls: dark glass with gold hover to match the graph theme. */
+.cv-interior .react-flow__controls {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(233, 180, 94, 0.22);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+.cv-interior .react-flow__controls-button {
+  background: rgba(17, 16, 24, 0.9);
+  border-bottom: 1px solid rgba(243, 237, 225, 0.08);
+  fill: var(--cv-muted);
+}
+
+.cv-interior .react-flow__controls-button:hover {
+  background: rgba(233, 180, 94, 0.16);
+  fill: var(--cv-gold);
+}
+
+.cv-interior .react-flow__minimap-mask {
+  fill: rgba(233, 180, 94, 0.06);
+  stroke: rgba(233, 180, 94, 0.35);
+}
+
+/* Selected graph node: steady gold halo pulse. */
+@keyframes cv-node-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(233, 180, 94, 0.55), 0 0 18px rgba(233, 180, 94, 0.25); }
+  50% { box-shadow: 0 0 0 1px rgba(233, 180, 94, 0.9), 0 0 30px rgba(233, 180, 94, 0.45); }
+}
+
+.cv-interior .react-flow__node.selected > div {
+  animation: cv-node-pulse 2.2s ease-in-out infinite;
+  border-radius: 12px;
+}
+
+/* Graph nodes lift with a gold rim on hover. */
+.cv-interior .react-flow__node:hover > div {
+  box-shadow: 0 0 0 1px rgba(233, 180, 94, 0.5), 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+/* Inspector/aside list buttons slide on hover (in/out edge jump lists). */
+.cv-interior aside button {
+  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.cv-interior aside button:hover {
+  transform: translateX(2px);
+}
+
+/* Owl easter eggs: hover gleam, click-spin, typed-"owl" flip. */
+@keyframes cv-owl-spin {
+  from { transform: rotate(0deg) scale(1); }
+  40% { transform: rotate(340deg) scale(1.12); }
+  to { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes cv-owl-flip {
+  0% { transform: perspective(700px) rotateY(0deg); }
+  50% { transform: perspective(700px) rotateY(180deg) scale(1.06); }
+  100% { transform: perspective(700px) rotateY(360deg); }
+}
+
+.v2-owl-spin {
+  animation: cv-owl-spin 0.9s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+.v2-owl-flip {
+  animation: cv-owl-flip 0.9s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+.v2-owl-hover {
+  transition: filter 260ms ease, transform 260ms ease;
+}
+
+.v2-owl-hover:hover {
+  filter: drop-shadow(0 0 14px rgba(233, 180, 94, 0.55)) saturate(1.15);
+  transform: scale(1.04);
+}
+
+/* Execution-flow timeline: gold spine draws itself on mount. */
+@keyframes cv-spine-draw {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.v2-timeline-spine {
+  transform-origin: top center;
+  animation: cv-spine-draw 1.2s cubic-bezier(0.22, 0.8, 0.36, 1) backwards;
+}
+
+/* Disclosure markers in gold (conversation traces, details blocks). */
+.cv-interior summary::marker {
+  color: var(--cv-gold);
+}
+
+/* Toggle switches glow gold when on. */
+.cv-interior [role="switch"][aria-checked="true"] {
+  box-shadow: 0 0 14px rgba(233, 180, 94, 0.45), inset 0 1px 0 rgba(243, 237, 225, 0.3);
+}
+
+/* Animated gold->violet gradient text (hero accent word). */
+@keyframes cv-text-sheen {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.v2-shimmer-text {
+  background: linear-gradient(100deg, var(--cv-gold) 10%, #f3d28f 35%, var(--cv-violet) 60%, var(--cv-gold) 90%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cv-text-sheen 7s ease-in-out infinite;
+}
+
+/* Marquee ticker strip (landing): infinite mono ticker, pauses on hover. */
+@keyframes cv-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.v2-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: cv-marquee 36s linear infinite;
+}
+
+.v2-marquee:hover .v2-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Hero cursor spotlight: radial gold/violet wash following the pointer. */
+.v2-hero-spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(560px circle at var(--mx, 30%) var(--my, 40%),
+      rgba(233, 180, 94, 0.09), rgba(161, 119, 255, 0.05) 42%, transparent 68%);
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+/* Floating orbit chips around the hero owl. */
+@keyframes cv-float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.v2-float {
+  animation: cv-float-y 5s ease-in-out infinite;
+}
+
+/* Sparkline draw-in (bento card). */
+@keyframes cv-line-draw {
+  from { stroke-dashoffset: 320; }
+  to { stroke-dashoffset: 0; }
+}
+
+.v2-line-draw {
+  stroke-dasharray: 320;
+  animation: cv-line-draw 2.2s cubic-bezier(0.22, 0.8, 0.36, 1) 0.3s backwards;
+}
+
+/* ===== v2 alive-box layer: sheen sweeps + breathing glow on every card ==== */
+
+@keyframes cv-sheen-drift {
+  0% { background-position: 130% 0, 0 0; }
+  55% { background-position: -130% 0, 0 0; }
+  100% { background-position: -130% 0, 0 0; }
+}
+
+@keyframes cv-card-breathe {
+  0%, 100% {
+    box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.09), 0 18px 48px rgba(0, 0, 0, 0.42),
+      0 0 0 rgba(233, 180, 94, 0);
+  }
+  50% {
+    box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.12), 0 18px 48px rgba(0, 0, 0, 0.42),
+      0 0 26px rgba(233, 180, 94, 0.10);
+  }
+}
+
+.cv-interior .cv-card {
+  background-image: linear-gradient(115deg, transparent 32%, rgba(243, 237, 225, 0.055) 48%, transparent 62%),
+    linear-gradient(155deg, rgba(243, 237, 225, 0.07), rgba(17, 16, 24, 0.44) 55%, rgba(25, 21, 33, 0.55));
+  background-size: 260% 100%, 100% 100%;
+  animation: cv-sheen-drift 9s ease-in-out infinite, cv-card-breathe 7s ease-in-out infinite;
+}
+
+.cv-interior .cv-card:not(.v2-tilt) {
+  transition: transform 260ms cubic-bezier(0.22, 0.8, 0.36, 1), border-color 220ms ease;
+}
+
+.cv-interior .cv-card:not(.v2-tilt):hover {
+  transform: translateY(-3px);
+}
+
+.cv-landing .cv-card {
+  background-image: linear-gradient(115deg, transparent 32%, rgba(243, 237, 225, 0.05) 48%, transparent 62%),
+    linear-gradient(155deg, rgba(243, 237, 225, 0.065), rgba(17, 16, 24, 0.5) 55%, rgba(25, 21, 33, 0.58));
+  background-size: 260% 100%, 100% 100%;
+  animation: cv-sheen-drift 11s ease-in-out infinite;
+}
+
+/* Rotating conic border (landing cards; ::before is free in landing scope). */
+.v2-live-border {
+  position: relative;
+}
+
+.v2-live-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--v2-angle), transparent 0%, rgba(233, 180, 94, 0.65) 12%, transparent 28%,
+      rgba(161, 119, 255, 0.5) 52%, transparent 66%, rgba(233, 180, 94, 0.65) 88%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: cv-border-spin 9s linear infinite;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+/* Kicker shimmer text across the landing. */
+.cv-landing .cv-kicker {
+  background: linear-gradient(100deg, var(--cv-gold) 20%, #f3d28f 45%, var(--cv-violet) 65%, var(--cv-gold) 85%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cv-text-sheen 8s ease-in-out infinite;
+}
+
+/* Gold underline that draws under display headlines. */
+.cv-landing .cv-display {
+  padding-bottom: 16px;
+  background: linear-gradient(90deg, var(--cv-gold), rgba(161, 119, 255, 0.55), transparent) left bottom / 72px 2px no-repeat;
+}
+
+/* Levitation for card CONTENT wrappers: boxes visibly float in place.
+   Hover pauses the float and lifts the card itself via .v2-float-card:hover. */
+@keyframes cv-levitate {
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(-5px); }
+}
+
+.v2-float-card {
+  animation: cv-levitate 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Scanline sweeping inside engine cards. */
+@keyframes cv-scan {
+  0% { transform: translateY(-130%); opacity: 0; }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translateY(340%); opacity: 0; }
+}
+
+.v2-scanline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 34%;
+  background: linear-gradient(180deg, transparent, rgba(233, 180, 94, 0.09), transparent);
+  animation: cv-scan 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Orbital diagram (bento hero card): counter-rotating dashed rings. */
+@keyframes cv-orbit-rot {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cv-orbit-pulse {
+  0% { transform: scale(0.6); opacity: 0.85; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+.v2-orbit-a,
+.v2-orbit-b {
+  transform-box: view-box;
+  animation: cv-orbit-rot 26s linear infinite;
+}
+
+.v2-orbit-b {
+  animation-duration: 17s;
+  animation-direction: reverse;
+}
+
+.v2-orbit-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cv-orbit-pulse 2.6s ease-out infinite;
+}
+
+/* Page titles animate in with the view clip-reveal. */
+.v2-page-title {
+  animation: cv-view-in 0.55s cubic-bezier(0.22, 0.8, 0.36, 1) backwards;
+}
+
+/* Interior primary buttons: shine sweep on hover (landing-grade effect). */
+.cv-interior .cv-button-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.cv-interior .cv-button-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.38) 50%, transparent 70%);
+  transform: translateX(-170%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.cv-interior .cv-button-primary:hover::after {
+  transform: translateX(170%);
+}
+
+/* Scroll-scrubbed section reveal (award-site entry wipe tied to scroll). */
+.v2-scrub-reveal {
+  animation: cv-view-in linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 45%;
+}
+
+/* Memory game cards: true 3D flip, gold/violet faces. */
+.v2-mem-card {
+  perspective: 900px;
+  aspect-ratio: 3 / 4;
+  outline: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.v2-mem-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+.v2-mem-inner.is-face-up {
+  transform: rotateY(180deg);
+}
+
+.v2-mem-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid rgba(233, 180, 94, 0.28);
+  /* Same glass recipe as .cv-landing .cv-card, plus a drifting sheen layer. */
+  background-image: linear-gradient(115deg, transparent 32%, rgba(243, 237, 225, 0.08) 48%, transparent 62%),
+    linear-gradient(155deg, rgba(243, 237, 225, 0.075), rgba(17, 16, 24, 0.5) 55%, rgba(25, 21, 33, 0.58));
+  background-size: 260% 100%, 100% 100%;
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.12), 0 12px 28px rgba(0, 0, 0, 0.35);
+  animation: cv-sheen-drift 8s ease-in-out infinite;
+  transition: box-shadow 240ms ease, border-color 240ms ease;
+}
+
+/* Rotating conic border ring on both faces (masked padding trick). */
+.v2-mem-face::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--v2-angle), transparent 0%, rgba(233, 180, 94, 0.7) 12%, transparent 28%,
+      rgba(161, 119, 255, 0.55) 52%, transparent 66%, rgba(233, 180, 94, 0.7) 88%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: cv-border-spin 9s linear infinite;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.v2-mem-card {
+  transition: transform 260ms cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+.v2-mem-card:hover {
+  transform: translateY(-3px);
+}
+
+.v2-mem-card:hover .v2-mem-face {
+  border-color: rgba(233, 180, 94, 0.55);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 225, 0.16), 0 0 24px rgba(233, 180, 94, 0.18), 0 16px 34px rgba(0, 0, 0, 0.45);
+}
+
+.v2-mem-back img {
+  transition: transform 260ms ease, filter 260ms ease;
+}
+
+.v2-mem-card:hover .v2-mem-back img {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 10px rgba(233, 180, 94, 0.55));
+}
+
+.v2-mem-front {
+  transform: rotateY(180deg);
+}
+
+@keyframes cv-match-pop {
+  0% { transform: rotateY(180deg) scale(1); }
+  40% { transform: rotateY(180deg) scale(1.07); }
+  100% { transform: rotateY(180deg) scale(1); }
+}
+
+.v2-mem-front.is-matched {
+  border-color: rgba(233, 180, 94, 0.85);
+  box-shadow: 0 0 26px rgba(233, 180, 94, 0.32), inset 0 1px 0 rgba(243, 237, 225, 0.22);
+  animation: cv-match-pop 0.45s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+/* Backs stay transparent (big owl floats on the section); fronts are opaque
+   deck artwork fitted edge-to-edge. */
+.v2-mem-back {
+  background: transparent;
+  background-image: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
+  box-shadow: none;
+}
+
+.v2-mem-back::before {
+  display: none;
+}
+
+.v2-mem-front {
+  padding: 0;
+  overflow: hidden;
+  background: #0a0910;
+  animation: none;
+}
+
+.v2-mem-card:focus-visible .v2-mem-face {
+  outline: 2px solid var(--cv-gold);
+  outline-offset: 2px;
+}
+
+/* Playing-card fronts: owl centrepiece tinted per suit. */
+.v2-owl-gold {
+  filter: drop-shadow(0 0 12px rgba(233, 180, 94, 0.4));
+}
+
+.v2-owl-violet {
+  filter: sepia(1) saturate(2.4) hue-rotate(212deg) brightness(1.15) drop-shadow(0 0 12px rgba(161, 119, 255, 0.4));
+}
+
+/* Card backs: engraved double-frame like real playing cards. */
+.v2-mem-back {
+  box-shadow: inset 0 0 0 1px rgba(233, 180, 94, 0.22), inset 0 0 0 5px rgba(17, 16, 24, 0.55),
+    inset 0 0 0 6px rgba(233, 180, 94, 0.16), inset 0 1px 0 rgba(243, 237, 225, 0.12), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+/* Full-screen memory table — pinned control bar, so Restart / Back never scroll away. */
+.v2-mem-hud {
+  background: linear-gradient(to bottom, rgba(17, 16, 24, 0.94), rgba(17, 16, 24, 0.55));
+  box-shadow: 0 1px 0 rgba(233, 180, 94, 0.14);
+}
+
+.v2-mem-phase-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--cv-gold);
+  box-shadow: 0 0 10px rgba(233, 180, 94, 0.8);
+  animation: cv-phase-pulse 1s ease-in-out infinite;
+}
+
+@keyframes cv-phase-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* Shuffle: a light sweep passes over the table while slots interchange. */
+.is-shuffling {
+  position: relative;
+}
+
+.is-shuffling::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  pointer-events: none;
+  border-radius: 20px;
+  background: linear-gradient(100deg, transparent 38%, rgba(233, 180, 94, 0.12) 50%, transparent 62%);
+  background-size: 240% 100%;
+  animation: cv-shuffle-sweep 0.42s linear infinite;
+}
+
+.v2-mem-card.is-swapping .v2-mem-back {
+  box-shadow: inset 0 0 0 1px rgba(233, 180, 94, 0.55), 0 18px 40px rgba(0, 0, 0, 0.55),
+    0 0 30px rgba(233, 180, 94, 0.25);
+}
+
+@keyframes cv-shuffle-sweep {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Win banner floats over the table (no reflow while it is showing). */
+.v2-mem-win {
+  text-shadow: 0 0 18px rgba(233, 180, 94, 0.45);
+  animation: cv-mem-win-in 0.4s cubic-bezier(0.22, 0.8, 0.36, 1) both;
+}
+
+@keyframes cv-mem-win-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Scroll handoff between "How it works" and the closing slide. */
+.v2-handoff {
+  background:
+    radial-gradient(65% 90% at 50% 50%, rgba(233, 180, 94, 0.07), transparent 72%),
+    linear-gradient(to bottom, rgba(9, 8, 14, 0.92), rgba(9, 8, 14, 0.99));
+}
+
+.v2-handoff::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, rgba(161, 119, 255, 0.08), transparent);
+}
+
+/* A spark rides the beam down toward the node. */
+.v2-handoff-spark {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 9999px;
+  background: var(--cv-gold);
+  box-shadow: 0 0 12px rgba(233, 180, 94, 0.9);
+  animation: cv-handoff-spark 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes cv-handoff-spark {
+  0% { transform: translateY(-260px); opacity: 0; }
+  18% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+/* Pinned/scrubbed handoff lives in framer (LandingPage), not scroll timelines:
+   `view()` never advances inside the landing's clipped root. */
+
+/* Shimmer skeleton sweep for loading states. */
+@keyframes cv-shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+
+.v2-shimmer {
+  background-image: linear-gradient(100deg, rgba(243, 237, 225, 0.05) 40%, rgba(243, 237, 225, 0.14) 50%, rgba(243, 237, 225, 0.05) 60%);
+  background-size: 800px 100%;
+  animation: cv-shimmer 1.6s ease-in-out infinite;
+}

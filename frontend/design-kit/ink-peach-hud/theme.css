@@ -1,0 +1,7 @@
+/* ink-peach-hud theme "flat-glass": knob overrides only. Load after tokens.css. */
+:root {
+  --depth: 0.35;
+  --glass-alpha: 55%;
+  --glass-blur: 14px;
+  --radius-scale: 1.2;
+}

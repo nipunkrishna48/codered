@@ -1,0 +1,58 @@
+{
+ "n": 16,
+ "repo": "rupa/z",
+ "blurb": "shell directory jumper",
+ "url": "https://github.com/rupa/z",
+ "project_id": "gh-80388f7848f0456c950a2d0acc07356f",
+ "import_seconds": 0.6,
+ "analysis": {
+  "files": 1,
+  "functions": 0,
+  "languages": [
+   "Shell"
+  ]
+ },
+ "index_seconds": 0.1,
+ "synthlm_stats": {
+  "files": 1,
+  "symbols": 0,
+  "calls": 0,
+  "index_tokens": 539
+ },
+ "runbook_commands": [],
+ "indexed_files_sample": [
+  "z.sh"
+ ],
+ "battery": {
+  "run": {
+   "score": 20,
+   "mode": "model",
+   "grounded": true,
+   "answer_head": "NOT_IN_CONTEXT"
+  },
+  "entry_point": {
+   "score": 70,
+   "answer_head": "NOT_IN_CONTEXT. None of `entry`, `point`, `cite` appears anywhere in this repository, so there is nothing to cite. Files that are indexed include `z.sh`. If you meant another name, ask about that file or symbol directly."
+  },
+  "core_logic": {
+   "score": 70,
+   "answer_head": "NOT_IN_CONTEXT. None of `contain`, `core`, `logic`, `each` appears anywhere in this repository, so there is nothing to cite. Files that are indexed include `z.sh`. If you meant another name, ask about that file or symbol directly."
+  },
+  "impact": {
+   "score": 30,
+   "mode": "model",
+   "answer_head": "NOT_IN_CONTEXT. The context has no entry point."
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. No indexed file matches that closely enough to cite."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the pro"
+  }
+ },
+ "repo_score": 58.3
+}

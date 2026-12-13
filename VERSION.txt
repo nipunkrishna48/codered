@@ -1,0 +1,9 @@
+CodeAtlas Intel - VERSION 2 (REDESIGN WORKING COPY)
+
+Forked from v1 (main2 @ cff3026) on 2026-12-13. Theme/effects preserved
+(clavicule palette, glass, particle owl, laptop intro, graph build-up);
+UI hierarchy, copy and components redesigned here. v1 stays frozen in
+../codered-v1 - when v2 is accepted, it replaces v1/main2.
+
+Design system: ink-peach-hud (design-kit exported to frontend/design-kit/).
+Run: RUN.bat

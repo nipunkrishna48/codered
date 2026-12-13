@@ -1,0 +1,10 @@
+{
+  "system": "ink-peach-hud",
+  "preset": "flat-glass",
+  "knobs": {
+    "--depth": "0.35",
+    "--glass-alpha": "55%",
+    "--glass-blur": "14px",
+    "--radius-scale": "1.2"
+  }
+}

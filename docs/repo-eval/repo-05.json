@@ -1,0 +1,8 @@
+{
+ "n": 5,
+ "repo": "psf/requests",
+ "blurb": "Python HTTP client",
+ "url": "https://github.com/psf/requests",
+ "error": "HTTPError: HTTP Error 400: Bad Request",
+ "repo_score": 0
+}

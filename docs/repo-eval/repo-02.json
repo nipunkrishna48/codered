@@ -1,0 +1,67 @@
+{
+ "n": 2,
+ "repo": "jmsdnns/webbol",
+ "blurb": "COBOL web server",
+ "url": "https://github.com/jmsdnns/webbol",
+ "project_id": "gh-6f21c35a0b924788bd2a69f67b7348b9",
+ "import_seconds": 1.4,
+ "analysis": {
+  "files": 12,
+  "functions": 0,
+  "languages": [
+   "COBOL",
+   "Markdown",
+   "HTML"
+  ]
+ },
+ "index_seconds": 0.2,
+ "synthlm_stats": {
+  "files": 12,
+  "symbols": 19,
+  "calls": 0,
+  "index_tokens": 5582
+ },
+ "runbook_commands": [],
+ "indexed_files_sample": [
+  "README.md",
+  "config.cpy",
+  "file-ops.cbl",
+  "file-structs.cpy",
+  "http-handler.cbl",
+  "http-structs.cpy",
+  "index.html",
+  "mime-types.cbl"
+ ],
+ "battery": {
+  "run": {
+   "score": 20,
+   "mode": "model",
+   "grounded": true,
+   "answer_head": "NOT_IN_CONTEXT"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `webserver.cbl` file, which contains the `PROGRAM-ID. WEBSERVER.` statement. This file is the main program that initializes the web server and sets up the working storage section.\n\n### Key parts\n"
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "### What it is\nThe project appears to be a COBOL-based web server that handles HTTP requests and processes files. It includes various modules and functions to manage file operations, MIME type detection, path validation, and HTTP request handling.\n\n### Key parts\n- **`webserver.cbl`**: The main progr"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `index.html`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no database code."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, you need to clone the repository to your local machine. You can do this using the following command:\n\n   ```bash\n   git clone <repository_url>\n   ```\n\n   Replace `<repository_url>` with the actual URL o"
+  }
+ },
+ "repo_score": 80.0
+}

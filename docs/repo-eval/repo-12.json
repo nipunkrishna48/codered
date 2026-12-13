@@ -1,0 +1,67 @@
+{
+ "n": 12,
+ "repo": "jarro2783/cxxopts",
+ "blurb": "C++ header-only options parser",
+ "url": "https://github.com/jarro2783/cxxopts",
+ "project_id": "gh-848197df87b447f185da9246573a3de9",
+ "import_seconds": 1.1,
+ "analysis": {
+  "files": 11,
+  "functions": 1,
+  "languages": [
+   "C++",
+   "Markdown",
+   "Python"
+  ]
+ },
+ "index_seconds": 0.6,
+ "synthlm_stats": {
+  "files": 11,
+  "symbols": 1,
+  "calls": 7,
+  "index_tokens": 7028
+ },
+ "runbook_commands": [],
+ "indexed_files_sample": [
+  "CHANGELOG.md",
+  "README.md",
+  "include/cxxopts.hpp",
+  "meson/version.py",
+  "src/example.cpp",
+  "test/fuzz.cpp",
+  "test/link_a.cpp",
+  "test/link_b.cpp"
+ ],
+ "battery": {
+  "run": {
+   "score": 20,
+   "mode": "model",
+   "grounded": true,
+   "answer_head": "NOT_IN_CONTEXT"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `meson/version.py` file, specifically the `main` function located at line 26. This function is responsible for parsing the `cxxopts.hpp` header file to extract the version information and print i"
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "## Snapshot\n- Path: `/app/data/repos/gh-848197df87b447f185da9246573a3de9`\n- Files indexed: 11 · symbols: 1 · call edges: 7 · lines: 6402\n- Languages: cpp (8), markdown (2), python (1)\n- Indexed at: 2026-12-12T12:31:31\n\n## Stack and commands (verified from manifests)\n- No manifest found; ask the user"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `test/main.cpp`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: none"
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no storage code."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory of the cloned repository:"
+  }
+ },
+ "repo_score": 80.0
+}

@@ -1,0 +1,1107 @@
+{
+  "analyzerVersion": "mock-m0",
+  "capabilities": [
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Java",
+      "name": "callResolution",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Java",
+      "name": "callSites",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Java",
+      "name": "controlFlow",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Java",
+      "name": "dataFlow",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Java",
+      "name": "definitions",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Java",
+      "name": "imports",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Java",
+      "name": "parsing",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "JavaScript",
+      "name": "callResolution",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "JavaScript",
+      "name": "callSites",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "JavaScript",
+      "name": "controlFlow",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "JavaScript",
+      "name": "dataFlow",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "JavaScript",
+      "name": "definitions",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "JavaScript",
+      "name": "imports",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "JavaScript",
+      "name": "parsing",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Python",
+      "name": "callResolution",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Python",
+      "name": "callSites",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Python",
+      "name": "controlFlow",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Python",
+      "name": "dataFlow",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Python",
+      "name": "definitions",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Python",
+      "name": "imports",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    },
+    {
+      "file": null,
+      "grammarVersion": null,
+      "language": "Python",
+      "name": "parsing",
+      "reason": "Hand-labeled example; no adapter measured.",
+      "status": "unsupported",
+      "testedConstructs": []
+    }
+  ],
+  "diagnostics": [
+    {
+      "attrs": {},
+      "code": "MOCK_FIXTURE",
+      "file": null,
+      "language": null,
+      "message": "Hand-labeled contract example, not analyzer output.",
+      "severity": "info",
+      "source": null
+    }
+  ],
+  "edges": [
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": "unknown",
+        "extensions": {},
+        "resolutionReason": "No approved module binding in this fixture.",
+        "siteIds": [
+          "site:5337595c496ce04dc4364a454776afa4f23958405a2121c15e0c64a29bd6a95d"
+        ]
+      },
+      "evidence": [
+        {
+          "endByte": 26,
+          "endLine": 1,
+          "file": "main.py",
+          "startByte": 0,
+          "startLine": 1
+        }
+      ],
+      "id": "edge:1ea335187040b7a9441d445f1f11886f982a166c1e862581fb577223653ae066",
+      "sourceId": "file:8c73aa58238bbfcdb4677d4c1c99296192b2a1fd49814f2217c7322cce496261",
+      "status": "unresolved",
+      "targetId": "entity:ab0c051a9036779af431073d008945e8280e5619749c24c86a327f1bee0cf563",
+      "type": "IMPORTS"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": "internal",
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": [
+          "site:702e3c22d93b4685bf3f9225645fa154798151f4b6b09ad36afa6e74a02fa1b3",
+          "site:afa2cabb99a0d39d8d905ea16faf146a13b18c80d6958093c95e68335f1de1b8"
+        ]
+      },
+      "evidence": [
+        {
+          "endByte": 118,
+          "endLine": 7,
+          "file": "main.py",
+          "startByte": 105,
+          "startLine": 7
+        },
+        {
+          "endByte": 163,
+          "endLine": 9,
+          "file": "main.py",
+          "startByte": 149,
+          "startLine": 9
+        }
+      ],
+      "id": "edge:328df790e8bc2fb8b4c1a20902803091b67c026f6f6e956963e178604958c20c",
+      "sourceId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "status": "resolved",
+      "targetId": "entity:703537f2982a6206afe86f7e128104db12e298a00209413ebec5c12caea69e8c",
+      "type": "CALLS"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": null,
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": []
+      },
+      "evidence": [
+        {
+          "endByte": 72,
+          "endLine": 4,
+          "file": "main.py",
+          "startByte": 28,
+          "startLine": 3
+        }
+      ],
+      "id": "edge:393e06ff6eb81969463ad807ac596f306046a0e6f14f21a53f3e2756ca1fface",
+      "sourceId": "file:8c73aa58238bbfcdb4677d4c1c99296192b2a1fd49814f2217c7322cce496261",
+      "status": "resolved",
+      "targetId": "entity:703537f2982a6206afe86f7e128104db12e298a00209413ebec5c12caea69e8c",
+      "type": "CONTAINS"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": null,
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": []
+      },
+      "evidence": [
+        {
+          "endByte": 64,
+          "endLine": 3,
+          "file": "client.js",
+          "startByte": 0,
+          "startLine": 1
+        }
+      ],
+      "id": "edge:5ef925cf288082f09e1efc294f46c892113d667b1592ea4e556e9c634932833a",
+      "sourceId": "file:a646ba868c5dcb3a1d28532aa85ee296839cc42b9bc29378f1a3d132b6483e43",
+      "status": "resolved",
+      "targetId": "entity:5467dc55a976c93a0c5cea496ad3d50618c5bc6a49b8cfc536a617e13865fb33",
+      "type": "CONTAINS"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": null,
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": []
+      },
+      "evidence": [
+        {
+          "endByte": 99,
+          "endLine": 4,
+          "file": "Worker.java",
+          "startByte": 0,
+          "startLine": 1
+        }
+      ],
+      "id": "edge:686d355353d17e0223a80745357d432c6659643b9c877842753449b35e46dde6",
+      "sourceId": "file:8a229fab5299e74d088dba76972300a642b2f79e40698ce3dbff4f4b54c27b45",
+      "status": "resolved",
+      "targetId": "entity:44418ccd90ec9af6bbb5bff79fdc660897116feb2da8e2f93fa70291b2ae2a53",
+      "type": "CONTAINS"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": null,
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": []
+      },
+      "evidence": [
+        {
+          "endByte": 50,
+          "endLine": 2,
+          "file": "Worker.java",
+          "startByte": 15,
+          "startLine": 2
+        }
+      ],
+      "id": "edge:7188b8179fcbea31d676e5ac68c1c962ae12f26dcf894678d00cf00ea312228e",
+      "sourceId": "entity:44418ccd90ec9af6bbb5bff79fdc660897116feb2da8e2f93fa70291b2ae2a53",
+      "status": "resolved",
+      "targetId": "entity:d15b33c53fdebd9897f82d4e6aea8dcd84363ab005fea63e5df17502516a4eed",
+      "type": "CONTAINS"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": null,
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": []
+      },
+      "evidence": [
+        {
+          "endByte": 182,
+          "endLine": 10,
+          "file": "main.py",
+          "startByte": 73,
+          "startLine": 6
+        }
+      ],
+      "id": "edge:b9e415ebe77d828ef576a423f96b26aff5335beafcc55d4faddd6b80bd254a31",
+      "sourceId": "file:8c73aa58238bbfcdb4677d4c1c99296192b2a1fd49814f2217c7322cce496261",
+      "status": "resolved",
+      "targetId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "type": "CONTAINS"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": null,
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": []
+      },
+      "evidence": [
+        {
+          "endByte": 133,
+          "endLine": 8,
+          "file": "main.py",
+          "startByte": 123,
+          "startLine": 8
+        }
+      ],
+      "id": "edge:c52ddc0a7e8e64eb795c02fa6e2b8f21a87c5eab8dddb0b79b87c3e4f1984e2a",
+      "sourceId": "entity:52aa6fc202ebb5fb789598704f3004c759ee6b165815bac32773653456d3f9ca",
+      "status": "resolved",
+      "targetId": "entity:8885fcfe2f241f40852ac4733c6ab6b5e5ac6499cb17664b59e7dccdbe1f79f7",
+      "type": "FLOWS_TO"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": null,
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": []
+      },
+      "evidence": [
+        {
+          "endByte": 133,
+          "endLine": 8,
+          "file": "main.py",
+          "startByte": 123,
+          "startLine": 8
+        }
+      ],
+      "id": "edge:d232e880ad697d1663c3089c031b250ddfdb44a41e77f19af21eed2b3addae76",
+      "sourceId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "status": "resolved",
+      "targetId": "entity:52aa6fc202ebb5fb789598704f3004c759ee6b165815bac32773653456d3f9ca",
+      "type": "CONTAINS"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": null,
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": []
+      },
+      "evidence": [
+        {
+          "endByte": 97,
+          "endLine": 3,
+          "file": "Worker.java",
+          "startByte": 50,
+          "startLine": 3
+        }
+      ],
+      "id": "edge:de2b7371fde836b9bbbe1db21ba5c25a28fb82b2b037aeb63bb31fbb1ca2cdb5",
+      "sourceId": "entity:44418ccd90ec9af6bbb5bff79fdc660897116feb2da8e2f93fa70291b2ae2a53",
+      "status": "resolved",
+      "targetId": "entity:5ad12107d19e10c2756a6ff0b67070c25f69be2e3ed8fb402d28d5180d7fe3b4",
+      "type": "CONTAINS"
+    },
+    {
+      "attrs": {
+        "candidateIds": [],
+        "dependencyKind": null,
+        "extensions": {},
+        "resolutionReason": null,
+        "siteIds": []
+      },
+      "evidence": [
+        {
+          "endByte": 163,
+          "endLine": 9,
+          "file": "main.py",
+          "startByte": 142,
+          "startLine": 9
+        }
+      ],
+      "id": "edge:e30f26a7ba9f995d09aec49004d2297083947cbaf296ecde71544c678eb84fbe",
+      "sourceId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "status": "resolved",
+      "targetId": "entity:8885fcfe2f241f40852ac4733c6ab6b5e5ac6499cb17664b59e7dccdbe1f79f7",
+      "type": "CONTAINS"
+    }
+  ],
+  "enrichmentVersion": "mock-1",
+  "facts": [
+    {
+      "attrs": {
+        "expression": {
+          "source": {
+            "endByte": 181,
+            "endLine": 10,
+            "file": "main.py",
+            "startByte": 175,
+            "startLine": 10
+          },
+          "symbolIds": [],
+          "text": "result"
+        },
+        "extensions": {}
+      },
+      "id": "fact:30c69ea9b02782897ba437542f184f36fbd59fbd3db16096a9d7fa8dd8aa911b",
+      "kind": "DATA_RETURN",
+      "language": "Python",
+      "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "source": {
+        "endByte": 181,
+        "endLine": 10,
+        "file": "main.py",
+        "startByte": 168,
+        "startLine": 10
+      }
+    },
+    {
+      "attrs": {
+        "extensions": {},
+        "root": {
+          "attrs": {},
+          "callSiteIds": [],
+          "condition": null,
+          "groups": [
+            {
+              "instructions": [
+                {
+                  "attrs": {},
+                  "callSiteIds": [
+                    "site:afa2cabb99a0d39d8d905ea16faf146a13b18c80d6958093c95e68335f1de1b8"
+                  ],
+                  "condition": null,
+                  "groups": [],
+                  "id": "fact:de7367fabf9d67fc559a0d49b3cafc69cd52991eb8a92f03427d9aecb110b617",
+                  "kind": "ASSIGN",
+                  "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+                  "source": {
+                    "endByte": 118,
+                    "endLine": 7,
+                    "file": "main.py",
+                    "startByte": 96,
+                    "startLine": 7
+                  },
+                  "supportStatus": "supported",
+                  "variableIds": []
+                },
+                {
+                  "attrs": {},
+                  "callSiteIds": [],
+                  "condition": {
+                    "source": {
+                      "endByte": 132,
+                      "endLine": 8,
+                      "file": "main.py",
+                      "startByte": 126,
+                      "startLine": 8
+                    },
+                    "symbolIds": [],
+                    "text": null
+                  },
+                  "groups": [
+                    {
+                      "instructions": [
+                        {
+                          "attrs": {},
+                          "callSiteIds": [
+                            "site:702e3c22d93b4685bf3f9225645fa154798151f4b6b09ad36afa6e74a02fa1b3"
+                          ],
+                          "condition": null,
+                          "groups": [],
+                          "id": "fact:1d14d2e2538edcb6c23f57d81a2099bc576b9b100ba6108fe41bb38d193afe6d",
+                          "kind": "RETURN",
+                          "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+                          "source": {
+                            "endByte": 163,
+                            "endLine": 9,
+                            "file": "main.py",
+                            "startByte": 142,
+                            "startLine": 9
+                          },
+                          "supportStatus": "supported",
+                          "variableIds": []
+                        }
+                      ],
+                      "name": "then"
+                    }
+                  ],
+                  "id": "fact:933a38cfe27aa903a4f9ff61d0eb930d22504d2daf65477ba0f3cac5bf92ffac",
+                  "kind": "IF",
+                  "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+                  "source": {
+                    "endByte": 164,
+                    "endLine": 9,
+                    "file": "main.py",
+                    "startByte": 119,
+                    "startLine": 8
+                  },
+                  "supportStatus": "supported",
+                  "variableIds": []
+                },
+                {
+                  "attrs": {},
+                  "callSiteIds": [],
+                  "condition": null,
+                  "groups": [],
+                  "id": "fact:be54795f0b40a52117e31fa99b87e74c1711b91e64d97af12ecea3929d1341a6",
+                  "kind": "RETURN",
+                  "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+                  "source": {
+                    "endByte": 181,
+                    "endLine": 10,
+                    "file": "main.py",
+                    "startByte": 168,
+                    "startLine": 10
+                  },
+                  "supportStatus": "supported",
+                  "variableIds": []
+                }
+              ],
+              "name": "body"
+            }
+          ],
+          "id": "fact:bd03f171bc5a67f2f5195a70bc13ab9a10803426d188b4f5b5d5687b207e0806",
+          "kind": "SEQUENCE",
+          "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+          "source": {
+            "endByte": 182,
+            "endLine": 10,
+            "file": "main.py",
+            "startByte": 92,
+            "startLine": 7
+          },
+          "supportStatus": "supported",
+          "variableIds": []
+        }
+      },
+      "id": "fact:3569f57342add66bcfaf859a0b0e688510bbe24b8a42d0d1e7aed96777fcce2a",
+      "kind": "CONTROL_IR",
+      "language": "Python",
+      "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "source": {
+        "endByte": 182,
+        "endLine": 10,
+        "file": "main.py",
+        "startByte": 92,
+        "startLine": 7
+      }
+    },
+    {
+      "attrs": {
+        "callSiteId": "site:702e3c22d93b4685bf3f9225645fa154798151f4b6b09ad36afa6e74a02fa1b3",
+        "expression": {
+          "source": {
+            "endByte": 162,
+            "endLine": 9,
+            "file": "main.py",
+            "startByte": 156,
+            "startLine": 9
+          },
+          "symbolIds": [],
+          "text": "result"
+        },
+        "extensions": {},
+        "index": 0,
+        "name": null
+      },
+      "id": "fact:47c128e854f7debb243f10451caad14a2a352f8d757db0de011ac9a519ea6800",
+      "kind": "DATA_ARGUMENT",
+      "language": "Python",
+      "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "source": {
+        "endByte": 162,
+        "endLine": 9,
+        "file": "main.py",
+        "startByte": 156,
+        "startLine": 9
+      }
+    },
+    {
+      "attrs": {
+        "callSiteId": "site:afa2cabb99a0d39d8d905ea16faf146a13b18c80d6958093c95e68335f1de1b8",
+        "expression": {
+          "source": {
+            "endByte": 117,
+            "endLine": 7,
+            "file": "main.py",
+            "startByte": 112,
+            "startLine": 7
+          },
+          "symbolIds": [],
+          "text": "value"
+        },
+        "extensions": {},
+        "index": 0,
+        "name": null
+      },
+      "id": "fact:deb99c48529e106bff64162c38694a12306713db8982c6beec2befa62aaa4d06",
+      "kind": "DATA_ARGUMENT",
+      "language": "Python",
+      "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "source": {
+        "endByte": 117,
+        "endLine": 7,
+        "file": "main.py",
+        "startByte": 112,
+        "startLine": 7
+      }
+    },
+    {
+      "attrs": {
+        "extensions": {},
+        "target": {
+          "source": {
+            "endByte": 102,
+            "endLine": 7,
+            "file": "main.py",
+            "startByte": 96,
+            "startLine": 7
+          },
+          "symbolIds": [],
+          "text": "result"
+        },
+        "value": {
+          "source": {
+            "endByte": 118,
+            "endLine": 7,
+            "file": "main.py",
+            "startByte": 105,
+            "startLine": 7
+          },
+          "symbolIds": [],
+          "text": "double(value)"
+        }
+      },
+      "id": "fact:e85401f455f54247ad4bb4c97dd2595c961ad9dfcc5e7bc555720dac82557c3d",
+      "kind": "DATA_ASSIGNMENT",
+      "language": "Python",
+      "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "source": {
+        "endByte": 118,
+        "endLine": 7,
+        "file": "main.py",
+        "startByte": 96,
+        "startLine": 7
+      }
+    },
+    {
+      "attrs": {
+        "aliases": {},
+        "extensions": {},
+        "module": "helpers",
+        "names": [
+          "notify"
+        ],
+        "relativeLevel": 0,
+        "syntaxKind": "from"
+      },
+      "id": "site:5337595c496ce04dc4364a454776afa4f23958405a2121c15e0c64a29bd6a95d",
+      "kind": "IMPORT_SITE",
+      "language": "Python",
+      "ownerId": "file:8c73aa58238bbfcdb4677d4c1c99296192b2a1fd49814f2217c7322cce496261",
+      "source": {
+        "endByte": 26,
+        "endLine": 1,
+        "file": "main.py",
+        "startByte": 0,
+        "startLine": 1
+      }
+    },
+    {
+      "attrs": {
+        "arguments": [
+          {
+            "expression": {
+              "source": {
+                "endByte": 162,
+                "endLine": 9,
+                "file": "main.py",
+                "startByte": 156,
+                "startLine": 9
+              },
+              "symbolIds": [],
+              "text": "result"
+            },
+            "literal": null,
+            "name": null
+          }
+        ],
+        "arity": 1,
+        "callee": "double",
+        "extensions": {},
+        "member": null,
+        "receiver": null,
+        "scope": [
+          "choose"
+        ],
+        "syntaxKind": "direct"
+      },
+      "id": "site:702e3c22d93b4685bf3f9225645fa154798151f4b6b09ad36afa6e74a02fa1b3",
+      "kind": "CALL_SITE",
+      "language": "Python",
+      "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "source": {
+        "endByte": 163,
+        "endLine": 9,
+        "file": "main.py",
+        "startByte": 149,
+        "startLine": 9
+      }
+    },
+    {
+      "attrs": {
+        "arguments": [
+          {
+            "expression": {
+              "source": {
+                "endByte": 117,
+                "endLine": 7,
+                "file": "main.py",
+                "startByte": 112,
+                "startLine": 7
+              },
+              "symbolIds": [],
+              "text": "value"
+            },
+            "literal": null,
+            "name": null
+          }
+        ],
+        "arity": 1,
+        "callee": "double",
+        "extensions": {},
+        "member": null,
+        "receiver": null,
+        "scope": [
+          "choose"
+        ],
+        "syntaxKind": "direct"
+      },
+      "id": "site:afa2cabb99a0d39d8d905ea16faf146a13b18c80d6958093c95e68335f1de1b8",
+      "kind": "CALL_SITE",
+      "language": "Python",
+      "ownerId": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "source": {
+        "endByte": 118,
+        "endLine": 7,
+        "file": "main.py",
+        "startByte": 105,
+        "startLine": 7
+      }
+    }
+  ],
+  "files": [
+    {
+      "language": "Java",
+      "lineCount": 4,
+      "parseStatus": "parsed",
+      "path": "Worker.java",
+      "sha256": "1a0997ceb3e8f136d0e7aa15fca54bd1a55998f4a5d17d721e2a2244335a2241",
+      "sizeBytes": 99
+    },
+    {
+      "language": "JavaScript",
+      "lineCount": 3,
+      "parseStatus": "parsed",
+      "path": "client.js",
+      "sha256": "46e27d128a49eb3af3032521facbf393c9bf1f1d50be11a0326a7d86ea37ca9b",
+      "sizeBytes": 64
+    },
+    {
+      "language": "Python",
+      "lineCount": 10,
+      "parseStatus": "parsed",
+      "path": "main.py",
+      "sha256": "fbf1016a0a2795920b122b1867837f925aa603f43ec75576c495919cd8f8c8d1",
+      "sizeBytes": 182
+    }
+  ],
+  "languages": [
+    "Java",
+    "JavaScript",
+    "Python"
+  ],
+  "nodes": [
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": ""
+      },
+      "id": "entity:44418ccd90ec9af6bbb5bff79fdc660897116feb2da8e2f93fa70291b2ae2a53",
+      "language": "Java",
+      "name": "Worker",
+      "qualifiedName": "Worker.Worker",
+      "source": {
+        "endByte": 99,
+        "endLine": 4,
+        "file": "Worker.java",
+        "startByte": 0,
+        "startLine": 1
+      },
+      "type": "CLASS"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": null
+      },
+      "id": "entity:52aa6fc202ebb5fb789598704f3004c759ee6b165815bac32773653456d3f9ca",
+      "language": "Python",
+      "name": "branch",
+      "qualifiedName": "main.choose.branch",
+      "source": {
+        "endByte": 133,
+        "endLine": 8,
+        "file": "main.py",
+        "startByte": 123,
+        "startLine": 8
+      },
+      "type": "BASIC_BLOCK"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": "left right"
+      },
+      "id": "entity:5467dc55a976c93a0c5cea496ad3d50618c5bc6a49b8cfc536a617e13865fb33",
+      "language": "JavaScript",
+      "name": "combine",
+      "qualifiedName": "client.combine",
+      "source": {
+        "endByte": 64,
+        "endLine": 3,
+        "file": "client.js",
+        "startByte": 0,
+        "startLine": 1
+      },
+      "type": "FUNCTION"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": "String"
+      },
+      "id": "entity:5ad12107d19e10c2756a6ff0b67070c25f69be2e3ed8fb402d28d5180d7fe3b4",
+      "language": "Java",
+      "name": "count",
+      "qualifiedName": "Worker.Worker.count",
+      "source": {
+        "endByte": 97,
+        "endLine": 3,
+        "file": "Worker.java",
+        "startByte": 50,
+        "startLine": 3
+      },
+      "type": "METHOD"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": "value"
+      },
+      "id": "entity:703537f2982a6206afe86f7e128104db12e298a00209413ebec5c12caea69e8c",
+      "language": "Python",
+      "name": "double",
+      "qualifiedName": "main.double",
+      "source": {
+        "endByte": 72,
+        "endLine": 4,
+        "file": "main.py",
+        "startByte": 28,
+        "startLine": 3
+      },
+      "type": "FUNCTION"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": null
+      },
+      "id": "entity:8885fcfe2f241f40852ac4733c6ab6b5e5ac6499cb17664b59e7dccdbe1f79f7",
+      "language": "Python",
+      "name": "then",
+      "qualifiedName": "main.choose.then",
+      "source": {
+        "endByte": 163,
+        "endLine": 9,
+        "file": "main.py",
+        "startByte": 142,
+        "startLine": 9
+      },
+      "type": "BASIC_BLOCK"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": "unknown",
+        "signature": null
+      },
+      "id": "entity:ab0c051a9036779af431073d008945e8280e5619749c24c86a327f1bee0cf563",
+      "language": "Python",
+      "name": "helpers",
+      "qualifiedName": "helpers",
+      "source": null,
+      "type": "EXTERNAL_SYMBOL"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": "value"
+      },
+      "id": "entity:b1b5cd9cbfeef41e707997bb8a8e097047ea0d88708405fb8eb4c9eec4a90ffd",
+      "language": "Python",
+      "name": "choose",
+      "qualifiedName": "main.choose",
+      "source": {
+        "endByte": 182,
+        "endLine": 10,
+        "file": "main.py",
+        "startByte": 73,
+        "startLine": 6
+      },
+      "type": "FUNCTION"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": "int"
+      },
+      "id": "entity:d15b33c53fdebd9897f82d4e6aea8dcd84363ab005fea63e5df17502516a4eed",
+      "language": "Java",
+      "name": "count",
+      "qualifiedName": "Worker.Worker.count",
+      "source": {
+        "endByte": 50,
+        "endLine": 2,
+        "file": "Worker.java",
+        "startByte": 15,
+        "startLine": 2
+      },
+      "type": "METHOD"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": null
+      },
+      "id": "file:8a229fab5299e74d088dba76972300a642b2f79e40698ce3dbff4f4b54c27b45",
+      "language": "Java",
+      "name": "Worker.java",
+      "qualifiedName": "Worker.java",
+      "source": {
+        "endByte": 99,
+        "endLine": 4,
+        "file": "Worker.java",
+        "startByte": 0,
+        "startLine": 1
+      },
+      "type": "FILE"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": null
+      },
+      "id": "file:8c73aa58238bbfcdb4677d4c1c99296192b2a1fd49814f2217c7322cce496261",
+      "language": "Python",
+      "name": "main.py",
+      "qualifiedName": "main.py",
+      "source": {
+        "endByte": 182,
+        "endLine": 10,
+        "file": "main.py",
+        "startByte": 0,
+        "startLine": 1
+      },
+      "type": "FILE"
+    },
+    {
+      "attrs": {
+        "constructType": null,
+        "extensions": {},
+        "placeholderKind": null,
+        "signature": null
+      },
+      "id": "file:a646ba868c5dcb3a1d28532aa85ee296839cc42b9bc29378f1a3d132b6483e43",
+      "language": "JavaScript",
+      "name": "client.js",
+      "qualifiedName": "client.js",
+      "source": {
+        "endByte": 64,
+        "endLine": 3,
+        "file": "client.js",
+        "startByte": 0,
+        "startLine": 1
+      },
+      "type": "FILE"
+    }
+  ],
+  "schemaVersion": "2.0",
+  "snapshotId": "graph:66ce79dace15e7032977db4ece18d66464e63bb70240861e5f0879d058eab6af",
+  "sourceSnapshotId": "source:8694e1ccb64bf9d528132644b07a2754f2c9a2f7685bdfa10d678671b3a0e44b"
+}

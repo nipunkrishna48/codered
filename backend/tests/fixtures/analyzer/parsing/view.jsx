@@ -1,0 +1,1 @@
+function Label() { return <span/>; }

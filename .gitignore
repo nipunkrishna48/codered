@@ -1,0 +1,29 @@
+# Dependencies and build output
+**/.venv/
+**/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local application state
+backend/data/
+*.db
+
+# Model weights (downloaded by setup.ps1 / setup.sh)
+models/
+*.gguf
+
+# Secrets and local environment — never commit
+.env
+.env.*
+!.env.example
+.vercel/
+
+# OS noise
+.DS_Store
+Thumbs.db
+*.log

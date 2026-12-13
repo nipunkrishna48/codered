@@ -1,0 +1,18 @@
+# .vercelignore uses gitignore syntax: a bare name matches that directory at
+# ANY depth. Anchor root-only entries with a leading slash, or a folder such as
+# backend/app/models is silently dropped from the function bundle.
+.git
+.vercel
+.env.local
+frontend/node_modules
+frontend/dist
+frontend/design-kit
+backend/.venv
+backend/data
+backend/tests
+backend/__pycache__
+/docs/repo-eval
+/hf-space
+/models
+**/__pycache__
+*.pyc

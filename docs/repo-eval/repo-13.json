@@ -1,0 +1,78 @@
+{
+ "n": 13,
+ "repo": "google/gson",
+ "blurb": "Java JSON library",
+ "url": "https://github.com/google/gson",
+ "project_id": "gh-6da33ae4793d47878085305c08a3750f",
+ "import_seconds": 35.7,
+ "analysis": {
+  "files": 304,
+  "functions": 0,
+  "languages": [
+   "Java",
+   "Markdown",
+   "YAML",
+   "XML",
+   "JSON"
+  ]
+ },
+ "index_seconds": 8.2,
+ "synthlm_stats": {
+  "files": 284,
+  "symbols": 5626,
+  "calls": 0,
+  "index_tokens": 1061078
+ },
+ "runbook_commands": [
+  "mvn -q -DskipTests package",
+  "mvn -q -DskipTests package",
+  "mvn -q -DskipTests package",
+  "mvn -q -DskipTests package",
+  "mvn -q -DskipTests package",
+  "mvn -q -DskipTests package",
+  "mvn -q -DskipTests package",
+  "mvn -q -DskipTests package"
+ ],
+ "indexed_files_sample": [
+  "CHANGELOG.md",
+  "GsonDesignDocument.md",
+  "README.md",
+  "ReleaseProcess.md",
+  "Troubleshooting.md",
+  "UserGuide.md",
+  "extras/README.md",
+  "extras/src/main/java/com/google/gson/extras/examples/rawcollections/RawCollectionsExample.java"
+ ],
+ "battery": {
+  "run": {
+   "score": 100,
+   "mode": "deterministic",
+   "grounded": true,
+   "answer_head": "Commands detected from this repository's manifests:\n\n[repository root]\n- Build: `mvn -q -DskipTests package`  |  Maven project\n[extras/]\n- Build: `mvn -q -DskipTests package`  |  Maven project\n[gson/]\n- Build: `mvn -q -DskipTests package`  |  Maven project\n[metrics/]\n- Build: `mvn -q -DskipTests pac"
+  },
+  "entry_point": {
+   "score": 100,
+   "answer_head": "### What is the entry point of this project and what does it do?\n\nThe entry point of this project is the `Gson` class located in the `com.google.gson` package. The `Gson` class is responsible for converting Java objects into their JSON representation and vice versa. It is thread-safe and can handle "
+  },
+  "core_logic": {
+   "score": 100,
+   "answer_head": "### What it is\nThe project appears to be a Java-based library for JSON serialization and deserialization, known as Gson. It is designed to handle various data types and provide a flexible way to convert between JSON and Java objects.\n\n### Key parts\nThe key parts of the project include:\n- **Gson**: T"
+  },
+  "impact": {
+   "score": 100,
+   "mode": "deterministic",
+   "answer_head": "Changing `metrics/src/main/java/com/google/gson/metrics/ParseBenchmark.java`:\n\nNo other indexed file calls or imports this module. Changing its internals is low risk.\n\nSymbols in the file: `ParseBenchmark`, `Document`, `TWEETS`, `Document`, `Api`, `newParser`, `newParser`, `newParser`, `newParser`, "
+  },
+  "refusal": {
+   "score": 100,
+   "answer_head": "NOT_IN_CONTEXT. The context has no mention of a database."
+  },
+  "connected_run": {
+   "score": 60,
+   "slm_calls": 1,
+   "grounded": false,
+   "answer_head": "To run this project locally, you need to follow these steps:\n\n1. **Clone the Repository**: First, clone the repository to your local machine using the following command:\n   ```bash\n   git clone <repository_url>\n   ```\n\n2. **Navigate to the Project Directory**: Change into the directory where the rep"
+  }
+ },
+ "repo_score": 93.3
+}
