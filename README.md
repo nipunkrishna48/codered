@@ -10,109 +10,165 @@ repository code is never executed.
 
 **Live deployment:** <https://deep-claviculex.vercel.app>
 
-> On the hosted deployment the local SLM model is offline (it runs on your
-> machine via Ollama). Everything else works there — ingestion, graphs,
-> impact, source explorer, and SynthLM's deterministic index-backed answers.
+![Opening scene](docs/images/intro-laptop.jpg)
 
-![Landing page](docs/images/landing.jpg)
-
----
-
-## Screenshots
-
-| Dashboard overview | Architecture graph |
-|---|---|
-| ![Overview](docs/images/overview.jpg) | ![Architecture graph](docs/images/architecture.jpg) |
-
-| Source explorer | SynthLM analyst |
-|---|---|
-| ![Source explorer](docs/images/source-explorer.jpg) | ![SynthLM](docs/images/synthlm.jpg) |
-
-| Memory game — the shuffle | Memory game — playable |
-|---|---|
-| ![Memory game easter egg — golden cards deal face-up, flip away and shuffle in-page](docs/images/memory-game.jpg) | ![Memory game playable — owl card backs after the shuffle](docs/images/memory-ready.jpg) |
-
-| Repository ingestion |
-|---|
-| ![Upload a ZIP or import a GitHub repository](docs/images/upload.jpg) |
-
-![Closing section](docs/images/closing.jpg)
+*It starts here — scroll to enter. The laptop scene zooms into the product,
+and the page unfolds around the owl.*
 
 ---
 
-## Features
+## Why this exists
 
-- **Ingestion** — drop a ZIP archive (up to 50 MB; chunked upload on hosted
-  deployments), paste a public GitHub URL, or load the bundled presentation
-  repository. The presentation project is seeded automatically on every
-  instance, so Presentation mode always works.
-- **Easter egg** — the six capability cards hide a playable memory game:
-  cards deal face-up in golden gilded artwork, flip away, shuffle in-page,
-  and turn into pairs to match.
-- **Architecture graph** — modules, files, classes, functions and methods as
-  one navigable topology, with confirmed edges and inferred edges kept
-  visually distinct.
-- **Dependency & call graphs** — import fan-in/fan-out and caller-to-callee
-  chains extracted from the AST and Tree-sitter.
-- **Execution flow** — detected entry points and static call chains.
-- **Change impact** — reverse traversal from any symbol or file showing
-  direct, indirect and uncertain downstream effects before you refactor.
-- **Source explorer** — browse the exact analysed source with symbols,
-  jumping straight from any graph node to its `file:line`.
-- **Symbol search** — filter the loaded graph by name from anywhere.
-- **Project intelligence** — manifests, framework detections with
-  confidence-backed evidence, and an architecture report.
-- **SynthLM analyst** — a local small language model that answers from a
-  bounded, cited slice of the index (see below), plus a Connected mode where
-  your own larger model drives SynthLM and visible step-by-step exchanges.
+Every engineer has lived this moment: you inherit a repository nobody fully
+understands, you need to change one thing, and the scariest question in the
+room is *"what else will this break?"* Documentation is stale, the original
+authors have moved on, and reading the whole tree file-by-file could take
+days.
 
-## How it works
+ClaviculeX is built for exactly that moment:
 
-```
-ZIP / GitHub URL / bundled repo
-        │
-        ▼
-safe extraction ──► static parsing (Python AST · Tree-sitter JS/TS/Java ·
-        │           regex fallback) ──► canonical source bundle (snapshot-id)
-        ▼
-SQLite analysis store ──► FastAPI ──► React dashboard (all views read one map)
-        │
-        └──► SynthLM index ──► two-stage BM25 retrieval under a token budget
-                               ──► cited answer, verified before display
-```
+- **New joiners** get the whole shape of a system on day one instead of
+  spending a week lost in folders.
+- **Refactors** become calmer when you can see every caller of the thing
+  you're about to touch before you touch it.
+- **Reviewers** no longer have to imagine a change's blast radius — it's
+  mapped, with the source one click away.
+- **AI agents** get structured, cited repository intelligence instead of a
+  raw dump of files.
 
-- **One analysis, many views.** Every workspace view reads the same canonical
-  bundle, so the graph, impact analysis and source explorer can never
-  disagree. Storage rejects writes whose snapshot ID doesn't match.
-- **SynthLM retrieval.** The model never sees the repository. A two-stage
-  BM25 ranker scores files first (path tokens + symbol names + imports, with
-  synonym boosts such as `database → db/store/persist`), then symbol chunks
-  inside the best files, all capped by a token budget (~1,300 tokens by
-  default). Answers are written from those excerpts only.
-- **Deterministic routes cost 0 tokens.** Run commands, structure, impact,
-  authorship and file-display questions are answered directly from manifests
-  and the call graph — no model call, nothing to hallucinate.
-- **Guardrails.** Every `path:line` citation is verified against the index;
-  unsupported answers get one repair pass and are otherwise labelled
-  unverified. Questions whose vocabulary doesn't exist in the repository are
-  refused with `NOT_IN_CONTEXT` instead of guessed. Action requests
-  ("delete that file") are refused by a read-only pre-check before any model
-  call. Repository content is treated as untrusted data, never instructions.
+![Landing hero](docs/images/landing.jpg)
 
-### The SynthLM model
+*One upload, one canonical analysis — every view in the workspace reads from
+the same map.*
 
-- Base: **Qwen2.5-Coder-3B-Instruct**, fine-tuned with **QLoRA** (4-bit NF4 +
-  double quant, bf16 compute; LoRA rank 16, alpha 32, dropout 0.05 on
-  attention and MLP projections; completion-only loss).
+## Start with any repository
+
+![Ingestion](docs/images/upload.jpg)
+
+Drop a ZIP archive (up to 50 MB), paste a public GitHub URL, or press
+**Presentation mode** to load the built-in FinPulse example instantly. The
+presentation project is seeded automatically on every instance, so it is
+always there when you need it. On the hosted deployment, large ZIPs are
+uploaded in small chunks and reassembled server-side, because hosted
+functions cap individual request bodies.
+
+Once ingested, the repository is extracted safely (path-traversal, size and
+file-count limits enforced), parsed statically, and stored as one canonical
+bundle. Everything after this point reads from that single bundle.
+
+## See the shape of the system
+
+![Architecture graph, full topology](docs/images/architecture-wide.jpg)
+
+The architecture graph shows the whole topology at once — modules, files,
+classes, functions and methods, connected by imports, contains, calls and
+dependencies. Filter by node or edge type, search by name, replot in a
+different layout, or zoom out to the minimap to keep your bearings in a
+graph with thousands of nodes.
+
+![Architecture graph with a selected method](docs/images/architecture.jpg)
+
+Click any node and the graph turns into an answer: the inspector shows the
+signature, the exact `file:line` span, in/out degree, and every incoming and
+outgoing link. From there you can jump straight to the source, isolate the
+node's neighbourhood, or run an impact check — without losing your place.
+
+## Follow execution, predict breakage
+
+![Call graph](docs/images/call-graph.jpg)
+
+The call graph traces caller-to-callee chains at function level, extracted
+via AST and Tree-sitter. Dashed lines mark statically inferred calls, so
+proven relationships and best-effort guesses are never confused.
+
+Change Impact takes this further: pick any symbol or file and ClaviculeX
+traverses reverse dependencies to show what breaks, what is affected
+indirectly, and what is merely uncertain — before you make the change.
+
+![Overview](docs/images/overview.jpg)
+
+The overview ties it together: totals, most-connected modules (the files
+most of the system leans on), detected entry points, critical components,
+language breakdown and the analysis pipeline log.
+
+## Every claim opens the source
+
+![Source explorer](docs/images/source-explorer.jpg)
+
+Graphs are only useful if you can check them. The Source Explorer opens the
+exact analysed source — same snapshot, same bytes — with its symbols listed
+above the code. Click a node in any graph, an impact result, or a citation,
+and you land on the precise lines behind the claim.
+
+## Ask the codebase — with receipts
+
+![SynthLM answering a run question at zero tokens](docs/images/synthlm-run.jpg)
+
+SynthLM — a small language model fine-tuned for this job — answers questions
+from a bounded index of the repository, and every factual claim carries a
+verified `path:line` citation.
+
+Notice the answer above: *"How do I run it locally?"* was answered from the
+repo's own manifests at **0 tokens** — a deterministic route that never
+calls the model. Run commands, structure, impact and authorship questions
+work the same way: decided by data we already have, so there is nothing to
+hallucinate.
+
+![SynthLM answering an impact question](docs/images/synthlm.jpg)
+
+Model-written answers follow the same discipline. Retrieval is two-stage
+BM25 under a hard token budget (~1,300 tokens): first files are ranked by
+path tokens, symbol names and imports (with synonym boosts — `database`
+finds the store file even though neither word appears in it), then symbol
+chunks inside those files. The model never sees the repository; it sees a
+ranked map plus a few citable excerpts.
+
+Guardrails run before and after the model:
+
+- **Citation verification** — every `path:line` is checked against the
+  index. Unsupported answers get one repair pass; if still unverified they
+  are labelled as such, never silently trusted.
+- **Scope refusal** — ask about a payment gateway that doesn't exist in a
+  fintech repo and SynthLM answers `NOT_IN_CONTEXT` instead of inventing an
+  integration.
+- **Read-only pre-checks** — action requests ("delete that file") are
+  refused before any model call; the analyst suggests, a human acts.
+- **Deterministic truth passes through** — even in Connected mode (where
+  your own larger model drives SynthLM step-by-step), runbook and impact
+  answers come from manifests and the call graph.
+
+### How SynthLM was trained
+
+- Base model: **Qwen2.5-Coder-3B-Instruct**, fine-tuned with **QLoRA**
+  (4-bit NF4 + double quant, bf16 compute; LoRA rank 16, alpha 32,
+  dropout 0.05 on attention and MLP projections; completion-only loss).
 - Only **29.93M of ~1.73B parameters (1.73%)** were trainable; loss went
-  **1.94 → 0.32**, token accuracy **60.5% → 94.5%**.
-- Training data: **553 rows built from repository evidence only**
-  (docstrings, manifests, call graph, git metadata — no teacher LLM),
-  split 498 train / 55 held-out.
+  **1.94 → 0.32** and token accuracy **60.5% → 94.5%**.
+- **553 training rows built from repository evidence only** — docstrings,
+  manifests, call graphs and git metadata, split 498 train / 55 held-out.
+  No teacher LLM wrote the training answers.
 - Delivered as a merged **GGUF q8_0** model served locally by Ollama.
   Setup downloads it from the public Hugging Face repo
   [`spectrX/synthlm`](https://huggingface.co/spectrX/synthlm) — no account
   or token needed.
+
+## The landing page is alive, too
+
+![Golden transition](docs/images/golden-flash.jpg)
+
+*Scrolling past the laptop triggers a golden ripple transition into the
+landing experience.*
+
+The six capability cards on the landing page hide an easter egg: a playable
+memory game. Press **Play** and the capability cards deal out face-up in
+golden gilded artwork, flip away, and shuffle in-page into owl-backed
+cards ready to match.
+
+![Memory game — the deal and shuffle](docs/images/memory-game.jpg)
+
+![Memory game — playable backs](docs/images/memory-ready.jpg)
+
+---
 
 ## Quick start
 
@@ -163,6 +219,21 @@ Verify your install any time with:
 
 ```powershell
 backend\.venv\Scripts\python.exe scripts\doctor.py
+```
+
+## How it works
+
+```
+ZIP / GitHub URL / bundled repo
+        │
+        ▼
+safe extraction ──► static parsing (Python AST · Tree-sitter JS/TS/Java ·
+        │           regex fallback) ──► canonical source bundle (snapshot-id)
+        ▼
+SQLite analysis store ──► FastAPI ──► React dashboard (all views read one map)
+        │
+        └──► SynthLM index ──► two-stage BM25 retrieval under a token budget
+                               ──► cited answer, verified before display
 ```
 
 ## Configuration
@@ -216,9 +287,9 @@ cd backend && .venv/bin/python tests_smoke.py
 cd frontend && npm run build
 ```
 
-The backend suite in `backend/tests/` covers the analyzer, graph engines,
-change impact, security hardening and SynthLM (retrieval, guardrails,
-training-record report).
+The backend suite in `backend/tests/` (179 test functions) covers the
+analyzer, graph engines, change impact, security hardening and SynthLM
+(retrieval, guardrails, training-record report).
 
 ## Project structure
 
