@@ -28,9 +28,9 @@ repository code is never executed.
 |---|---|
 | ![Source explorer](docs/images/source-explorer.jpg) | ![SynthLM](docs/images/synthlm.jpg) |
 
-| Capabilities | Repository ingestion |
+| Memory game easter egg | Repository ingestion |
 |---|---|
-| ![Capabilities](docs/images/capabilities.jpg) | ![Upload](docs/images/upload.jpg) |
+| ![Memory game easter egg — cards deal face-up, flip away and shuffle in-page](docs/images/memory-game.jpg) | ![Upload](docs/images/upload.jpg) |
 
 ![Closing section](docs/images/closing.jpg)
 
@@ -42,6 +42,9 @@ repository code is never executed.
   deployments), paste a public GitHub URL, or load the bundled presentation
   repository. The presentation project is seeded automatically on every
   instance, so Presentation mode always works.
+- **Easter egg** — the six capability cards hide a playable memory game:
+  cards deal face-up in golden gilded artwork, flip away, shuffle in-page,
+  and turn into pairs to match.
 - **Architecture graph** — modules, files, classes, functions and methods as
   one navigable topology, with confirmed edges and inferred edges kept
   visually distinct.
